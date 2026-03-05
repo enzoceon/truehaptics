@@ -1,12 +1,12 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { motion, useInView } from "framer-motion";
 import { useHaptics } from "@/hooks/useHaptics";
-import type { HapticType } from "@/lib/haptics";
+
 
 interface SectionRevealProps {
   children: ReactNode;
   className?: string;
-  hapticType?: HapticType;
+  hapticType?: string;
   delay?: number;
 }
 

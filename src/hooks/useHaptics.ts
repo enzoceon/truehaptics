@@ -1,11 +1,11 @@
 import { useCallback, useRef } from "react";
-import { trigger, triggerCustom, isHapticsSupported, isMobileDevice, type HapticType } from "@/lib/haptics";
+import { trigger, triggerCustom, isHapticsSupported, isMobileDevice } from "@/lib/haptics";
 
 export function useHaptics() {
   const supported = useRef(isHapticsSupported());
   const mobile = useRef(isMobileDevice());
 
-  const fire = useCallback((type: HapticType = "light") => {
+  const fire = useCallback((type: string = "light") => {
     return trigger(type);
   }, []);
 

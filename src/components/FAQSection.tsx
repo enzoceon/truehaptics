@@ -4,30 +4,16 @@ import { ChevronDown } from "lucide-react";
 import { useHaptics } from "@/hooks/useHaptics";
 
 const faqs = [
-  {
-    q: "Which browsers support the Vibration API?",
-    a: "Chrome and Firefox on Android support the Vibration API. Safari on iOS does not currently support navigator.vibrate. Desktop browsers silently ignore vibration calls.",
-  },
-  {
-    q: "Will haptics work on desktop?",
-    a: "No physical vibration will occur on desktop, but TrueHaptics provides visual feedback for all patterns so you can still design and preview haptic interactions.",
-  },
-  {
-    q: "Do haptics drain battery?",
-    a: "Haptic feedback uses the vibration motor for very short durations (5-60ms typically) and has negligible impact on battery life.",
-  },
-  {
-    q: "Can I create custom vibration patterns?",
-    a: "Yes. Use the Pattern Builder to create custom patterns, or call triggerCustom() with any array of millisecond values representing alternating vibrate/pause durations.",
-  },
-  {
-    q: "Is a user gesture required?",
-    a: "Yes. Browsers require a user interaction (click, tap, etc.) before allowing vibration. This prevents abuse and ensures haptics are intentional.",
-  },
-  {
-    q: "How do I integrate this into my project?",
-    a: "Copy the haptics utility module into your project, import the trigger function, and call it on user interactions like button clicks, form submissions, or swipe gestures.",
-  },
+  { q: "Which browsers support the Vibration API?", a: "Chrome and Firefox on Android fully support navigator.vibrate(). Safari on iOS does not currently support it. Desktop browsers silently ignore vibration calls, which is why TrueHaptics provides visual feedback as a fallback." },
+  { q: "Will haptics work on desktop?", a: "No physical vibration occurs on desktop. TrueHaptics shows animated visual feedback for all patterns so you can design and preview haptic interactions on any device." },
+  { q: "Do haptics drain battery?", a: "Haptic feedback uses the vibration motor for very short durations (typically 2-100ms per pulse) and has negligible impact on battery life." },
+  { q: "Can I create custom vibration patterns?", a: "Yes. Use the Pattern Builder to create custom patterns visually, or call navigator.vibrate() with an array of millisecond values: [vibrate, pause, vibrate, pause, ...]." },
+  { q: "Is a user gesture required?", a: "Yes. Browsers require a user interaction (click, tap, etc.) before allowing vibration. This prevents abuse and ensures haptics are intentional and user-initiated." },
+  { q: "How do I integrate this into my project?", a: "Copy the haptics utility file into your project, import the trigger function, and call it on user interactions. Or use the React hook useHaptics() for React projects. See the Integration section for code examples." },
+  { q: "How many patterns are included?", a: "TrueHaptics includes 100+ pre-built patterns organized into 12 categories: Basic, UI, Alerts, Gestures, Rhythms, Effects, Music, Games, Communication, Nature, Mechanical, and Navigation." },
+  { q: "Can I use this in production?", a: "Absolutely. The haptics utility is zero-dependency, lightweight, and designed for production use. It gracefully falls back on unsupported devices by simply returning false." },
+  { q: "What about iOS support?", a: "iOS Safari does not support the Vibration API. However, newer iOS versions support the Web Audio API and WebKit haptic engine for certain haptic feedback through UIFeedbackGenerator. TrueHaptics focuses on the cross-platform Vibration API." },
+  { q: "Is there an npm package?", a: "An npm package (web-haptics) is coming soon. For now, copy the haptics.ts utility directly into your project — it's a single file with zero dependencies." },
 ];
 
 export default function FAQSection() {
@@ -35,7 +21,7 @@ export default function FAQSection() {
   const { trigger } = useHaptics();
 
   const toggle = (i: number) => {
-    trigger("click");
+    trigger("click" as any);
     setOpenIndex(openIndex === i ? null : i);
   };
 
@@ -52,10 +38,7 @@ export default function FAQSection() {
             className="w-full flex items-center justify-between p-4 text-left"
           >
             <span className="font-heading font-semibold text-sm text-foreground pr-4">{faq.q}</span>
-            <motion.div
-              animate={{ rotate: openIndex === i ? 180 : 0 }}
-              transition={{ duration: 0.2 }}
-            >
+            <motion.div animate={{ rotate: openIndex === i ? 180 : 0 }} transition={{ duration: 0.2 }}>
               <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />
             </motion.div>
           </button>
