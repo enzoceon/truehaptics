@@ -608,25 +608,34 @@ export default function PatternBuilder() {
 
         {/* JSON section */}
         <div className="border-t border-border">
-          <div className="flex items-center justify-between px-4 py-2.5">
+          <div className="flex items-center justify-between px-4 py-2.5 gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <Download className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+              <button
+                onClick={() => { setShowJSON(!showJSON); trigger("click"); }}
+                className="text-[11px] font-heading font-semibold text-foreground hover:opacity-80 transition-opacity"
+              >
+                Full JSON
+              </button>
+              <motion.button
+                whileTap={{ scale: 0.85 }}
+                onClick={copyJSON}
+                className="h-7 px-3 rounded-md bg-secondary flex items-center gap-1.5 text-[10px] font-heading font-semibold text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap"
+              >
+                {copiedJSON ? <Check className="w-3 h-3 text-success" /> : <Copy className="w-3 h-3" />}
+                {copiedJSON ? "Copied" : "Copy JSON Code"}
+              </motion.button>
+            </div>
+
             <button
               onClick={() => { setShowJSON(!showJSON); trigger("click"); }}
-              className="flex items-center gap-2 hover:opacity-80 transition-opacity"
+              className="h-7 w-7 rounded-md bg-secondary flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
+              aria-label={showJSON ? "Collapse JSON" : "Expand JSON"}
             >
-              <Download className="w-3.5 h-3.5 text-muted-foreground" />
-              <span className="text-[11px] font-heading font-semibold text-foreground">Full JSON</span>
               <motion.div animate={{ rotate: showJSON ? 180 : 0 }} transition={{ duration: 0.2 }}>
-                <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
+                <ChevronDown className="w-3.5 h-3.5" />
               </motion.div>
             </button>
-            <motion.button
-              whileTap={{ scale: 0.85 }}
-              onClick={copyJSON}
-              className="h-7 px-3 rounded-md bg-secondary flex items-center gap-1.5 text-[10px] font-heading font-semibold text-muted-foreground hover:text-foreground transition-colors"
-            >
-              {copiedJSON ? <Check className="w-3 h-3 text-success" /> : <Copy className="w-3 h-3" />}
-              {copiedJSON ? "Copied" : "Copy JSON Code"}
-            </motion.button>
           </div>
 
           <AnimatePresence>
