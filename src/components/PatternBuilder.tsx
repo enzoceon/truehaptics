@@ -308,10 +308,10 @@ export default function PatternBuilder() {
         <div className="flex items-center gap-2">
           <button
             onClick={() => { setShowTemplates(!showTemplates); trigger("click"); }}
-            className="flex items-center gap-2 h-9 px-4 rounded-xl bg-secondary text-sm font-heading font-semibold text-foreground hover:bg-secondary/80 transition-colors"
+            className="flex items-center gap-2 h-9 px-3.5 rounded-xl bg-secondary text-xs sm:text-sm font-heading font-semibold text-foreground hover:bg-secondary/80 transition-colors whitespace-nowrap"
           >
             <Layers className="w-4 h-4 text-primary" />
-            Templates
+            Template
             <motion.div animate={{ rotate: showTemplates ? 180 : 0 }}>
               <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
             </motion.div>
@@ -319,11 +319,10 @@ export default function PatternBuilder() {
           <motion.button
             whileTap={{ scale: 0.92 }}
             onClick={handleUploadCode}
-            className="flex items-center gap-2 h-9 px-4 rounded-xl border border-border bg-card text-sm font-heading font-semibold text-foreground hover:bg-secondary/80 transition-colors"
+            className="flex items-center gap-2 h-9 px-3.5 rounded-xl bg-secondary text-xs sm:text-sm font-heading font-semibold text-foreground hover:bg-secondary/80 transition-colors whitespace-nowrap"
           >
-            <FileUp className="w-4 h-4 text-accent" />
-            <span className="hidden min-[360px]:inline">Upload Code</span>
-            <span className="min-[360px]:hidden">Upload</span>
+            <FileUp className="w-4 h-4 text-primary" />
+            <span className="leading-none">Upload Code</span>
           </motion.button>
         </div>
         <div className="flex gap-2">
