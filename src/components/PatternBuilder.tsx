@@ -129,43 +129,63 @@ export default function PatternBuilder() {
     2
   );
 
+  const scheduleSegmentHighlights = useCallback((timeline: Segment[]) => {
+    segmentTimeoutRefs.current.forEach(clearTimeout);
+    segmentTimeoutRefs.current = [];
+
+    let elapsed = 0;
+    timeline.forEach((seg, i) => {
+      const timer = setTimeout(() => setPlayingIndex(i), elapsed);
+      segmentTimeoutRefs.current.push(timer);
+      elapsed += seg.duration;
+    });
+
+    const resetTimer = setTimeout(() => setPlayingIndex(-1), elapsed);
+    segmentTimeoutRefs.current.push(resetTimer);
+
+    return elapsed;
+  }, []);
+
   const playPattern = useCallback(() => {
+    if (segments.length === 0) return;
+
+    clearPlaybackTimers();
+    stopVibration();
+
     const pattern = segments.map((s) => s.duration);
     triggerCustom(pattern);
     setIsPlaying(true);
 
-    let elapsed = 0;
-    segments.forEach((seg, i) => {
-      setTimeout(() => setPlayingIndex(i), elapsed);
-      elapsed += seg.duration;
-    });
+    const total = scheduleSegmentHighlights(segments);
 
     if (repeatMode) {
-      const total = pattern.reduce((a, b) => a + b, 0);
+      const loopDelay = Math.max(total + 120, 240);
       repeatIntervalRef.current = setInterval(() => {
+        stopVibration();
         triggerCustom(pattern);
-        let e2 = 0;
-        segments.forEach((seg, i) => {
-          setTimeout(() => setPlayingIndex(i), e2);
-          e2 += seg.duration;
-        });
-      }, total + 200);
-    } else {
-      const total = pattern.reduce((a, b) => a + b, 0);
-      playTimeoutRef.current = setTimeout(() => {
-        setIsPlaying(false);
-        setPlayingIndex(-1);
-      }, total);
+        scheduleSegmentHighlights(segments);
+      }, loopDelay);
+      return;
     }
-  }, [segments, repeatMode]);
+
+    playTimeoutRef.current = setTimeout(() => {
+      stopVibration();
+      setIsPlaying(false);
+      setPlayingIndex(-1);
+    }, total + 24);
+  }, [segments, repeatMode, clearPlaybackTimers, scheduleSegmentHighlights]);
 
   const stopPattern = useCallback(() => {
+    clearPlaybackTimers();
     stopVibration();
     setIsPlaying(false);
     setPlayingIndex(-1);
-    if (playTimeoutRef.current) clearTimeout(playTimeoutRef.current);
-    if (repeatIntervalRef.current) clearInterval(repeatIntervalRef.current);
-  }, []);
+  }, [clearPlaybackTimers]);
+
+  useEffect(() => {
+    if (!isPlaying) return;
+    playPattern();
+  }, [segments, repeatMode, isPlaying, playPattern]);
 
   const reset = () => {
     trigger("warning");
