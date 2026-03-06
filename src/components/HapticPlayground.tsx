@@ -76,18 +76,10 @@ type SortOption = "default" | "name" | "duration-asc" | "duration-desc" | "segme
 function Waveform({ pattern, isActive, height = 40 }: { pattern: number[]; isActive: boolean; height?: number }) {
   const maxVal = Math.max(...pattern, 1);
   const totalDuration = pattern.reduce((s, v) => s + v, 0);
-  const gradientId = `waveGrad-${pattern.length}-${isActive ? "a" : "i"}`;
 
   return (
     <svg width="100%" height={height} viewBox={`0 0 ${totalDuration} ${height}`} preserveAspectRatio="none" className="rounded-md overflow-hidden">
-      <defs>
-        <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={isActive ? 1 : 0.7} />
-          <stop offset="100%" stopColor="hsl(var(--accent))" stopOpacity={isActive ? 0.8 : 0.3} />
-        </linearGradient>
-      </defs>
       <rect width={totalDuration} height={height} fill="hsl(var(--secondary))" opacity="0.3" rx="2" />
-      {/* Grid lines */}
       {Array.from({ length: 3 }).map((_, i) => (
         <line key={`g${i}`} x1={0} y1={(height / 4) * (i + 1)} x2={totalDuration} y2={(height / 4) * (i + 1)} stroke="hsl(var(--border))" strokeWidth={0.3} opacity={0.3} />
       ))}
@@ -96,30 +88,20 @@ function Waveform({ pattern, isActive, height = 40 }: { pattern: number[]; isAct
         return pattern.map((val, i) => {
           const isVib = i % 2 === 0;
           const barH = isVib ? Math.max(3, (val / maxVal) * (height - 6)) : 0;
-          const elements = isVib ? (
-            <g key={i}>
-              <rect
-                x={x}
-                y={height - barH - 2}
-                width={Math.max(val, 1)}
-                height={barH}
-                rx={2}
-                fill={`url(#${gradientId})`}
-              />
-              {/* Highlight line at top of bar */}
-              <rect
-                x={x}
-                y={height - barH - 2}
-                width={Math.max(val, 1)}
-                height={1.5}
-                rx={0.75}
-                fill="hsl(var(--primary))"
-                opacity={isActive ? 0.9 : 0.4}
-              />
-            </g>
+          const rect = isVib ? (
+            <rect
+              key={i}
+              x={x}
+              y={height - barH - 2}
+              width={Math.max(val, 1)}
+              height={barH}
+              rx={2}
+              fill="hsl(var(--primary))"
+              opacity={isActive ? 0.9 : 0.5}
+            />
           ) : null;
           x += val;
-          return elements;
+          return rect;
         });
       })()}
       <line x1={0} y1={height - 1} x2={totalDuration} y2={height - 1} stroke="hsl(var(--border))" strokeWidth={0.5} opacity={0.4} />
