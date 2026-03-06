@@ -443,7 +443,7 @@ export default function HapticPlayground() {
           <span className="text-[10px] font-heading font-semibold">Filters</span>
           <SlidersHorizontal className="w-3.5 h-3.5" />
           {activeFilterCount > 0 && (
-            <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-destructive text-destructive-foreground text-[9px] font-bold flex items-center justify-center">
+            <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-info text-info-foreground text-[9px] font-bold flex items-center justify-center">
               {activeFilterCount}
             </span>
           )}
