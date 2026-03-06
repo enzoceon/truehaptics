@@ -269,6 +269,8 @@ export default function HapticPlayground() {
         <div
           key={preset.type}
           className={`relative rounded-xl border overflow-hidden transition-all duration-200 ${
+            isExpanded ? "col-span-2 sm:col-span-3 md:col-span-4" : ""
+          } ${
             isActive
               ? "border-primary/50 shadow-lg shadow-primary/10"
               : "border-border/50 hover:border-primary/20"
