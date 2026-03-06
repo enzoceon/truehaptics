@@ -126,48 +126,72 @@ export default function HapticPlayground() {
   const allPresets = getAllPresets();
   const categories = getAllCategories();
 
+  const presetsWithMeta = useMemo(() => {
+    return allPresets.map((preset) => {
+      const patternArray = typeof preset.pattern === "number" ? [preset.pattern] : preset.pattern;
+      const duration = patternArray.reduce((sum, value) => sum + value, 0);
+      return {
+        ...preset,
+        patternArray,
+        duration,
+        segments: patternArray.length,
+        searchableText: `${preset.label} ${preset.description} ${preset.type}`.toLowerCase(),
+      };
+    });
+  }, [allPresets]);
+
+  const categoryCounts = useMemo(() => {
+    return allPresets.reduce<Record<string, number>>((acc, preset) => {
+      acc[preset.category] = (acc[preset.category] ?? 0) + 1;
+      return acc;
+    }, {});
+  }, [allPresets]);
+
+  const deferredSearchQuery = useDeferredValue(searchQuery);
+  const deferredSelectedCategory = useDeferredValue(selectedCategory);
+  const deferredDurationFilter = useDeferredValue(durationFilter);
+  const deferredComplexityFilter = useDeferredValue(complexityFilter);
+  const deferredSortOption = useDeferredValue(sortOption);
+
   const activeFilterCount = (durationFilter !== "all" ? 1 : 0) + (complexityFilter !== "all" ? 1 : 0) + (sortOption !== "default" ? 1 : 0);
 
   const filteredPresets = useMemo(() => {
-    let result = allPresets.filter(p => {
-      const matchesCat = selectedCategory === "all" || p.category === selectedCategory;
-      const matchesSearch = !searchQuery || p.label.toLowerCase().includes(searchQuery.toLowerCase()) || p.description.toLowerCase().includes(searchQuery.toLowerCase()) || p.type.toLowerCase().includes(searchQuery.toLowerCase());
-      if (!matchesCat || !matchesSearch) return false;
+    const query = deferredSearchQuery.trim().toLowerCase();
 
-      // Duration filter
-      if (durationFilter !== "all") {
-        const dur = getPatternDuration(p.type);
-        if (durationFilter === "short" && dur >= 200) return false;
-        if (durationFilter === "medium" && (dur < 200 || dur >= 500)) return false;
-        if (durationFilter === "long" && (dur < 500 || dur >= 1000)) return false;
-        if (durationFilter === "extra-long" && dur < 1000) return false;
+    let result = presetsWithMeta.filter((preset) => {
+      const matchesCategory = deferredSelectedCategory === "all" || preset.category === deferredSelectedCategory;
+      const matchesSearch = !query || preset.searchableText.includes(query);
+      if (!matchesCategory || !matchesSearch) return false;
+
+      if (deferredDurationFilter !== "all") {
+        if (deferredDurationFilter === "short" && preset.duration >= 200) return false;
+        if (deferredDurationFilter === "medium" && (preset.duration < 200 || preset.duration >= 500)) return false;
+        if (deferredDurationFilter === "long" && (preset.duration < 500 || preset.duration >= 1000)) return false;
+        if (deferredDurationFilter === "extra-long" && preset.duration < 1000) return false;
       }
 
-      // Complexity filter
-      if (complexityFilter !== "all") {
-        const segments = getPatternArray(p.type).length;
-        if (complexityFilter === "simple" && segments > 3) return false;
-        if (complexityFilter === "moderate" && (segments < 4 || segments > 8)) return false;
-        if (complexityFilter === "complex" && (segments < 9 || segments > 15)) return false;
-        if (complexityFilter === "ultra" && segments < 16) return false;
+      if (deferredComplexityFilter !== "all") {
+        if (deferredComplexityFilter === "simple" && preset.segments > 3) return false;
+        if (deferredComplexityFilter === "moderate" && (preset.segments < 4 || preset.segments > 8)) return false;
+        if (deferredComplexityFilter === "complex" && (preset.segments < 9 || preset.segments > 15)) return false;
+        if (deferredComplexityFilter === "ultra" && preset.segments < 16) return false;
       }
 
       return true;
     });
 
-    // Sort
-    if (sortOption === "name") {
+    if (deferredSortOption === "name") {
       result = [...result].sort((a, b) => a.label.localeCompare(b.label));
-    } else if (sortOption === "duration-asc") {
-      result = [...result].sort((a, b) => getPatternDuration(a.type) - getPatternDuration(b.type));
-    } else if (sortOption === "duration-desc") {
-      result = [...result].sort((a, b) => getPatternDuration(b.type) - getPatternDuration(a.type));
-    } else if (sortOption === "segments") {
-      result = [...result].sort((a, b) => getPatternArray(b.type).length - getPatternArray(a.type).length);
+    } else if (deferredSortOption === "duration-asc") {
+      result = [...result].sort((a, b) => a.duration - b.duration);
+    } else if (deferredSortOption === "duration-desc") {
+      result = [...result].sort((a, b) => b.duration - a.duration);
+    } else if (deferredSortOption === "segments") {
+      result = [...result].sort((a, b) => b.segments - a.segments);
     }
 
     return result;
-  }, [allPresets, selectedCategory, searchQuery, durationFilter, complexityFilter, sortOption]);
+  }, [presetsWithMeta, deferredSelectedCategory, deferredSearchQuery, deferredDurationFilter, deferredComplexityFilter, deferredSortOption]);
 
   // Cleanup repeat on unmount
   useEffect(() => {
