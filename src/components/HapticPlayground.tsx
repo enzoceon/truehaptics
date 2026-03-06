@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useHaptics } from "@/hooks/useHaptics";
 import {
   getAllPresets, getAllCategories, getCategoryLabel, getPatternCode, getPatternDuration,
-  triggerCustom, stopVibration,
+  stopVibration,
   type HapticCategory,
 } from "@/lib/haptics";
 import {
@@ -591,13 +591,13 @@ export default function HapticPlayground() {
       </div>
 
       {/* Controls bar */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2">
         <p className="text-xs text-muted-foreground font-heading">
-          {presetCount} pattern{presetCount !== 1 ? "s" : ""}
+          {Math.min(visibleCount, presetCount)} / {presetCount} pattern{presetCount !== 1 ? "s" : ""}
           {searchQuery ? ` matching "${searchQuery}"` : ""}
           {activeFilterCount > 0 ? ` (${activeFilterCount} filter${activeFilterCount > 1 ? "s" : ""})` : ""}
         </p>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <button
             onClick={() => {
               const next = !repeatMode;
@@ -613,6 +613,21 @@ export default function HapticPlayground() {
           >
             <Repeat className="w-3.5 h-3.5" />
             {repeatMode ? "Repeat ON" : "Repeat"}
+          </button>
+
+          <button
+            onClick={() => {
+              setGridMode((prev) => (prev === "comfortable" ? "compact" : "comfortable"));
+              trigger("click" as any);
+            }}
+            className={`flex items-center gap-1.5 h-8 px-3 rounded-lg text-[10px] font-heading font-semibold transition-all ${
+              gridMode === "compact"
+                ? "gradient-primary text-primary-foreground shadow-sm"
+                : "bg-secondary text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <Grid2X2 className="w-3.5 h-3.5" />
+            {gridMode === "compact" ? "3 Col" : "2 Col"}
           </button>
 
           {activePattern && repeatMode && (
@@ -634,6 +649,17 @@ export default function HapticPlayground() {
       <div className="space-y-3">
         {renderedPresetRows}
       </div>
+
+      {presetCount > visibleCount && (
+        <div className="flex justify-center pt-1">
+          <button
+            onClick={() => setVisibleCount((prev) => prev + 120)}
+            className="h-9 px-4 rounded-xl bg-secondary text-foreground text-xs font-heading font-semibold hover:bg-secondary/80 transition-colors"
+          >
+            Show 120 More
+          </button>
+        </div>
+      )}
 
       {filteredPresets.length === 0 && (
         <div className="text-center py-12">
