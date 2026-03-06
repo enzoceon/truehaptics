@@ -580,7 +580,7 @@ export default function PatternBuilder() {
                   value={editValue}
                   onChange={(e) => handleEditChange(e.target.value)}
                   spellCheck={false}
-                  className="w-full text-xs font-mono text-foreground bg-secondary/40 border border-border rounded-lg p-3 outline-none resize-none leading-relaxed focus:ring-2 focus:ring-primary/30 transition-all"
+                  className="allow-text-select w-full text-xs font-mono text-foreground bg-secondary/40 border border-border rounded-lg p-3 outline-none resize-none leading-relaxed focus:ring-2 focus:ring-primary/30 transition-all"
                   rows={3}
                   placeholder="navigator.vibrate([20, 30, 20])"
                 />
@@ -593,7 +593,7 @@ export default function PatternBuilder() {
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.2 }}
               >
-                <pre className="text-xs font-mono text-foreground/80 break-all leading-relaxed whitespace-pre-wrap">
+                <pre className="allow-text-select text-xs font-mono text-foreground/80 break-all leading-relaxed whitespace-pre-wrap">
                   <code>{codeString}</code>
                 </pre>
                 <div className="mt-2 flex items-center gap-2 text-[9px] text-muted-foreground font-heading">
@@ -639,7 +639,7 @@ export default function PatternBuilder() {
                 className="overflow-hidden"
               >
                 <div className="px-4 pb-4">
-                  <pre className="text-[10px] font-mono text-foreground/80 leading-relaxed whitespace-pre-wrap bg-secondary/40 rounded-lg p-3 border border-border max-h-60 overflow-y-auto scrollbar-thin">
+                  <pre className="allow-text-select text-[10px] font-mono text-foreground/80 leading-relaxed whitespace-pre-wrap bg-secondary/40 rounded-lg p-3 border border-border max-h-60 overflow-y-auto scrollbar-thin">
                     <code>{jsonData}</code>
                   </pre>
                 </div>
