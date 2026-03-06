@@ -51,6 +51,12 @@ export default function Index() {
     scrollRef.current?.scrollTo({ top: 0, behavior: "smooth" });
   }, [trigger]);
 
+  useEffect(() => {
+    if (activeTab !== "playground") {
+      setTabsVisible(true);
+    }
+  }, [activeTab]);
+
   if (showOnboarding) {
     return <Onboarding onComplete={completeOnboarding} />;
   }
