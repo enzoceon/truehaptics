@@ -314,93 +314,12 @@ export default function HapticPlayground() {
       </div>
 
       {/* Filter Panel */}
-      <div
-        className="overflow-hidden transition-all duration-200 ease-out"
-        style={{
-          maxHeight: showFilters ? "400px" : "0px",
-          opacity: showFilters ? 1 : 0,
-        }}
-      >
-            <div className="rounded-xl border border-border bg-card p-4 space-y-4">
-              {/* Duration */}
-              <div>
-                <span className="text-[10px] font-heading font-semibold text-muted-foreground uppercase tracking-wider">Duration</span>
-                <div className="flex flex-wrap gap-1.5 mt-2">
-                  {([
-                    { value: "all", label: "All" },
-                    { value: "short", label: "Short (<200ms)" },
-                    { value: "medium", label: "Medium (200-500ms)" },
-                    { value: "long", label: "Long (500ms-1s)" },
-                    { value: "extra-long", label: "Extra Long (1s+)" },
-                  ] as { value: DurationFilter; label: string }[]).map(opt => (
-                    <button
-                      key={opt.value}
-                      onClick={() => { setDurationFilter(opt.value); trigger("click" as any); }}
-                      className={`h-7 px-3 rounded-lg text-[10px] font-heading font-semibold transition-all ${
-                        durationFilter === opt.value
-                          ? "gradient-primary text-primary-foreground shadow-sm"
-                          : "bg-secondary text-muted-foreground hover:text-foreground"
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Complexity */}
-              <div>
-                <span className="text-[10px] font-heading font-semibold text-muted-foreground uppercase tracking-wider">Complexity</span>
-                <div className="flex flex-wrap gap-1.5 mt-2">
-                  {([
-                    { value: "all", label: "All" },
-                    { value: "simple", label: "Simple (1-3)" },
-                    { value: "moderate", label: "Moderate (4-8)" },
-                    { value: "complex", label: "Complex (9-15)" },
-                    { value: "ultra", label: "Ultra (16+)" },
-                  ] as { value: ComplexityFilter; label: string }[]).map(opt => (
-                    <button
-                      key={opt.value}
-                      onClick={() => { setComplexityFilter(opt.value); trigger("click" as any); }}
-                      className={`h-7 px-3 rounded-lg text-[10px] font-heading font-semibold transition-all ${
-                        complexityFilter === opt.value
-                          ? "gradient-primary text-primary-foreground shadow-sm"
-                          : "bg-secondary text-muted-foreground hover:text-foreground"
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Sort */}
-              <div>
-                <span className="text-[10px] font-heading font-semibold text-muted-foreground uppercase tracking-wider">Sort By</span>
-                <div className="flex flex-wrap gap-1.5 mt-2">
-                  {([
-                    { value: "default", label: "Default" },
-                    { value: "name", label: "Name (A-Z)" },
-                    { value: "duration-asc", label: "Duration ↑" },
-                    { value: "duration-desc", label: "Duration ↓" },
-                    { value: "segments", label: "Most Segments" },
-                  ] as { value: SortOption; label: string }[]).map(opt => (
-                    <button
-                      key={opt.value}
-                      onClick={() => { setSortOption(opt.value); trigger("click" as any); }}
-                      className={`h-7 px-3 rounded-lg text-[10px] font-heading font-semibold transition-all ${
-                        sortOption === opt.value
-                          ? "gradient-primary text-primary-foreground shadow-sm"
-                          : "bg-secondary text-muted-foreground hover:text-foreground"
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Clear Filters */}
+      {showFilters && (
+        <div className="rounded-xl border border-border bg-card p-4 space-y-4">
+          {/* Duration */}
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10px] font-heading font-semibold text-muted-foreground uppercase tracking-wider">Duration</span>
               {activeFilterCount > 0 && (
                 <button
                   onClick={clearFilters}
@@ -410,7 +329,82 @@ export default function HapticPlayground() {
                 </button>
               )}
             </div>
-      </div>
+            <div className="flex flex-wrap gap-1.5 mt-2">
+              {([
+                { value: "all", label: "All" },
+                { value: "short", label: "Short (<200ms)" },
+                { value: "medium", label: "Medium (200-500ms)" },
+                { value: "long", label: "Long (500ms-1s)" },
+                { value: "extra-long", label: "Extra Long (1s+)" },
+              ] as { value: DurationFilter; label: string }[]).map(opt => (
+                <button
+                  key={opt.value}
+                  onClick={() => { setDurationFilter(opt.value); trigger("click" as any); }}
+                  className={`h-7 px-3 rounded-lg text-[10px] font-heading font-semibold transition-all ${
+                    durationFilter === opt.value
+                      ? "gradient-primary text-primary-foreground shadow-sm"
+                      : "bg-secondary text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Complexity */}
+          <div>
+            <span className="text-[10px] font-heading font-semibold text-muted-foreground uppercase tracking-wider">Complexity</span>
+            <div className="flex flex-wrap gap-1.5 mt-2">
+              {([
+                { value: "all", label: "All" },
+                { value: "simple", label: "Simple (1-3)" },
+                { value: "moderate", label: "Moderate (4-8)" },
+                { value: "complex", label: "Complex (9-15)" },
+                { value: "ultra", label: "Ultra (16+)" },
+              ] as { value: ComplexityFilter; label: string }[]).map(opt => (
+                <button
+                  key={opt.value}
+                  onClick={() => { setComplexityFilter(opt.value); trigger("click" as any); }}
+                  className={`h-7 px-3 rounded-lg text-[10px] font-heading font-semibold transition-all ${
+                    complexityFilter === opt.value
+                      ? "gradient-primary text-primary-foreground shadow-sm"
+                      : "bg-secondary text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Sort */}
+          <div>
+            <span className="text-[10px] font-heading font-semibold text-muted-foreground uppercase tracking-wider">Sort By</span>
+            <div className="flex flex-wrap gap-1.5 mt-2">
+              {([
+                { value: "default", label: "Default" },
+                { value: "name", label: "Name (A-Z)" },
+                { value: "duration-asc", label: "Duration ↑" },
+                { value: "duration-desc", label: "Duration ↓" },
+                { value: "segments", label: "Most Segments" },
+              ] as { value: SortOption; label: string }[]).map(opt => (
+                <button
+                  key={opt.value}
+                  onClick={() => { setSortOption(opt.value); trigger("click" as any); }}
+                  className={`h-7 px-3 rounded-lg text-[10px] font-heading font-semibold transition-all ${
+                    sortOption === opt.value
+                      ? "gradient-primary text-primary-foreground shadow-sm"
+                      : "bg-secondary text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Category Tabs */}
       <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-thin -mx-1 px-1">
