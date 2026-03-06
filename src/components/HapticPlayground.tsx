@@ -268,9 +268,10 @@ export default function HapticPlayground() {
       const isActive = activePattern === preset.type;
       const isExpanded = expandedPresets.has(preset.type);
       const gradientClass = categoryColors[preset.category];
+      const CatIcon = categoryIcons[preset.category];
 
       return (
-        <motion.div
+        <div
           key={preset.type}
           className={`relative rounded-xl border overflow-hidden transition-all duration-200 ${
             isActive
@@ -278,32 +279,20 @@ export default function HapticPlayground() {
               : "border-border/50 hover:border-primary/20"
           } bg-card`}
         >
-          <motion.button
-            whileTap={{ scale: 0.94 }}
+          <button
             onClick={() => handleTrigger(preset.type)}
-            className="w-full p-3 pb-2 flex flex-col items-center gap-2 text-center"
+            className="w-full p-3 pb-2 flex flex-col items-center gap-2 text-center active:scale-[0.98] transition-transform"
           >
-            <AnimatePresence>
-              {isActive && (
-                <motion.div
-                  initial={{ scale: 0, opacity: 0.5 }}
-                  animate={{ scale: 3, opacity: 0 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.5 }}
-                  className={`absolute inset-0 m-auto w-8 h-8 rounded-full ${gradientClass}`}
-                />
-              )}
-            </AnimatePresence>
+            {isActive && (
+              <div className={`absolute inset-0 m-auto w-8 h-8 rounded-full ${gradientClass} animate-ping`} />
+            )}
 
             <div className={`relative w-10 h-10 rounded-xl ${gradientClass} flex items-center justify-center ${isActive ? "vibrate-visual" : ""}`}>
-              {(() => {
-                const CatIcon = categoryIcons[preset.category];
-                return <CatIcon className="w-5 h-5 text-primary-foreground" />;
-              })()}
+              <CatIcon className="w-5 h-5 text-primary-foreground" />
             </div>
             <span className="font-heading font-semibold text-xs text-foreground leading-tight">{preset.label}</span>
             <span className="text-[9px] text-muted-foreground leading-tight">{preset.description}</span>
-          </motion.button>
+          </button>
 
           <div className="px-3 pb-1">
             <Waveform pattern={patArr} isActive={isActive} height={28} />
@@ -316,9 +305,7 @@ export default function HapticPlayground() {
             >
               <Code2 className="w-3 h-3" />
               Code
-              <motion.div animate={{ rotate: isExpanded ? 180 : 0 }} transition={{ duration: 0.2 }}>
-                <ChevronDown className="w-3 h-3" />
-              </motion.div>
+              <ChevronDown className={`w-3 h-3 transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`} />
             </button>
             <div className="w-px h-4 bg-border/30" />
             <button
@@ -330,36 +317,29 @@ export default function HapticPlayground() {
             </button>
           </div>
 
-          <AnimatePresence>
-            {isExpanded && (
-              <motion.div
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: "auto", opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.2 }}
-                className="overflow-hidden border-t border-border/30"
-              >
-                <div className="p-3 bg-foreground/[0.02]">
-                  <code className="text-[10px] font-mono text-foreground/80 break-all leading-relaxed block">{code}</code>
-                  <div className="mt-2 flex items-center gap-2 text-[9px] text-muted-foreground font-heading">
-                    <span>{patArr.length} segment{patArr.length !== 1 ? "s" : ""}</span>
-                    <span className="w-1 h-1 rounded-full bg-muted-foreground/30" />
-                    <span>{preset.duration}ms total</span>
-                  </div>
+          {isExpanded && (
+            <div className="overflow-hidden border-t border-border/30">
+              <div className="p-3 bg-foreground/[0.02]">
+                <code className="text-[10px] font-mono text-foreground/80 break-all leading-relaxed block">{code}</code>
+                <div className="mt-2 flex items-center gap-2 text-[9px] text-muted-foreground font-heading">
+                  <span>{patArr.length} segment{patArr.length !== 1 ? "s" : ""}</span>
+                  <span className="w-1 h-1 rounded-full bg-muted-foreground/30" />
+                  <span>{preset.duration}ms total</span>
                 </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+              </div>
+            </div>
+          )}
 
           {isActive && (
-            <motion.div
-              initial={{ width: "100%" }}
-              animate={{ width: repeatMode ? "100%" : "0%" }}
-              transition={repeatMode ? { duration: 2, repeat: Infinity, ease: "linear" } : { duration: 1.5, ease: "linear" }}
+            <div
               className="absolute bottom-0 left-0 h-0.5 gradient-primary rounded-full"
+              style={{
+                width: repeatMode ? "100%" : "0%",
+                transition: repeatMode ? "none" : "width 1.5s linear",
+              }}
             />
           )}
-        </motion.div>
+        </div>
       );
     });
   }, [filteredPresets, activePattern, expandedPresets, copiedType, repeatMode, handleTrigger, toggleExpand, handleCopy]);
