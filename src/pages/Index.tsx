@@ -242,13 +242,7 @@ navigator.vibrate([20, 30, 20, 30, 40]);`;
 
       {/* Footer */}
       <div className="mt-10 pt-6 border-t border-border text-center">
-        <div className="flex items-center justify-center gap-2 mb-2">
-          <div className="w-6 h-6 rounded-md gradient-primary flex items-center justify-center">
-            <Vibrate className="w-3 h-3 text-primary-foreground" />
-          </div>
-          <span className="font-heading font-bold text-foreground text-sm">TrueHaptics</span>
-        </div>
-        <p className="text-[10px] text-muted-foreground/60 font-heading">&copy; 2026 TrueHaptics</p>
+        <p className="text-[10px] text-muted-foreground/70 font-heading">&copy; 2026 TrueHaptics. All rights reserved.</p>
       </div>
     </div>
   );
@@ -259,14 +253,14 @@ function FaqTab() {
   return (
     <div className="px-4 py-5">
       <div className="mb-5">
-        <h1 className="font-heading text-2xl font-bold text-foreground">FAQ</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Common questions about web haptics.</p>
+        <h1 className="font-heading text-2xl font-bold text-foreground">Featured Questions</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Everything users ask before shipping haptics to production.</p>
       </div>
       <FAQSection />
 
       {/* Footer */}
       <div className="mt-10 pt-6 border-t border-border text-center">
-        <p className="text-[10px] text-muted-foreground/60 font-heading">&copy; 2026 TrueHaptics</p>
+        <p className="text-[10px] text-muted-foreground/70 font-heading">&copy; 2026 TrueHaptics. All rights reserved.</p>
       </div>
     </div>
   );
