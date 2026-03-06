@@ -181,17 +181,20 @@ export default function HapticPlayground() {
       if (!matchesCategory || !matchesSearch) return false;
 
       if (deferredDurationFilter !== "all") {
-        if (deferredDurationFilter === "short" && preset.duration >= 200) return false;
-        if (deferredDurationFilter === "medium" && (preset.duration < 200 || preset.duration >= 500)) return false;
-        if (deferredDurationFilter === "long" && (preset.duration < 500 || preset.duration >= 1000)) return false;
-        if (deferredDurationFilter === "extra-long" && preset.duration < 1000) return false;
+        if (deferredDurationFilter === "micro" && preset.duration >= 120) return false;
+        if (deferredDurationFilter === "short" && (preset.duration < 120 || preset.duration >= 300)) return false;
+        if (deferredDurationFilter === "medium" && (preset.duration < 300 || preset.duration >= 700)) return false;
+        if (deferredDurationFilter === "long" && (preset.duration < 700 || preset.duration >= 1500)) return false;
+        if (deferredDurationFilter === "epic" && (preset.duration < 1500 || preset.duration >= 4000)) return false;
+        if (deferredDurationFilter === "cinematic" && preset.duration < 4000) return false;
       }
 
       if (deferredComplexityFilter !== "all") {
         if (deferredComplexityFilter === "simple" && preset.segments > 3) return false;
         if (deferredComplexityFilter === "moderate" && (preset.segments < 4 || preset.segments > 8)) return false;
         if (deferredComplexityFilter === "complex" && (preset.segments < 9 || preset.segments > 15)) return false;
-        if (deferredComplexityFilter === "ultra" && preset.segments < 16) return false;
+        if (deferredComplexityFilter === "ultra" && (preset.segments < 16 || preset.segments > 28)) return false;
+        if (deferredComplexityFilter === "extreme" && preset.segments < 29) return false;
       }
 
       return true;
