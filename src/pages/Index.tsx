@@ -90,7 +90,7 @@ export default function Index() {
             transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
           >
             {activeTab === "playground" && <PlaygroundTab />}
-            {activeTab === "builder" && <BuilderTab />}
+            {activeTab === "builder" && <EditorTab />}
             {activeTab === "docs" && <DocsTab />}
             {activeTab === "faq" && <FaqTab />}
           </motion.div>
