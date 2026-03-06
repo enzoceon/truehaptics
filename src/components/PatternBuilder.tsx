@@ -5,7 +5,7 @@ import { triggerCustom, stopVibration } from "@/lib/haptics";
 import {
   Plus, Minus, Play, Square, RotateCcw, Copy, Check, Trash2,
   Download, Upload, Shuffle, Zap, Clock, Layers, ChevronDown,
-  Repeat, Volume2, GripVertical,
+  Repeat, Volume2, GripVertical, Pencil, Eye, FileCode, FileUp,
 } from "lucide-react";
 
 interface Segment {
@@ -41,11 +41,16 @@ export default function PatternBuilder() {
   );
   const [isPlaying, setIsPlaying] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [copiedJSON, setCopiedJSON] = useState(false);
   const [repeatMode, setRepeatMode] = useState(false);
   const [showTemplates, setShowTemplates] = useState(false);
   const [playingIndex, setPlayingIndex] = useState(-1);
+  const [editMode, setEditMode] = useState(false);
+  const [editValue, setEditValue] = useState("");
+  const [showJSON, setShowJSON] = useState(false);
   const playTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const repeatIntervalRef = useRef<ReturnType<typeof setInterval>>();
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     return () => {
@@ -96,6 +101,19 @@ export default function PatternBuilder() {
   const patternArray = segments.map((s) => s.duration);
   const totalDuration = patternArray.reduce((a, b) => a + b, 0);
   const codeString = `navigator.vibrate([${patternArray.join(", ")}])`;
+  const jsonData = JSON.stringify(
+    {
+      pattern: patternArray,
+      totalDuration,
+      segmentCount: segments.length,
+      segments: segments.map((s) => ({
+        duration: s.duration,
+        type: s.isVibration ? "vibrate" : "pause",
+      })),
+    },
+    null,
+    2
+  );
 
   const playPattern = useCallback(() => {
     const pattern = segments.map((s) => s.duration);
@@ -139,6 +157,8 @@ export default function PatternBuilder() {
     trigger("warning");
     stopPattern();
     setSegments(createSegments([20, 30, 20]));
+    setEditMode(false);
+    setShowJSON(false);
   };
 
   const randomize = () => {
@@ -162,19 +182,96 @@ export default function PatternBuilder() {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const exportJSON = () => {
-    const data = JSON.stringify({ pattern: patternArray, segments: segments.map(s => ({ duration: s.duration, type: s.isVibration ? "vibrate" : "pause" })) }, null, 2);
-    navigator.clipboard.writeText(data);
+  const copyJSON = () => {
+    navigator.clipboard.writeText(jsonData);
     trigger("success");
+    setCopiedJSON(true);
+    setTimeout(() => setCopiedJSON(false), 2000);
   };
 
-  const maxDur = Math.max(...segments.map(s => s.duration), 1);
+  const parseAndLoadCode = (raw: string) => {
+    // Try to parse navigator.vibrate([...]) or just [...]
+    const arrayMatch = raw.match(/\[([^\]]*)\]/);
+    if (arrayMatch) {
+      const nums = arrayMatch[1]
+        .split(",")
+        .map((s) => parseInt(s.trim()))
+        .filter((n) => !isNaN(n) && n > 0);
+      if (nums.length > 0) {
+        const clamped = nums.map((n) => Math.max(1, Math.min(MAX_DURATION, n)));
+        setSegments(createSegments(clamped));
+        return true;
+      }
+    }
+    // Try JSON format with pattern array
+    try {
+      const parsed = JSON.parse(raw);
+      if (parsed.pattern && Array.isArray(parsed.pattern)) {
+        const nums = parsed.pattern.filter((n: any) => typeof n === "number" && n > 0);
+        if (nums.length > 0) {
+          const clamped = nums.map((n: number) => Math.max(1, Math.min(MAX_DURATION, n)));
+          setSegments(createSegments(clamped));
+          return true;
+        }
+      }
+    } catch {}
+    return false;
+  };
+
+  const handleUploadCode = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const text = ev.target?.result as string;
+      if (text) {
+        const success = parseAndLoadCode(text);
+        if (success) {
+          trigger("success");
+        } else {
+          trigger("error");
+        }
+      }
+    };
+    reader.readAsText(file);
+    // Reset so the same file can be re-uploaded
+    e.target.value = "";
+  };
+
+  const handleEditToggle = () => {
+    if (!editMode) {
+      setEditValue(codeString);
+    }
+    setEditMode(!editMode);
+    trigger("click");
+  };
+
+  const handleEditChange = (val: string) => {
+    setEditValue(val);
+    parseAndLoadCode(val);
+  };
+
+  const maxDur = Math.max(...segments.map((s) => s.duration), 1);
 
   return (
     <div className="space-y-5">
-      {/* Title row with Templates button inline */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
+      {/* Hidden file input */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".js,.ts,.json,.txt"
+        onChange={handleFileUpload}
+        className="hidden"
+      />
+
+      {/* Title row with Templates + Upload buttons */}
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
           <button
             onClick={() => { setShowTemplates(!showTemplates); trigger("click"); }}
             className="flex items-center gap-2 h-9 px-4 rounded-xl bg-secondary text-sm font-heading font-semibold text-foreground hover:bg-secondary/80 transition-colors"
@@ -185,6 +282,15 @@ export default function PatternBuilder() {
               <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
             </motion.div>
           </button>
+          <motion.button
+            whileTap={{ scale: 0.92 }}
+            onClick={handleUploadCode}
+            className="flex items-center gap-2 h-9 px-4 rounded-xl border border-border bg-card text-sm font-heading font-semibold text-foreground hover:bg-secondary/80 transition-colors"
+          >
+            <FileUp className="w-4 h-4 text-accent" />
+            <span className="hidden min-[360px]:inline">Upload Code</span>
+            <span className="min-[360px]:hidden">Upload</span>
+          </motion.button>
         </div>
         <div className="flex gap-2">
           <button onClick={randomize} className="w-8 h-8 rounded-lg bg-secondary flex items-center justify-center hover:bg-secondary/80 transition-colors">
@@ -200,6 +306,7 @@ export default function PatternBuilder() {
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
             className="overflow-hidden"
           >
             <p className="text-xs text-muted-foreground mb-2 font-heading">Choose a template to load a preset pattern:</p>
@@ -262,7 +369,7 @@ export default function PatternBuilder() {
                 <input
                   type="number"
                   value={seg.duration}
-                  onChange={e => setDuration(seg.id, parseInt(e.target.value) || 5)}
+                  onChange={(e) => setDuration(seg.id, parseInt(e.target.value) || 5)}
                   className="w-14 h-6 text-center font-heading font-bold text-sm text-foreground bg-transparent border-none outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                 />
                 <button
@@ -314,27 +421,61 @@ export default function PatternBuilder() {
           </span>
         </div>
         <svg width="100%" height={64} viewBox={`0 0 ${Math.max(totalDuration, 100)} 64`} preserveAspectRatio="none" className="rounded-lg overflow-hidden">
+          <defs>
+            <linearGradient id="builderWaveGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={0.9} />
+              <stop offset="100%" stopColor="hsl(var(--accent))" stopOpacity={0.5} />
+            </linearGradient>
+          </defs>
           <rect width={Math.max(totalDuration, 100)} height={64} fill="hsl(var(--secondary))" opacity={0.3} />
+          {Array.from({ length: 3 }).map((_, i) => (
+            <line key={`g${i}`} x1={0} y1={(64 / 4) * (i + 1)} x2={Math.max(totalDuration, 100)} y2={(64 / 4) * (i + 1)} stroke="hsl(var(--border))" strokeWidth={0.3} opacity={0.3} />
+          ))}
           {(() => {
             let x = 0;
             return segments.map((seg, i) => {
               const barH = seg.isVibration ? Math.max(4, (seg.duration / Math.max(maxDur, 1)) * 52) : 0;
-              const rect = (
-                <motion.rect
-                  key={seg.id}
-                  x={x}
-                  y={64 - barH - 4}
-                  width={Math.max(seg.duration, 2)}
-                  height={barH}
-                  rx={2}
-                  fill={seg.isVibration ? "hsl(var(--primary))" : "hsl(var(--muted-foreground))"}
-                  opacity={playingIndex === i ? 1 : seg.isVibration ? 0.6 : 0.15}
-                  animate={playingIndex === i ? { opacity: [0.5, 1, 0.5] } : {}}
-                  transition={playingIndex === i ? { duration: 0.2, repeat: Infinity } : {}}
-                />
+              const elements = (
+                <g key={seg.id}>
+                  {seg.isVibration && (
+                    <>
+                      <motion.rect
+                        x={x}
+                        y={64 - barH - 4}
+                        width={Math.max(seg.duration, 2)}
+                        height={barH}
+                        rx={2}
+                        fill="url(#builderWaveGrad)"
+                        opacity={playingIndex === i ? 1 : 0.6}
+                        animate={playingIndex === i ? { opacity: [0.5, 1, 0.5] } : {}}
+                        transition={playingIndex === i ? { duration: 0.2, repeat: Infinity } : {}}
+                      />
+                      <rect
+                        x={x}
+                        y={64 - barH - 4}
+                        width={Math.max(seg.duration, 2)}
+                        height={1.5}
+                        rx={0.75}
+                        fill="hsl(var(--primary))"
+                        opacity={playingIndex === i ? 0.9 : 0.4}
+                      />
+                    </>
+                  )}
+                  {!seg.isVibration && (
+                    <motion.rect
+                      x={x}
+                      y={56}
+                      width={Math.max(seg.duration, 2)}
+                      height={4}
+                      rx={2}
+                      fill="hsl(var(--muted-foreground))"
+                      opacity={0.15}
+                    />
+                  )}
+                </g>
               );
               x += seg.duration;
-              return rect;
+              return elements;
             });
           })()}
           <line x1={0} y1={63} x2={Math.max(totalDuration, 100)} y2={63} stroke="hsl(var(--border))" strokeWidth={0.5} />
@@ -373,18 +514,26 @@ export default function PatternBuilder() {
         </motion.button>
       </div>
 
-      {/* Code output — editable */}
-      <div className="relative rounded-xl bg-foreground/[0.03] border border-border p-4">
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-[10px] text-muted-foreground font-heading">Output Code (editable)</span>
-          <div className="flex gap-1.5">
+      {/* ─── Code Output Section ─── */}
+      <div className="rounded-xl border border-border overflow-hidden bg-card">
+        {/* Header */}
+        <div className="flex items-center justify-between px-4 py-2.5 border-b border-border bg-secondary/30">
+          <div className="flex items-center gap-2">
+            <FileCode className="w-4 h-4 text-primary" />
+            <span className="font-heading font-semibold text-xs text-foreground">Output Code</span>
+          </div>
+          <div className="flex items-center gap-1.5">
             <motion.button
               whileTap={{ scale: 0.85 }}
-              onClick={exportJSON}
-              className="h-7 px-2.5 rounded-md bg-secondary flex items-center gap-1 text-[10px] font-heading text-muted-foreground hover:text-foreground transition-colors"
+              onClick={handleEditToggle}
+              className={`h-7 px-2.5 rounded-md flex items-center gap-1 text-[10px] font-heading font-semibold transition-all ${
+                editMode
+                  ? "gradient-primary text-primary-foreground shadow-sm"
+                  : "bg-secondary text-muted-foreground hover:text-foreground"
+              }`}
             >
-              <Download className="w-3 h-3" />
-              JSON
+              {editMode ? <Eye className="w-3 h-3" /> : <Pencil className="w-3 h-3" />}
+              {editMode ? "View" : "Edit"}
             </motion.button>
             <motion.button
               whileTap={{ scale: 0.85 }}
@@ -396,26 +545,94 @@ export default function PatternBuilder() {
             </motion.button>
           </div>
         </div>
-        <textarea
-          value={codeString}
-          onChange={(e) => {
-            const raw = e.target.value;
-            const match = raw.match(/\[([^\]]*)\]/);
-            if (match) {
-              const nums = match[1]
-                .split(",")
-                .map((s) => parseInt(s.trim()))
-                .filter((n) => !isNaN(n) && n > 0);
-              if (nums.length > 0) {
-                const clamped = nums.map((n) => Math.max(1, Math.min(MAX_DURATION, n)));
-                setSegments(createSegments(clamped));
-              }
-            }
-          }}
-          spellCheck={false}
-          className="w-full text-xs font-mono text-foreground bg-transparent border-none outline-none resize-none leading-relaxed break-all"
-          rows={2}
-        />
+
+        {/* Code body */}
+        <div className="p-4">
+          <AnimatePresence mode="wait">
+            {editMode ? (
+              <motion.div
+                key="editor"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.2 }}
+              >
+                <p className="text-[10px] text-muted-foreground font-heading mb-2">
+                  Edit the array values below. Changes update the builder in real-time.
+                </p>
+                <textarea
+                  value={editValue}
+                  onChange={(e) => handleEditChange(e.target.value)}
+                  spellCheck={false}
+                  className="w-full text-xs font-mono text-foreground bg-secondary/40 border border-border rounded-lg p-3 outline-none resize-none leading-relaxed focus:ring-2 focus:ring-primary/30 transition-all"
+                  rows={3}
+                  placeholder="navigator.vibrate([20, 30, 20])"
+                />
+              </motion.div>
+            ) : (
+              <motion.div
+                key="view"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.2 }}
+              >
+                <pre className="text-xs font-mono text-foreground/80 break-all leading-relaxed whitespace-pre-wrap">
+                  <code>{codeString}</code>
+                </pre>
+                <div className="mt-2 flex items-center gap-2 text-[9px] text-muted-foreground font-heading">
+                  <span>{segments.length} segment{segments.length !== 1 ? "s" : ""}</span>
+                  <span className="w-1 h-1 rounded-full bg-muted-foreground/30" />
+                  <span>{totalDuration}ms total</span>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+        {/* JSON section */}
+        <div className="border-t border-border">
+          <button
+            onClick={() => { setShowJSON(!showJSON); trigger("click"); }}
+            className="w-full flex items-center justify-between px-4 py-2.5 hover:bg-secondary/30 transition-colors"
+          >
+            <div className="flex items-center gap-2">
+              <Download className="w-3.5 h-3.5 text-muted-foreground" />
+              <span className="text-[11px] font-heading font-semibold text-foreground">Full JSON</span>
+            </div>
+            <motion.div animate={{ rotate: showJSON ? 180 : 0 }} transition={{ duration: 0.2 }}>
+              <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
+            </motion.div>
+          </button>
+
+          <AnimatePresence>
+            {showJSON && (
+              <motion.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: "auto", opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+                className="overflow-hidden"
+              >
+                <div className="px-4 pb-4">
+                  <div className="flex items-center justify-end mb-2">
+                    <motion.button
+                      whileTap={{ scale: 0.85 }}
+                      onClick={copyJSON}
+                      className="h-7 px-3 rounded-md bg-secondary flex items-center gap-1.5 text-[10px] font-heading font-semibold text-muted-foreground hover:text-foreground transition-colors"
+                    >
+                      {copiedJSON ? <Check className="w-3 h-3 text-success" /> : <Copy className="w-3 h-3" />}
+                      {copiedJSON ? "Copied" : "Copy JSON"}
+                    </motion.button>
+                  </div>
+                  <pre className="text-[10px] font-mono text-foreground/80 leading-relaxed whitespace-pre-wrap bg-secondary/40 rounded-lg p-3 border border-border max-h-60 overflow-y-auto scrollbar-thin">
+                    <code>{jsonData}</code>
+                  </pre>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
       </div>
     </div>
   );
