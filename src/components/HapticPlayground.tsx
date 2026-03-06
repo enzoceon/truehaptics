@@ -268,9 +268,7 @@ export default function HapticPlayground() {
       return (
         <div
           key={preset.type}
-          className={`relative rounded-xl border overflow-hidden transition-all duration-200 ${
-            isExpanded ? "col-span-2 sm:col-span-3 md:col-span-4" : ""
-          } ${
+          className={`relative rounded-xl border overflow-hidden transition-all duration-200 mb-3 break-inside-avoid w-full inline-block align-top ${
             isActive
               ? "border-primary/50 shadow-lg shadow-primary/10"
               : "border-border/50 hover:border-primary/20"
@@ -579,7 +577,7 @@ export default function HapticPlayground() {
       </div>
 
       {/* Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+      <div className="columns-2 sm:columns-3 md:columns-4 gap-3">
         {renderedPresetCards}
       </div>
 
