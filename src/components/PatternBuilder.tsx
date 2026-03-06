@@ -53,12 +53,25 @@ export default function PatternBuilder() {
   const segmentTimeoutRefs = useRef<ReturnType<typeof setTimeout>[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const clearPlaybackTimers = useCallback(() => {
+    if (playTimeoutRef.current) {
+      clearTimeout(playTimeoutRef.current);
+      playTimeoutRef.current = undefined;
+    }
+    if (repeatIntervalRef.current) {
+      clearInterval(repeatIntervalRef.current);
+      repeatIntervalRef.current = undefined;
+    }
+    segmentTimeoutRefs.current.forEach(clearTimeout);
+    segmentTimeoutRefs.current = [];
+  }, []);
+
   useEffect(() => {
     return () => {
-      if (playTimeoutRef.current) clearTimeout(playTimeoutRef.current);
-      if (repeatIntervalRef.current) clearInterval(repeatIntervalRef.current);
+      clearPlaybackTimers();
+      stopVibration();
     };
-  }, []);
+  }, [clearPlaybackTimers]);
 
   const addSegment = () => {
     trigger("click");
