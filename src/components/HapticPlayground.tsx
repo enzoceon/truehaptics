@@ -135,6 +135,7 @@ export default function HapticPlayground() {
         patternArray,
         duration,
         segments: patternArray.length,
+        code: typeof preset.pattern === "number" ? `navigator.vibrate(${preset.pattern})` : `navigator.vibrate([${preset.pattern.join(", ")}])`,
         searchableText: `${preset.label} ${preset.description} ${preset.type}`.toLowerCase(),
       };
     });
