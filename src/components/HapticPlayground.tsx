@@ -41,6 +41,12 @@ const categoryIcons: Record<HapticCategory, typeof Zap> = {
   emoji: Smile,
   sci_fi: Rocket,
   horror: Skull,
+  biometric: Lock,
+  productivity: BookOpen,
+  transport: ArrowRight,
+  space: Rocket,
+  festival: PartyPopper,
+  mythic: Sparkles,
 };
 
 const categoryColors: Record<HapticCategory, string> = {
@@ -66,6 +72,12 @@ const categoryColors: Record<HapticCategory, string> = {
   emoji: "gradient-warning",
   sci_fi: "gradient-primary",
   horror: "gradient-warning",
+  biometric: "gradient-info",
+  productivity: "gradient-primary",
+  transport: "gradient-accent",
+  space: "gradient-primary",
+  festival: "gradient-warning",
+  mythic: "gradient-accent",
 };
 
 type DurationFilter = "all" | "short" | "medium" | "long" | "extra-long";
