@@ -1,0 +1,65 @@
+import { motion } from "framer-motion";
+import { Vibrate, Wrench, BookOpen, HelpCircle } from "lucide-react";
+import { useHaptics } from "@/hooks/useHaptics";
+
+export type TabId = "playground" | "builder" | "docs" | "faq";
+
+const tabs: { id: TabId; label: string; icon: typeof Vibrate }[] = [
+  { id: "playground", label: "Playground", icon: Vibrate },
+  { id: "builder", label: "Builder", icon: Wrench },
+  { id: "docs", label: "Docs", icon: BookOpen },
+  { id: "faq", label: "FAQ", icon: HelpCircle },
+];
+
+interface BottomTabsProps {
+  active: TabId;
+  onChange: (tab: TabId) => void;
+}
+
+export default function BottomTabs({ active, onChange }: BottomTabsProps) {
+  const { trigger } = useHaptics();
+
+  return (
+    <div
+      className="fixed bottom-0 left-0 right-0 z-40 glass border-t border-border/50"
+      style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+    >
+      <div className="flex items-center justify-around h-14 max-w-lg mx-auto">
+        {tabs.map((tab) => {
+          const isActive = active === tab.id;
+          return (
+            <motion.button
+              key={tab.id}
+              whileTap={{ scale: 0.85 }}
+              onClick={() => {
+                trigger("selection" as any);
+                onChange(tab.id);
+              }}
+              className="flex flex-col items-center justify-center gap-0.5 flex-1 h-full relative"
+            >
+              {isActive && (
+                <motion.div
+                  layoutId="tab-indicator"
+                  className="absolute -top-px left-1/2 -translate-x-1/2 w-8 h-0.5 rounded-full bg-primary"
+                  transition={{ type: "spring", stiffness: 500, damping: 35 }}
+                />
+              )}
+              <tab.icon
+                className={`w-5 h-5 transition-colors duration-200 ${
+                  isActive ? "text-primary" : "text-muted-foreground"
+                }`}
+              />
+              <span
+                className={`text-[10px] font-heading font-semibold transition-colors duration-200 ${
+                  isActive ? "text-primary" : "text-muted-foreground"
+                }`}
+              >
+                {tab.label}
+              </span>
+            </motion.button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
