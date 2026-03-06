@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Vibrate, Copy, Check, Zap, Terminal, Layers, Globe, Smartphone, Code2, Gauge, Palette } from "lucide-react";
 import HapticPlayground from "@/components/HapticPlayground";
@@ -18,12 +18,33 @@ export default function Index() {
     return !localStorage.getItem(ONBOARDING_KEY);
   });
   const [activeTab, setActiveTab] = useState<TabId>("playground");
+  const [tabsVisible, setTabsVisible] = useState(true);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const lastScrollTop = useRef(0);
 
   const completeOnboarding = () => {
     localStorage.setItem(ONBOARDING_KEY, "1");
     setShowOnboarding(false);
     trigger("success" as any);
   };
+
+  const handleScroll = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const st = el.scrollTop;
+    const delta = st - lastScrollTop.current;
+    if (delta > 8 && st > 40) {
+      setTabsVisible(false);
+    } else if (delta < -8) {
+      setTabsVisible(true);
+    }
+    lastScrollTop.current = st;
+  }, []);
+
+  const handleDoubleTap = useCallback((tab: TabId) => {
+    trigger("click" as any);
+    scrollRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+  }, [trigger]);
 
   if (showOnboarding) {
     return <Onboarding onComplete={completeOnboarding} />;
@@ -48,7 +69,7 @@ export default function Index() {
       </header>
 
       {/* Tab content */}
-      <div className="flex-1 overflow-y-auto overflow-x-hidden scrollbar-hide pb-16">
+      <div ref={scrollRef} onScroll={handleScroll} className="flex-1 overflow-y-auto overflow-x-hidden scrollbar-hide pb-16">
         <AnimatePresence mode="wait">
           <motion.div
             key={activeTab}
@@ -66,7 +87,7 @@ export default function Index() {
       </div>
 
       {/* Bottom tabs */}
-      <BottomTabs active={activeTab} onChange={setActiveTab} />
+      <BottomTabs active={activeTab} onChange={setActiveTab} visible={tabsVisible} onDoubleTap={handleDoubleTap} />
     </div>
   );
 }
