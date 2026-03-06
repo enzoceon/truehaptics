@@ -119,13 +119,13 @@ function PlaygroundTab() {
   );
 }
 
-/* ─── Builder Tab ─── */
-function BuilderTab() {
+/* ─── Editor Tab ─── */
+function EditorTab() {
   return (
     <div className="px-4 py-5">
       <div className="mb-5">
-        <h1 className="font-heading text-2xl font-bold text-foreground">Pattern Builder</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Design Custom Vibration Sequences.</p>
+        <h1 className="font-heading text-2xl font-bold text-foreground">Pattern Editor</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Edit custom vibration sequences in real time.</p>
       </div>
       <PatternBuilder />
     </div>
