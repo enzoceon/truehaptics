@@ -290,15 +290,13 @@ export default function HapticPlayground() {
       </div>
 
       {/* Filter Panel */}
-      <AnimatePresence>
-        {showFilters && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="overflow-hidden"
-          >
+      <div
+        className="overflow-hidden transition-all duration-200 ease-out"
+        style={{
+          maxHeight: showFilters ? "400px" : "0px",
+          opacity: showFilters ? 1 : 0,
+        }}
+      >
             <div className="rounded-xl border border-border bg-card p-4 space-y-4">
               {/* Duration */}
               <div>
