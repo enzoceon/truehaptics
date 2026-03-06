@@ -169,7 +169,7 @@ navigator.vibrate([20, 30, 20, 30, 40]);`;
     { icon: Code2, title: "Copy & Use", desc: "One tap to copy, ready for production", gradient: "gradient-success" },
     { icon: Gauge, title: "Zero Dependencies", desc: "Native Vibration API. No bloat", gradient: "gradient-warning" },
     { icon: Palette, title: "Visual Preview", desc: "Waveforms on unsupported devices", gradient: "gradient-info" },
-    { icon: Layers, title: "Pattern Builder", desc: "Design sequences with waveform preview", gradient: "gradient-primary" },
+    { icon: Layers, title: "Pattern Editor", desc: "Design sequences with waveform preview", gradient: "gradient-primary" },
   ];
 
   return (
