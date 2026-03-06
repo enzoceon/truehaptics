@@ -29,6 +29,11 @@ export default function Index() {
   };
 
   const handleScroll = useCallback(() => {
+    if (activeTab !== "playground") {
+      setTabsVisible(true);
+      return;
+    }
+
     const el = scrollRef.current;
     if (!el) return;
     const st = el.scrollTop;
@@ -39,7 +44,7 @@ export default function Index() {
       setTabsVisible(true);
     }
     lastScrollTop.current = st;
-  }, []);
+  }, [activeTab]);
 
   const handleDoubleTap = useCallback((tab: TabId) => {
     trigger("click" as any);
