@@ -80,9 +80,10 @@ const categoryColors: Record<HapticCategory, string> = {
   mythic: "gradient-accent",
 };
 
-type DurationFilter = "all" | "short" | "medium" | "long" | "extra-long";
-type ComplexityFilter = "all" | "simple" | "moderate" | "complex" | "ultra";
+type DurationFilter = "all" | "micro" | "short" | "medium" | "long" | "epic" | "cinematic";
+type ComplexityFilter = "all" | "simple" | "moderate" | "complex" | "ultra" | "extreme";
 type SortOption = "default" | "name" | "duration-asc" | "duration-desc" | "segments";
+type GridMode = "comfortable" | "compact";
 
 /* ─── Improved Waveform ─── */
 function Waveform({ pattern, isActive, height = 40 }: { pattern: number[]; isActive: boolean; height?: number }) {
