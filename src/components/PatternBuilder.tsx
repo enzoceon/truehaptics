@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef, useEffect } from "react";
-import { motion, AnimatePresence, Reorder } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { useHaptics } from "@/hooks/useHaptics";
 import { triggerCustom, stopVibration } from "@/lib/haptics";
 import {
@@ -31,6 +31,8 @@ const TEMPLATES = [
 function createSegments(durations: number[]): Segment[] {
   return durations.map((d, i) => ({ id: makeId(), duration: d, isVibration: i % 2 === 0 }));
 }
+
+const MAX_DURATION = 5000;
 
 export default function PatternBuilder() {
   const { trigger } = useHaptics();
@@ -69,7 +71,7 @@ export default function PatternBuilder() {
     trigger("click");
     setSegments((prev) =>
       prev.map((seg) =>
-        seg.id === id ? { ...seg, duration: Math.max(5, Math.min(500, seg.duration + delta)) } : seg
+        seg.id === id ? { ...seg, duration: Math.max(5, Math.min(MAX_DURATION, seg.duration + delta)) } : seg
       )
     );
   };
@@ -77,7 +79,7 @@ export default function PatternBuilder() {
   const setDuration = (id: string, val: number) => {
     setSegments((prev) =>
       prev.map((seg) =>
-        seg.id === id ? { ...seg, duration: Math.max(5, Math.min(500, val)) } : seg
+        seg.id === id ? { ...seg, duration: Math.max(5, Math.min(MAX_DURATION, val)) } : seg
       )
     );
   };
@@ -100,7 +102,6 @@ export default function PatternBuilder() {
     triggerCustom(pattern);
     setIsPlaying(true);
 
-    // Animate segments during playback
     let elapsed = 0;
     segments.forEach((seg, i) => {
       setTimeout(() => setPlayingIndex(i), elapsed);
@@ -171,54 +172,59 @@ export default function PatternBuilder() {
 
   return (
     <div className="space-y-5">
-      {/* Templates */}
-      <div>
-        <button
-          onClick={() => { setShowTemplates(!showTemplates); trigger("click"); }}
-          className="flex items-center gap-2 h-9 px-4 rounded-xl bg-secondary text-sm font-heading font-semibold text-foreground hover:bg-secondary/80 transition-colors"
-        >
-          <Layers className="w-4 h-4 text-primary" />
-          Templates
-          <motion.div animate={{ rotate: showTemplates ? 180 : 0 }}>
-            <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
-          </motion.div>
-        </button>
-
-        <AnimatePresence>
-          {showTemplates && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              className="overflow-hidden"
-            >
-              <div className="grid grid-cols-2 gap-2 mt-3">
-                {TEMPLATES.map((t) => (
-                  <motion.button
-                    key={t.name}
-                    whileTap={{ scale: 0.95 }}
-                    onClick={() => loadTemplate(t)}
-                    className="text-left rounded-xl border border-border p-3 bg-card hover:border-primary/30 transition-colors"
-                  >
-                    <span className="font-heading font-semibold text-xs text-foreground">{t.name}</span>
-                    <span className="block text-[9px] text-muted-foreground mt-0.5">{t.segments.length} segments · {t.segments.reduce((a, b) => a + b, 0)}ms</span>
-                  </motion.button>
-                ))}
-              </div>
+      {/* Title row with Templates button inline */}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => { setShowTemplates(!showTemplates); trigger("click"); }}
+            className="flex items-center gap-2 h-9 px-4 rounded-xl bg-secondary text-sm font-heading font-semibold text-foreground hover:bg-secondary/80 transition-colors"
+          >
+            <Layers className="w-4 h-4 text-primary" />
+            Templates
+            <motion.div animate={{ rotate: showTemplates ? 180 : 0 }}>
+              <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
             </motion.div>
-          )}
-        </AnimatePresence>
+          </button>
+        </div>
+        <div className="flex gap-2">
+          <button onClick={randomize} className="w-8 h-8 rounded-lg bg-secondary flex items-center justify-center hover:bg-secondary/80 transition-colors">
+            <Shuffle className="w-3.5 h-3.5 text-muted-foreground" />
+          </button>
+        </div>
       </div>
+
+      {/* Templates expandable */}
+      <AnimatePresence>
+        {showTemplates && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            className="overflow-hidden"
+          >
+            <p className="text-xs text-muted-foreground mb-2 font-heading">Choose a template to load a preset pattern:</p>
+            <div className="grid grid-cols-2 gap-2">
+              {TEMPLATES.map((t) => (
+                <motion.button
+                  key={t.name}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={() => loadTemplate(t)}
+                  className="text-left rounded-xl border border-border p-3 bg-card hover:border-primary/30 transition-colors"
+                >
+                  <span className="font-heading font-semibold text-xs text-foreground">{t.name}</span>
+                  <span className="block text-[9px] text-muted-foreground mt-0.5">{t.segments.length} segments · {t.segments.reduce((a, b) => a + b, 0)}ms</span>
+                </motion.button>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Segments */}
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <span className="text-xs text-muted-foreground font-heading">{segments.length} segments · {totalDuration}ms total</span>
-          <div className="flex gap-2">
-            <button onClick={randomize} className="w-8 h-8 rounded-lg bg-secondary flex items-center justify-center hover:bg-secondary/80 transition-colors">
-              <Shuffle className="w-3.5 h-3.5 text-muted-foreground" />
-            </button>
-          </div>
+          <span className="text-[10px] text-muted-foreground font-heading">Max per segment: {MAX_DURATION}ms</span>
         </div>
 
         <div className="flex flex-wrap gap-2 items-center">
@@ -257,7 +263,7 @@ export default function PatternBuilder() {
                   type="number"
                   value={seg.duration}
                   onChange={e => setDuration(seg.id, parseInt(e.target.value) || 5)}
-                  className="w-10 h-6 text-center font-heading font-bold text-sm text-foreground bg-transparent border-none outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                  className="w-14 h-6 text-center font-heading font-bold text-sm text-foreground bg-transparent border-none outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                 />
                 <button
                   onClick={() => updateDuration(seg.id, 5)}

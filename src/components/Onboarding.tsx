@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Fingerprint, Smartphone, Layers, Zap, ChevronRight, ChevronLeft } from "lucide-react";
+import { Vibrate, Smartphone, Layers, Zap, ChevronRight, ChevronLeft } from "lucide-react";
 import { useHaptics } from "@/hooks/useHaptics";
 
 const slides = [
   {
-    icon: Fingerprint,
+    icon: Vibrate,
     gradient: "gradient-primary",
     title: "Welcome to TrueHaptics",
     desc: "The ultimate haptic feedback playground for the mobile web. Feel every pattern, build your own, ship it to production.",
@@ -14,7 +14,7 @@ const slides = [
     icon: Smartphone,
     gradient: "gradient-accent",
     title: "Built for Touch",
-    desc: "112+ vibration patterns across 12 categories. Designed for phones and tablets — with visual previews for desktop.",
+    desc: "1000+ vibration patterns across 22 categories. Designed for phones and tablets — with visual previews for desktop.",
   },
   {
     icon: Layers,
@@ -62,8 +62,14 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
 
   return (
     <div className="fixed inset-0 z-50 bg-background flex flex-col" style={{ height: "100dvh" }}>
-      {/* Skip */}
-      <div className="flex justify-end px-5 pt-5">
+      {/* Top bar with logo and skip */}
+      <div className="flex items-center justify-between px-5 pt-5">
+        <div className="flex items-center gap-2">
+          <div className="w-7 h-7 rounded-lg gradient-primary flex items-center justify-center">
+            <Vibrate className="w-3.5 h-3.5 text-primary-foreground" />
+          </div>
+          <span className="font-heading font-bold text-foreground text-sm">TrueHaptics</span>
+        </div>
         <button
           onClick={skip}
           className="text-xs font-heading font-semibold text-muted-foreground hover:text-foreground transition-colors px-3 py-1.5 rounded-lg"
