@@ -477,10 +477,12 @@ export default function HapticPlayground() {
             <div className="flex flex-wrap gap-1.5 mt-2">
               {([
                 { value: "all", label: "All" },
-                { value: "short", label: "Short (<200ms)" },
-                { value: "medium", label: "Medium (200-500ms)" },
-                { value: "long", label: "Long (500ms-1s)" },
-                { value: "extra-long", label: "Extra Long (1s+)" },
+                { value: "micro", label: "Micro (<120ms)" },
+                { value: "short", label: "Short (120-300ms)" },
+                { value: "medium", label: "Medium (300-700ms)" },
+                { value: "long", label: "Long (0.7-1.5s)" },
+                { value: "epic", label: "Epic (1.5-4s)" },
+                { value: "cinematic", label: "Cinematic (4s+)" },
               ] as { value: DurationFilter; label: string }[]).map(opt => (
                 <button
                   key={opt.value}
@@ -506,7 +508,8 @@ export default function HapticPlayground() {
                 { value: "simple", label: "Simple (1-3)" },
                 { value: "moderate", label: "Moderate (4-8)" },
                 { value: "complex", label: "Complex (9-15)" },
-                { value: "ultra", label: "Ultra (16+)" },
+                { value: "ultra", label: "Ultra (16-28)" },
+                { value: "extreme", label: "Extreme (29+)" },
               ] as { value: ComplexityFilter; label: string }[]).map(opt => (
                 <button
                   key={opt.value}
