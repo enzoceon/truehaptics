@@ -185,7 +185,7 @@ export default function PatternBuilder() {
   useEffect(() => {
     if (!isPlaying) return;
     playPattern();
-  }, [segments, repeatMode, isPlaying, playPattern]);
+  }, [segments, repeatMode]);
 
   const reset = () => {
     trigger("warning");
