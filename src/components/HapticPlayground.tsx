@@ -1,10 +1,10 @@
-import { useState, useCallback, useRef, useEffect, useMemo } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState, useCallback, useRef, useEffect, useMemo, useDeferredValue } from "react";
+import { motion } from "framer-motion";
 import { useHaptics } from "@/hooks/useHaptics";
 import {
-  getAllPresets, getAllCategories, getCategoryLabel, getPatternCode, getPatternArray, getPatternDuration,
+  getAllPresets, getAllCategories, getCategoryLabel, getPatternCode, getPatternDuration,
   triggerCustom, stopVibration,
-  type HapticCategory, type HapticPreset,
+  type HapticCategory,
 } from "@/lib/haptics";
 import {
   Zap, AlertTriangle, XCircle, CheckCircle, Hand, CircleDot,
@@ -86,17 +86,15 @@ function Waveform({ pattern, isActive, height = 40 }: { pattern: number[]; isAct
           const isVib = i % 2 === 0;
           const barH = isVib ? Math.max(3, (val / maxVal) * (height - 4)) : 0;
           const rect = isVib ? (
-            <motion.rect
+            <rect
               key={i}
               x={x}
               y={height - barH - 2}
               width={Math.max(val, 1)}
               height={barH}
               rx={1}
-              fill={`hsl(var(--primary))`}
+              fill="hsl(var(--primary))"
               opacity={isActive ? 0.9 : 0.5}
-              animate={isActive ? { opacity: [0.4, 0.9, 0.4] } : {}}
-              transition={isActive ? { duration: 0.4, repeat: Infinity, delay: i * 0.05 } : {}}
             />
           ) : null;
           x += val;
@@ -126,48 +124,73 @@ export default function HapticPlayground() {
   const allPresets = getAllPresets();
   const categories = getAllCategories();
 
+  const presetsWithMeta = useMemo(() => {
+    return allPresets.map((preset) => {
+      const patternArray = typeof preset.pattern === "number" ? [preset.pattern] : preset.pattern;
+      const duration = patternArray.reduce((sum, value) => sum + value, 0);
+      return {
+        ...preset,
+        patternArray,
+        duration,
+        segments: patternArray.length,
+        code: typeof preset.pattern === "number" ? `navigator.vibrate(${preset.pattern})` : `navigator.vibrate([${preset.pattern.join(", ")}])`,
+        searchableText: `${preset.label} ${preset.description} ${preset.type}`.toLowerCase(),
+      };
+    });
+  }, [allPresets]);
+
+  const categoryCounts = useMemo(() => {
+    return allPresets.reduce<Record<string, number>>((acc, preset) => {
+      acc[preset.category] = (acc[preset.category] ?? 0) + 1;
+      return acc;
+    }, {});
+  }, [allPresets]);
+
+  const deferredSearchQuery = useDeferredValue(searchQuery);
+  const deferredSelectedCategory = useDeferredValue(selectedCategory);
+  const deferredDurationFilter = useDeferredValue(durationFilter);
+  const deferredComplexityFilter = useDeferredValue(complexityFilter);
+  const deferredSortOption = useDeferredValue(sortOption);
+
   const activeFilterCount = (durationFilter !== "all" ? 1 : 0) + (complexityFilter !== "all" ? 1 : 0) + (sortOption !== "default" ? 1 : 0);
 
   const filteredPresets = useMemo(() => {
-    let result = allPresets.filter(p => {
-      const matchesCat = selectedCategory === "all" || p.category === selectedCategory;
-      const matchesSearch = !searchQuery || p.label.toLowerCase().includes(searchQuery.toLowerCase()) || p.description.toLowerCase().includes(searchQuery.toLowerCase()) || p.type.toLowerCase().includes(searchQuery.toLowerCase());
-      if (!matchesCat || !matchesSearch) return false;
+    const query = deferredSearchQuery.trim().toLowerCase();
 
-      // Duration filter
-      if (durationFilter !== "all") {
-        const dur = getPatternDuration(p.type);
-        if (durationFilter === "short" && dur >= 200) return false;
-        if (durationFilter === "medium" && (dur < 200 || dur >= 500)) return false;
-        if (durationFilter === "long" && (dur < 500 || dur >= 1000)) return false;
-        if (durationFilter === "extra-long" && dur < 1000) return false;
+    let result = presetsWithMeta.filter((preset) => {
+      const matchesCategory = deferredSelectedCategory === "all" || preset.category === deferredSelectedCategory;
+      const matchesSearch = !query || preset.searchableText.includes(query);
+      if (!matchesCategory || !matchesSearch) return false;
+
+      if (deferredDurationFilter !== "all") {
+        if (deferredDurationFilter === "short" && preset.duration >= 200) return false;
+        if (deferredDurationFilter === "medium" && (preset.duration < 200 || preset.duration >= 500)) return false;
+        if (deferredDurationFilter === "long" && (preset.duration < 500 || preset.duration >= 1000)) return false;
+        if (deferredDurationFilter === "extra-long" && preset.duration < 1000) return false;
       }
 
-      // Complexity filter
-      if (complexityFilter !== "all") {
-        const segments = getPatternArray(p.type).length;
-        if (complexityFilter === "simple" && segments > 3) return false;
-        if (complexityFilter === "moderate" && (segments < 4 || segments > 8)) return false;
-        if (complexityFilter === "complex" && (segments < 9 || segments > 15)) return false;
-        if (complexityFilter === "ultra" && segments < 16) return false;
+      if (deferredComplexityFilter !== "all") {
+        if (deferredComplexityFilter === "simple" && preset.segments > 3) return false;
+        if (deferredComplexityFilter === "moderate" && (preset.segments < 4 || preset.segments > 8)) return false;
+        if (deferredComplexityFilter === "complex" && (preset.segments < 9 || preset.segments > 15)) return false;
+        if (deferredComplexityFilter === "ultra" && preset.segments < 16) return false;
       }
 
       return true;
     });
 
-    // Sort
-    if (sortOption === "name") {
+    if (deferredSortOption === "name") {
       result = [...result].sort((a, b) => a.label.localeCompare(b.label));
-    } else if (sortOption === "duration-asc") {
-      result = [...result].sort((a, b) => getPatternDuration(a.type) - getPatternDuration(b.type));
-    } else if (sortOption === "duration-desc") {
-      result = [...result].sort((a, b) => getPatternDuration(b.type) - getPatternDuration(a.type));
-    } else if (sortOption === "segments") {
-      result = [...result].sort((a, b) => getPatternArray(b.type).length - getPatternArray(a.type).length);
+    } else if (deferredSortOption === "duration-asc") {
+      result = [...result].sort((a, b) => a.duration - b.duration);
+    } else if (deferredSortOption === "duration-desc") {
+      result = [...result].sort((a, b) => b.duration - a.duration);
+    } else if (deferredSortOption === "segments") {
+      result = [...result].sort((a, b) => b.segments - a.segments);
     }
 
     return result;
-  }, [allPresets, selectedCategory, searchQuery, durationFilter, complexityFilter, sortOption]);
+  }, [presetsWithMeta, deferredSelectedCategory, deferredSearchQuery, deferredDurationFilter, deferredComplexityFilter, deferredSortOption]);
 
   // Cleanup repeat on unmount
   useEffect(() => {
@@ -238,6 +261,89 @@ export default function HapticPlayground() {
 
   const presetCount = filteredPresets.length;
 
+  const renderedPresetCards = useMemo(() => {
+    return filteredPresets.map((preset) => {
+      const patArr = preset.patternArray;
+      const code = preset.code;
+      const isActive = activePattern === preset.type;
+      const isExpanded = expandedPresets.has(preset.type);
+      const gradientClass = categoryColors[preset.category];
+      const CatIcon = categoryIcons[preset.category];
+
+      return (
+        <div
+          key={preset.type}
+          className={`relative rounded-xl border overflow-hidden transition-all duration-200 ${
+            isActive
+              ? "border-primary/50 shadow-lg shadow-primary/10"
+              : "border-border/50 hover:border-primary/20"
+          } bg-card`}
+        >
+          <button
+            onClick={() => handleTrigger(preset.type)}
+            className="w-full p-3 pb-2 flex flex-col items-center gap-2 text-center active:scale-[0.98] transition-transform"
+          >
+            {isActive && (
+              <div className={`absolute inset-0 m-auto w-8 h-8 rounded-full ${gradientClass} animate-ping`} />
+            )}
+
+            <div className={`relative w-10 h-10 rounded-xl ${gradientClass} flex items-center justify-center ${isActive ? "vibrate-visual" : ""}`}>
+              <CatIcon className="w-5 h-5 text-primary-foreground" />
+            </div>
+            <span className="font-heading font-semibold text-xs text-foreground leading-tight">{preset.label}</span>
+            <span className="text-[9px] text-muted-foreground leading-tight">{preset.description}</span>
+          </button>
+
+          <div className="px-3 pb-1">
+            <Waveform pattern={patArr} isActive={isActive} height={28} />
+          </div>
+
+          <div className="flex items-center border-t border-border/30">
+            <button
+              onClick={() => toggleExpand(preset.type)}
+              className="flex-1 flex items-center justify-center gap-1 py-2 text-[10px] text-muted-foreground hover:text-foreground transition-colors font-heading"
+            >
+              <Code2 className="w-3 h-3" />
+              Code
+              <ChevronDown className={`w-3 h-3 transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`} />
+            </button>
+            <div className="w-px h-4 bg-border/30" />
+            <button
+              onClick={() => handleCopy(preset.type)}
+              className="flex-1 flex items-center justify-center gap-1 py-2 text-[10px] text-muted-foreground hover:text-foreground transition-colors font-heading"
+            >
+              {copiedType === preset.type ? <Check className="w-3 h-3 text-success" /> : <Copy className="w-3 h-3" />}
+              {copiedType === preset.type ? "Copied" : "Copy"}
+            </button>
+          </div>
+
+          {isExpanded && (
+            <div className="overflow-hidden border-t border-border/30">
+              <div className="p-3 bg-foreground/[0.02]">
+                <code className="text-[10px] font-mono text-foreground/80 break-all leading-relaxed block">{code}</code>
+                <div className="mt-2 flex items-center gap-2 text-[9px] text-muted-foreground font-heading">
+                  <span>{patArr.length} segment{patArr.length !== 1 ? "s" : ""}</span>
+                  <span className="w-1 h-1 rounded-full bg-muted-foreground/30" />
+                  <span>{preset.duration}ms total</span>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {isActive && (
+            <div
+              className="absolute bottom-0 left-0 h-0.5 gradient-primary rounded-full"
+              style={{
+                width: repeatMode ? "100%" : "0%",
+                transition: repeatMode ? "none" : "width 1.5s linear",
+              }}
+            />
+          )}
+        </div>
+      );
+    });
+  }, [filteredPresets, activePattern, expandedPresets, copiedType, repeatMode, handleTrigger, toggleExpand, handleCopy]);
+
   return (
     <div className="w-full space-y-4">
       {!isSupported && (
@@ -290,93 +396,12 @@ export default function HapticPlayground() {
       </div>
 
       {/* Filter Panel */}
-      <div
-        className="overflow-hidden transition-all duration-200 ease-out"
-        style={{
-          maxHeight: showFilters ? "400px" : "0px",
-          opacity: showFilters ? 1 : 0,
-        }}
-      >
-            <div className="rounded-xl border border-border bg-card p-4 space-y-4">
-              {/* Duration */}
-              <div>
-                <span className="text-[10px] font-heading font-semibold text-muted-foreground uppercase tracking-wider">Duration</span>
-                <div className="flex flex-wrap gap-1.5 mt-2">
-                  {([
-                    { value: "all", label: "All" },
-                    { value: "short", label: "Short (<200ms)" },
-                    { value: "medium", label: "Medium (200-500ms)" },
-                    { value: "long", label: "Long (500ms-1s)" },
-                    { value: "extra-long", label: "Extra Long (1s+)" },
-                  ] as { value: DurationFilter; label: string }[]).map(opt => (
-                    <button
-                      key={opt.value}
-                      onClick={() => { setDurationFilter(opt.value); trigger("click" as any); }}
-                      className={`h-7 px-3 rounded-lg text-[10px] font-heading font-semibold transition-all ${
-                        durationFilter === opt.value
-                          ? "gradient-primary text-primary-foreground shadow-sm"
-                          : "bg-secondary text-muted-foreground hover:text-foreground"
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Complexity */}
-              <div>
-                <span className="text-[10px] font-heading font-semibold text-muted-foreground uppercase tracking-wider">Complexity</span>
-                <div className="flex flex-wrap gap-1.5 mt-2">
-                  {([
-                    { value: "all", label: "All" },
-                    { value: "simple", label: "Simple (1-3)" },
-                    { value: "moderate", label: "Moderate (4-8)" },
-                    { value: "complex", label: "Complex (9-15)" },
-                    { value: "ultra", label: "Ultra (16+)" },
-                  ] as { value: ComplexityFilter; label: string }[]).map(opt => (
-                    <button
-                      key={opt.value}
-                      onClick={() => { setComplexityFilter(opt.value); trigger("click" as any); }}
-                      className={`h-7 px-3 rounded-lg text-[10px] font-heading font-semibold transition-all ${
-                        complexityFilter === opt.value
-                          ? "gradient-primary text-primary-foreground shadow-sm"
-                          : "bg-secondary text-muted-foreground hover:text-foreground"
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Sort */}
-              <div>
-                <span className="text-[10px] font-heading font-semibold text-muted-foreground uppercase tracking-wider">Sort By</span>
-                <div className="flex flex-wrap gap-1.5 mt-2">
-                  {([
-                    { value: "default", label: "Default" },
-                    { value: "name", label: "Name (A-Z)" },
-                    { value: "duration-asc", label: "Duration ↑" },
-                    { value: "duration-desc", label: "Duration ↓" },
-                    { value: "segments", label: "Most Segments" },
-                  ] as { value: SortOption; label: string }[]).map(opt => (
-                    <button
-                      key={opt.value}
-                      onClick={() => { setSortOption(opt.value); trigger("click" as any); }}
-                      className={`h-7 px-3 rounded-lg text-[10px] font-heading font-semibold transition-all ${
-                        sortOption === opt.value
-                          ? "gradient-primary text-primary-foreground shadow-sm"
-                          : "bg-secondary text-muted-foreground hover:text-foreground"
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Clear Filters */}
+      {showFilters && (
+        <div className="rounded-xl border border-border bg-card p-4 space-y-4">
+          {/* Duration */}
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10px] font-heading font-semibold text-muted-foreground uppercase tracking-wider">Duration</span>
               {activeFilterCount > 0 && (
                 <button
                   onClick={clearFilters}
@@ -386,7 +411,82 @@ export default function HapticPlayground() {
                 </button>
               )}
             </div>
-      </div>
+            <div className="flex flex-wrap gap-1.5 mt-2">
+              {([
+                { value: "all", label: "All" },
+                { value: "short", label: "Short (<200ms)" },
+                { value: "medium", label: "Medium (200-500ms)" },
+                { value: "long", label: "Long (500ms-1s)" },
+                { value: "extra-long", label: "Extra Long (1s+)" },
+              ] as { value: DurationFilter; label: string }[]).map(opt => (
+                <button
+                  key={opt.value}
+                  onClick={() => { setDurationFilter(opt.value); trigger("click" as any); }}
+                  className={`h-7 px-3 rounded-lg text-[10px] font-heading font-semibold transition-all ${
+                    durationFilter === opt.value
+                      ? "gradient-primary text-primary-foreground shadow-sm"
+                      : "bg-secondary text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Complexity */}
+          <div>
+            <span className="text-[10px] font-heading font-semibold text-muted-foreground uppercase tracking-wider">Complexity</span>
+            <div className="flex flex-wrap gap-1.5 mt-2">
+              {([
+                { value: "all", label: "All" },
+                { value: "simple", label: "Simple (1-3)" },
+                { value: "moderate", label: "Moderate (4-8)" },
+                { value: "complex", label: "Complex (9-15)" },
+                { value: "ultra", label: "Ultra (16+)" },
+              ] as { value: ComplexityFilter; label: string }[]).map(opt => (
+                <button
+                  key={opt.value}
+                  onClick={() => { setComplexityFilter(opt.value); trigger("click" as any); }}
+                  className={`h-7 px-3 rounded-lg text-[10px] font-heading font-semibold transition-all ${
+                    complexityFilter === opt.value
+                      ? "gradient-primary text-primary-foreground shadow-sm"
+                      : "bg-secondary text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Sort */}
+          <div>
+            <span className="text-[10px] font-heading font-semibold text-muted-foreground uppercase tracking-wider">Sort By</span>
+            <div className="flex flex-wrap gap-1.5 mt-2">
+              {([
+                { value: "default", label: "Default" },
+                { value: "name", label: "Name (A-Z)" },
+                { value: "duration-asc", label: "Duration ↑" },
+                { value: "duration-desc", label: "Duration ↓" },
+                { value: "segments", label: "Most Segments" },
+              ] as { value: SortOption; label: string }[]).map(opt => (
+                <button
+                  key={opt.value}
+                  onClick={() => { setSortOption(opt.value); trigger("click" as any); }}
+                  className={`h-7 px-3 rounded-lg text-[10px] font-heading font-semibold transition-all ${
+                    sortOption === opt.value
+                      ? "gradient-primary text-primary-foreground shadow-sm"
+                      : "bg-secondary text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Category Tabs */}
       <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-thin -mx-1 px-1">
@@ -403,7 +503,7 @@ export default function HapticPlayground() {
         </motion.button>
         {categories.map(cat => {
           const Icon = categoryIcons[cat];
-          const count = allPresets.filter(p => p.category === cat).length;
+          const count = categoryCounts[cat] ?? 0;
           return (
             <motion.button
               key={cat}
@@ -464,106 +564,7 @@ export default function HapticPlayground() {
 
       {/* Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-        {filteredPresets.map((preset) => {
-          const patArr = getPatternArray(preset.type);
-          const code = getPatternCode(preset.type);
-          const isActive = activePattern === preset.type;
-          const isExpanded = expandedPresets.has(preset.type);
-          const gradientClass = categoryColors[preset.category];
-
-          return (
-            <motion.div
-              key={preset.type}
-              className={`relative rounded-xl border overflow-hidden transition-all duration-200 ${
-                isActive
-                  ? "border-primary/50 shadow-lg shadow-primary/10"
-                  : "border-border/50 hover:border-primary/20"
-              } bg-card`}
-            >
-              <motion.button
-                whileTap={{ scale: 0.94 }}
-                onClick={() => handleTrigger(preset.type)}
-                className="w-full p-3 pb-2 flex flex-col items-center gap-2 text-center"
-              >
-                <AnimatePresence>
-                  {isActive && (
-                    <motion.div
-                      initial={{ scale: 0, opacity: 0.5 }}
-                      animate={{ scale: 3, opacity: 0 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.5 }}
-                      className={`absolute inset-0 m-auto w-8 h-8 rounded-full ${gradientClass}`}
-                    />
-                  )}
-                </AnimatePresence>
-
-                <div className={`relative w-10 h-10 rounded-xl ${gradientClass} flex items-center justify-center ${isActive ? "vibrate-visual" : ""}`}>
-                  {(() => {
-                    const CatIcon = categoryIcons[preset.category];
-                    return <CatIcon className="w-5 h-5 text-primary-foreground" />;
-                  })()}
-                </div>
-                <span className="font-heading font-semibold text-xs text-foreground leading-tight">{preset.label}</span>
-                <span className="text-[9px] text-muted-foreground leading-tight">{preset.description}</span>
-              </motion.button>
-
-              <div className="px-3 pb-1">
-                <Waveform pattern={patArr} isActive={isActive} height={28} />
-              </div>
-
-              <div className="flex items-center border-t border-border/30">
-                <button
-                  onClick={() => toggleExpand(preset.type)}
-                  className="flex-1 flex items-center justify-center gap-1 py-2 text-[10px] text-muted-foreground hover:text-foreground transition-colors font-heading"
-                >
-                  <Code2 className="w-3 h-3" />
-                  Code
-                  <motion.div animate={{ rotate: isExpanded ? 180 : 0 }} transition={{ duration: 0.2 }}>
-                    <ChevronDown className="w-3 h-3" />
-                  </motion.div>
-                </button>
-                <div className="w-px h-4 bg-border/30" />
-                <button
-                  onClick={() => handleCopy(preset.type)}
-                  className="flex-1 flex items-center justify-center gap-1 py-2 text-[10px] text-muted-foreground hover:text-foreground transition-colors font-heading"
-                >
-                  {copiedType === preset.type ? <Check className="w-3 h-3 text-success" /> : <Copy className="w-3 h-3" />}
-                  {copiedType === preset.type ? "Copied" : "Copy"}
-                </button>
-              </div>
-
-              <AnimatePresence>
-                {isExpanded && (
-                  <motion.div
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: "auto", opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.2 }}
-                    className="overflow-hidden border-t border-border/30"
-                  >
-                    <div className="p-3 bg-foreground/[0.02]">
-                      <code className="text-[10px] font-mono text-foreground/80 break-all leading-relaxed block">{code}</code>
-                      <div className="mt-2 flex items-center gap-2 text-[9px] text-muted-foreground font-heading">
-                        <span>{patArr.length} segment{patArr.length !== 1 ? "s" : ""}</span>
-                        <span className="w-1 h-1 rounded-full bg-muted-foreground/30" />
-                        <span>{getPatternDuration(preset.type)}ms total</span>
-                      </div>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-
-              {isActive && (
-                <motion.div
-                  initial={{ width: "100%" }}
-                  animate={{ width: repeatMode ? "100%" : "0%" }}
-                  transition={repeatMode ? { duration: 2, repeat: Infinity, ease: "linear" } : { duration: 1.5, ease: "linear" }}
-                  className="absolute bottom-0 left-0 h-0.5 gradient-primary rounded-full"
-                />
-              )}
-            </motion.div>
-          );
-        })}
+        {renderedPresetCards}
       </div>
 
       {filteredPresets.length === 0 && (
