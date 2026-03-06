@@ -1,5 +1,6 @@
 import { extendedPresets } from "./haptics-extended";
 import { ultraPresets } from "./haptics-ultra";
+import { megaPresets } from "./haptics-mega";
 
 export type HapticCategory =
   | "basic"
