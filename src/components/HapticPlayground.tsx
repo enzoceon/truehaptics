@@ -213,13 +213,30 @@ export default function HapticPlayground() {
     return result;
   }, [presetsWithMeta, deferredSelectedCategory, deferredSearchQuery, deferredDurationFilter, deferredComplexityFilter, deferredSortOption]);
 
-  // Cleanup repeat on unmount
+  const clearPlayback = useCallback(() => {
+    if (repeatRef.current) {
+      clearInterval(repeatRef.current);
+      repeatRef.current = undefined;
+    }
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+      timeoutRef.current = undefined;
+    }
+    stopVibration();
+  }, []);
+
   useEffect(() => {
     return () => {
-      if (repeatRef.current) clearInterval(repeatRef.current);
-      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+      clearPlayback();
     };
-  }, []);
+  }, [clearPlayback]);
+
+  useEffect(() => {
+    setVisibleCount(120);
+  }, [deferredSelectedCategory, deferredSearchQuery, deferredDurationFilter, deferredComplexityFilter, deferredSortOption]);
+
+  const visiblePresets = useMemo(() => filteredPresets.slice(0, visibleCount), [filteredPresets, visibleCount]);
+  const columnsPerRow = gridMode === "compact" ? 3 : 2;
 
   const handleTrigger = useCallback((type: string) => {
     if (repeatRef.current) {
