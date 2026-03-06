@@ -373,10 +373,10 @@ export default function PatternBuilder() {
         </motion.button>
       </div>
 
-      {/* Code output */}
+      {/* Code output — editable */}
       <div className="relative rounded-xl bg-foreground/[0.03] border border-border p-4">
         <div className="flex items-center justify-between mb-2">
-          <span className="text-[10px] text-muted-foreground font-heading">Output Code</span>
+          <span className="text-[10px] text-muted-foreground font-heading">Output Code (editable)</span>
           <div className="flex gap-1.5">
             <motion.button
               whileTap={{ scale: 0.85 }}
@@ -396,7 +396,26 @@ export default function PatternBuilder() {
             </motion.button>
           </div>
         </div>
-        <code className="text-xs font-mono text-foreground break-all leading-relaxed">{codeString}</code>
+        <textarea
+          value={codeString}
+          onChange={(e) => {
+            const raw = e.target.value;
+            const match = raw.match(/\[([^\]]*)\]/);
+            if (match) {
+              const nums = match[1]
+                .split(",")
+                .map((s) => parseInt(s.trim()))
+                .filter((n) => !isNaN(n) && n > 0);
+              if (nums.length > 0) {
+                const clamped = nums.map((n) => Math.max(1, Math.min(MAX_DURATION, n)));
+                setSegments(createSegments(clamped));
+              }
+            }
+          }}
+          spellCheck={false}
+          className="w-full text-xs font-mono text-foreground bg-transparent border-none outline-none resize-none leading-relaxed break-all"
+          rows={2}
+        />
       </div>
     </div>
   );
