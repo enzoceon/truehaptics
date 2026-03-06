@@ -32,7 +32,7 @@ export default function Index() {
   return (
     <div className="bg-background" style={{ height: "100dvh", display: "flex", flexDirection: "column" }}>
       {/* Top bar */}
-      <header className="flex items-center justify-between px-4 h-12 border-b border-border/50 glass flex-shrink-0 z-30">
+      <header className="sticky top-0 flex items-center justify-between px-4 h-12 border-b border-border/50 glass flex-shrink-0 z-30">
         <div className="flex items-center gap-2">
           <div className="w-7 h-7 rounded-lg gradient-primary flex items-center justify-center">
             <Vibrate className="w-3.5 h-3.5 text-primary-foreground" />
