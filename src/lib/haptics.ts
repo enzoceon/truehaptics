@@ -24,7 +24,13 @@ export type HapticCategory =
   | "weather"
   | "emoji"
   | "sci_fi"
-  | "horror";
+  | "horror"
+  | "biometric"
+  | "productivity"
+  | "transport"
+  | "space"
+  | "festival"
+  | "mythic";
 
 export type HapticType = string;
 
