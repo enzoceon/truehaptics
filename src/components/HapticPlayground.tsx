@@ -421,7 +421,7 @@ export default function HapticPlayground() {
         </motion.button>
         {categories.map(cat => {
           const Icon = categoryIcons[cat];
-          const count = allPresets.filter(p => p.category === cat).length;
+          const count = categoryCounts[cat] ?? 0;
           return (
             <motion.button
               key={cat}
