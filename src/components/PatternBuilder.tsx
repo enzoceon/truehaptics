@@ -32,7 +32,7 @@ function createSegments(durations: number[]): Segment[] {
   return durations.map((d, i) => ({ id: makeId(), duration: d, isVibration: i % 2 === 0 }));
 }
 
-const MAX_DURATION = 5000;
+const MAX_DURATION = 10000;
 
 export default function PatternBuilder() {
   const { trigger } = useHaptics();

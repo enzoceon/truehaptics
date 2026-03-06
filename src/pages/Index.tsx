@@ -93,7 +93,7 @@ function BuilderTab() {
     <div className="px-4 py-5">
       <div className="mb-5">
         <h1 className="font-heading text-2xl font-bold text-foreground">Pattern Builder</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Design custom vibration sequences and export production code.</p>
+        <p className="mt-1 text-sm text-muted-foreground">Design Custom Vibration Sequences.</p>
       </div>
       <PatternBuilder />
     </div>
