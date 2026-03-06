@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Vibrate, Copy, Check, Zap, Terminal, Layers, Globe, Smartphone, Code2, Gauge, Palette } from "lucide-react";
 import HapticPlayground from "@/components/HapticPlayground";
