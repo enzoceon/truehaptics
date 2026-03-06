@@ -86,17 +86,15 @@ function Waveform({ pattern, isActive, height = 40 }: { pattern: number[]; isAct
           const isVib = i % 2 === 0;
           const barH = isVib ? Math.max(3, (val / maxVal) * (height - 4)) : 0;
           const rect = isVib ? (
-            <motion.rect
+            <rect
               key={i}
               x={x}
               y={height - barH - 2}
               width={Math.max(val, 1)}
               height={barH}
               rx={1}
-              fill={`hsl(var(--primary))`}
+              fill="hsl(var(--primary))"
               opacity={isActive ? 0.9 : 0.5}
-              animate={isActive ? { opacity: [0.4, 0.9, 0.4] } : {}}
-              transition={isActive ? { duration: 0.4, repeat: Infinity, delay: i * 0.05 } : {}}
             />
           ) : null;
           x += val;
