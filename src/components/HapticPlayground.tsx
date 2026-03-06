@@ -290,18 +290,17 @@ export default function HapticPlayground() {
   const presetCount = filteredPresets.length;
 
   const renderedPresetRows = useMemo(() => {
-    // Group presets into rows of 2
-    const rows: typeof filteredPresets[] = [];
-    for (let i = 0; i < filteredPresets.length; i += 2) {
-      rows.push(filteredPresets.slice(i, i + 2));
+    const rows: typeof visiblePresets[] = [];
+    for (let i = 0; i < visiblePresets.length; i += columnsPerRow) {
+      rows.push(visiblePresets.slice(i, i + columnsPerRow));
     }
 
     return rows.map((row, rowIdx) => {
-      const expandedInRow = row.find(p => expandedPreset === p.type);
+      const expandedInRow = row.find((p) => expandedPreset === p.type);
 
       return (
         <div key={rowIdx}>
-          <div className="grid grid-cols-2 sm:grid-cols-2 gap-3">
+          <div className={`grid gap-3 ${columnsPerRow === 3 ? "grid-cols-3" : "grid-cols-2"}`}>
             {row.map((preset) => {
               const patArr = preset.patternArray;
               const isActive = activePattern === preset.type;
@@ -369,7 +368,6 @@ export default function HapticPlayground() {
             })}
           </div>
 
-          {/* Expanded code panel — full width below the row */}
           <AnimatePresence>
             {expandedInRow && (
               <motion.div
@@ -385,7 +383,7 @@ export default function HapticPlayground() {
                     <Code2 className="w-3.5 h-3.5 text-primary" />
                     <span className="font-heading font-semibold text-xs text-foreground">{expandedInRow.label}</span>
                   </div>
-                  <code className="text-[10px] font-mono text-foreground/80 break-all leading-relaxed block">{expandedInRow.code}</code>
+                  <code className="allow-text-select text-[10px] font-mono text-foreground/80 break-all leading-relaxed block">{expandedInRow.code}</code>
                   <div className="mt-2 flex items-center gap-2 text-[9px] text-muted-foreground font-heading">
                     <span>{expandedInRow.patternArray.length} segment{expandedInRow.patternArray.length !== 1 ? "s" : ""}</span>
                     <span className="w-1 h-1 rounded-full bg-muted-foreground/30" />
@@ -398,7 +396,7 @@ export default function HapticPlayground() {
         </div>
       );
     });
-  }, [filteredPresets, activePattern, expandedPreset, copiedType, repeatMode, handleTrigger, toggleExpand, handleCopy]);
+  }, [visiblePresets, columnsPerRow, activePattern, expandedPreset, copiedType, repeatMode, handleTrigger, toggleExpand, handleCopy]);
 
   return (
     <div className="w-full space-y-4">
