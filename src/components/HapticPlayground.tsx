@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef, useEffect, useMemo, useDeferredValue } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { useHaptics } from "@/hooks/useHaptics";
 import {
   getAllPresets, getAllCategories, getCategoryLabel, getPatternCode, getPatternDuration,
@@ -76,32 +76,53 @@ type SortOption = "default" | "name" | "duration-asc" | "duration-desc" | "segme
 function Waveform({ pattern, isActive, height = 40 }: { pattern: number[]; isActive: boolean; height?: number }) {
   const maxVal = Math.max(...pattern, 1);
   const totalDuration = pattern.reduce((s, v) => s + v, 0);
+  const gradientId = `waveGrad-${pattern.length}-${isActive ? "a" : "i"}`;
 
   return (
     <svg width="100%" height={height} viewBox={`0 0 ${totalDuration} ${height}`} preserveAspectRatio="none" className="rounded-md overflow-hidden">
-      <rect width={totalDuration} height={height} fill="hsl(var(--secondary))" opacity="0.4" />
+      <defs>
+        <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={isActive ? 1 : 0.7} />
+          <stop offset="100%" stopColor="hsl(var(--accent))" stopOpacity={isActive ? 0.8 : 0.3} />
+        </linearGradient>
+      </defs>
+      <rect width={totalDuration} height={height} fill="hsl(var(--secondary))" opacity="0.3" rx="2" />
+      {/* Grid lines */}
+      {Array.from({ length: 3 }).map((_, i) => (
+        <line key={`g${i}`} x1={0} y1={(height / 4) * (i + 1)} x2={totalDuration} y2={(height / 4) * (i + 1)} stroke="hsl(var(--border))" strokeWidth={0.3} opacity={0.3} />
+      ))}
       {(() => {
         let x = 0;
         return pattern.map((val, i) => {
           const isVib = i % 2 === 0;
-          const barH = isVib ? Math.max(3, (val / maxVal) * (height - 4)) : 0;
-          const rect = isVib ? (
-            <rect
-              key={i}
-              x={x}
-              y={height - barH - 2}
-              width={Math.max(val, 1)}
-              height={barH}
-              rx={1}
-              fill="hsl(var(--primary))"
-              opacity={isActive ? 0.9 : 0.5}
-            />
+          const barH = isVib ? Math.max(3, (val / maxVal) * (height - 6)) : 0;
+          const elements = isVib ? (
+            <g key={i}>
+              <rect
+                x={x}
+                y={height - barH - 2}
+                width={Math.max(val, 1)}
+                height={barH}
+                rx={2}
+                fill={`url(#${gradientId})`}
+              />
+              {/* Highlight line at top of bar */}
+              <rect
+                x={x}
+                y={height - barH - 2}
+                width={Math.max(val, 1)}
+                height={1.5}
+                rx={0.75}
+                fill="hsl(var(--primary))"
+                opacity={isActive ? 0.9 : 0.4}
+              />
+            </g>
           ) : null;
           x += val;
-          return rect;
+          return elements;
         });
       })()}
-      <line x1={0} y1={height - 1} x2={totalDuration} y2={height - 1} stroke="hsl(var(--border))" strokeWidth={0.5} opacity={0.5} />
+      <line x1={0} y1={height - 1} x2={totalDuration} y2={height - 1} stroke="hsl(var(--border))" strokeWidth={0.5} opacity={0.4} />
     </svg>
   );
 }
@@ -110,7 +131,7 @@ export default function HapticPlayground() {
   const { trigger, isSupported } = useHaptics();
   const [activePattern, setActivePattern] = useState<string | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<HapticCategory | "all">("all");
-  const [expandedPresets, setExpandedPresets] = useState<Set<string>>(new Set());
+  const [expandedPreset, setExpandedPreset] = useState<string | null>(null);
   const [copiedType, setCopiedType] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [repeatMode, setRepeatMode] = useState(false);
@@ -240,15 +261,7 @@ export default function HapticPlayground() {
   }, [trigger]);
 
   const toggleExpand = useCallback((type: string) => {
-    setExpandedPresets(prev => {
-      const next = new Set(prev);
-      if (next.has(type)) {
-        next.delete(type);
-      } else {
-        next.add(type);
-      }
-      return next;
-    });
+    setExpandedPreset(prev => prev === type ? null : type);
     trigger("click" as any);
   }, [trigger]);
 
@@ -266,7 +279,7 @@ export default function HapticPlayground() {
       const patArr = preset.patternArray;
       const code = preset.code;
       const isActive = activePattern === preset.type;
-      const isExpanded = expandedPresets.has(preset.type);
+      const isExpanded = expandedPreset === preset.type;
       const gradientClass = categoryColors[preset.category];
       const CatIcon = categoryIcons[preset.category];
 
@@ -274,8 +287,6 @@ export default function HapticPlayground() {
         <div
           key={preset.type}
           className={`relative rounded-xl border overflow-hidden transition-all duration-200 ${
-            isExpanded ? "col-span-2 sm:col-span-3 md:col-span-4" : ""
-          } ${
             isActive
               ? "border-primary/50 shadow-lg shadow-primary/10"
               : "border-border/50 hover:border-primary/20"
@@ -319,18 +330,26 @@ export default function HapticPlayground() {
             </button>
           </div>
 
-          {isExpanded && (
-            <div className="overflow-hidden border-t border-border/30">
-              <div className="p-3 bg-foreground/[0.02]">
-                <code className="text-[10px] font-mono text-foreground/80 break-all leading-relaxed block">{code}</code>
-                <div className="mt-2 flex items-center gap-2 text-[9px] text-muted-foreground font-heading">
-                  <span>{patArr.length} segment{patArr.length !== 1 ? "s" : ""}</span>
-                  <span className="w-1 h-1 rounded-full bg-muted-foreground/30" />
-                  <span>{preset.duration}ms total</span>
+          <AnimatePresence>
+            {isExpanded && (
+              <motion.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: "auto", opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+                className="overflow-hidden border-t border-border/30"
+              >
+                <div className="p-3 bg-foreground/[0.02]">
+                  <code className="text-[10px] font-mono text-foreground/80 break-all leading-relaxed block">{code}</code>
+                  <div className="mt-2 flex items-center gap-2 text-[9px] text-muted-foreground font-heading">
+                    <span>{patArr.length} segment{patArr.length !== 1 ? "s" : ""}</span>
+                    <span className="w-1 h-1 rounded-full bg-muted-foreground/30" />
+                    <span>{preset.duration}ms total</span>
+                  </div>
                 </div>
-              </div>
-            </div>
-          )}
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           {isActive && (
             <div
@@ -344,7 +363,7 @@ export default function HapticPlayground() {
         </div>
       );
     });
-  }, [filteredPresets, activePattern, expandedPresets, copiedType, repeatMode, handleTrigger, toggleExpand, handleCopy]);
+  }, [filteredPresets, activePattern, expandedPreset, copiedType, repeatMode, handleTrigger, toggleExpand, handleCopy]);
 
   return (
     <div className="w-full space-y-4">
@@ -388,7 +407,7 @@ export default function HapticPlayground() {
               : "border-border bg-card text-muted-foreground hover:text-foreground"
           }`}
         >
-          <span className="text-[10px] font-heading font-semibold">Filter</span>
+          <span className="text-[10px] font-heading font-semibold">Filters</span>
           <SlidersHorizontal className="w-3.5 h-3.5" />
           {activeFilterCount > 0 && (
             <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-destructive text-destructive-foreground text-[9px] font-bold flex items-center justify-center">
@@ -399,7 +418,15 @@ export default function HapticPlayground() {
       </div>
 
       {/* Filter Panel */}
+      <AnimatePresence>
       {showFilters && (
+        <motion.div
+          initial={{ height: 0, opacity: 0 }}
+          animate={{ height: "auto", opacity: 1 }}
+          exit={{ height: 0, opacity: 0 }}
+          transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+          className="overflow-hidden"
+        >
         <div className="rounded-xl border border-border bg-card p-4 space-y-4">
           {/* Duration */}
           <div>
@@ -489,7 +516,9 @@ export default function HapticPlayground() {
             </div>
           </div>
         </div>
+        </motion.div>
       )}
+      </AnimatePresence>
 
       {/* Category Tabs */}
       <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-thin -mx-1 px-1">
