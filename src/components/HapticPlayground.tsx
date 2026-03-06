@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useHaptics } from "@/hooks/useHaptics";
 import {
   getAllPresets, getAllCategories, getCategoryLabel, getPatternCode, getPatternDuration,
-  triggerCustom, stopVibration,
+  stopVibration,
   type HapticCategory,
 } from "@/lib/haptics";
 import {
@@ -13,7 +13,7 @@ import {
   TreePine, Cog, Compass, Sparkles, Copy, Check, Code2, ChevronDown, Search, X,
   ToggleLeft, GripVertical, Layers, Timer, Volume2,
   Droplets, Wind, Bird, Clock, Camera, Lock, BookOpen, ArrowLeft, ArrowRight, Menu, Home,
-  Repeat, Repeat1, Play, Square,
+  Repeat, Repeat1, Play, Square, Grid2X2,
   Film, Joystick, HeartPulse, Trophy, PartyPopper, Cloud, Smile, Rocket, Skull,
   SlidersHorizontal,
 } from "lucide-react";
@@ -41,6 +41,12 @@ const categoryIcons: Record<HapticCategory, typeof Zap> = {
   emoji: Smile,
   sci_fi: Rocket,
   horror: Skull,
+  biometric: Lock,
+  productivity: BookOpen,
+  transport: ArrowRight,
+  space: Rocket,
+  festival: PartyPopper,
+  mythic: Sparkles,
 };
 
 const categoryColors: Record<HapticCategory, string> = {
@@ -66,11 +72,18 @@ const categoryColors: Record<HapticCategory, string> = {
   emoji: "gradient-warning",
   sci_fi: "gradient-primary",
   horror: "gradient-warning",
+  biometric: "gradient-info",
+  productivity: "gradient-primary",
+  transport: "gradient-accent",
+  space: "gradient-primary",
+  festival: "gradient-warning",
+  mythic: "gradient-accent",
 };
 
-type DurationFilter = "all" | "short" | "medium" | "long" | "extra-long";
-type ComplexityFilter = "all" | "simple" | "moderate" | "complex" | "ultra";
+type DurationFilter = "all" | "micro" | "short" | "medium" | "long" | "epic" | "cinematic";
+type ComplexityFilter = "all" | "simple" | "moderate" | "complex" | "ultra" | "extreme";
 type SortOption = "default" | "name" | "duration-asc" | "duration-desc" | "segments";
+type GridMode = "comfortable" | "compact";
 
 /* ─── Improved Waveform ─── */
 function Waveform({ pattern, isActive, height = 40 }: { pattern: number[]; isActive: boolean; height?: number }) {
@@ -121,6 +134,8 @@ export default function HapticPlayground() {
   const [durationFilter, setDurationFilter] = useState<DurationFilter>("all");
   const [complexityFilter, setComplexityFilter] = useState<ComplexityFilter>("all");
   const [sortOption, setSortOption] = useState<SortOption>("default");
+  const [gridMode, setGridMode] = useState<GridMode>("comfortable");
+  const [visibleCount, setVisibleCount] = useState(120);
   const timeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const repeatRef = useRef<ReturnType<typeof setInterval>>();
 
@@ -166,17 +181,20 @@ export default function HapticPlayground() {
       if (!matchesCategory || !matchesSearch) return false;
 
       if (deferredDurationFilter !== "all") {
-        if (deferredDurationFilter === "short" && preset.duration >= 200) return false;
-        if (deferredDurationFilter === "medium" && (preset.duration < 200 || preset.duration >= 500)) return false;
-        if (deferredDurationFilter === "long" && (preset.duration < 500 || preset.duration >= 1000)) return false;
-        if (deferredDurationFilter === "extra-long" && preset.duration < 1000) return false;
+        if (deferredDurationFilter === "micro" && preset.duration >= 120) return false;
+        if (deferredDurationFilter === "short" && (preset.duration < 120 || preset.duration >= 300)) return false;
+        if (deferredDurationFilter === "medium" && (preset.duration < 300 || preset.duration >= 700)) return false;
+        if (deferredDurationFilter === "long" && (preset.duration < 700 || preset.duration >= 1500)) return false;
+        if (deferredDurationFilter === "epic" && (preset.duration < 1500 || preset.duration >= 4000)) return false;
+        if (deferredDurationFilter === "cinematic" && preset.duration < 4000) return false;
       }
 
       if (deferredComplexityFilter !== "all") {
         if (deferredComplexityFilter === "simple" && preset.segments > 3) return false;
         if (deferredComplexityFilter === "moderate" && (preset.segments < 4 || preset.segments > 8)) return false;
         if (deferredComplexityFilter === "complex" && (preset.segments < 9 || preset.segments > 15)) return false;
-        if (deferredComplexityFilter === "ultra" && preset.segments < 16) return false;
+        if (deferredComplexityFilter === "ultra" && (preset.segments < 16 || preset.segments > 28)) return false;
+        if (deferredComplexityFilter === "extreme" && preset.segments < 29) return false;
       }
 
       return true;
@@ -195,44 +213,59 @@ export default function HapticPlayground() {
     return result;
   }, [presetsWithMeta, deferredSelectedCategory, deferredSearchQuery, deferredDurationFilter, deferredComplexityFilter, deferredSortOption]);
 
-  // Cleanup repeat on unmount
-  useEffect(() => {
-    return () => {
-      if (repeatRef.current) clearInterval(repeatRef.current);
-      if (timeoutRef.current) clearTimeout(timeoutRef.current);
-    };
-  }, []);
-
-  const handleTrigger = useCallback((type: string) => {
+  const clearPlayback = useCallback(() => {
     if (repeatRef.current) {
       clearInterval(repeatRef.current);
       repeatRef.current = undefined;
     }
-    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+      timeoutRef.current = undefined;
+    }
     stopVibration();
+  }, []);
 
+  useEffect(() => {
+    return () => {
+      clearPlayback();
+    };
+  }, [clearPlayback]);
+
+  useEffect(() => {
+    setVisibleCount(120);
+  }, [deferredSelectedCategory, deferredSearchQuery, deferredDurationFilter, deferredComplexityFilter, deferredSortOption]);
+
+  const visiblePresets = useMemo(() => filteredPresets.slice(0, visibleCount), [filteredPresets, visibleCount]);
+  const columnsPerRow = gridMode === "compact" ? 3 : 2;
+
+  const handleTrigger = useCallback((type: string) => {
+    if (activePattern === type) {
+      clearPlayback();
+      setActivePattern(null);
+      trigger("click" as any);
+      return;
+    }
+
+    clearPlayback();
     trigger(type as any);
     setActivePattern(type);
-    const duration = getPatternDuration(type);
 
+    const duration = getPatternDuration(type);
     if (repeatMode) {
-      const interval = Math.max(duration + 200, 500);
+      const interval = Math.max(duration + 180, 320);
       repeatRef.current = setInterval(() => {
         trigger(type as any);
       }, interval);
-    } else {
-      timeoutRef.current = setTimeout(() => setActivePattern(null), Math.max(duration + 100, 300));
+      return;
     }
-  }, [trigger, repeatMode]);
+
+    timeoutRef.current = setTimeout(() => setActivePattern(null), Math.max(duration + 80, 240));
+  }, [trigger, repeatMode, activePattern, clearPlayback]);
 
   const stopRepeat = useCallback(() => {
-    if (repeatRef.current) {
-      clearInterval(repeatRef.current);
-      repeatRef.current = undefined;
-    }
-    stopVibration();
+    clearPlayback();
     setActivePattern(null);
-  }, []);
+  }, [clearPlayback]);
 
   const handleCopy = useCallback((type: string) => {
     const code = getPatternCode(type);
@@ -257,18 +290,17 @@ export default function HapticPlayground() {
   const presetCount = filteredPresets.length;
 
   const renderedPresetRows = useMemo(() => {
-    // Group presets into rows of 2
-    const rows: typeof filteredPresets[] = [];
-    for (let i = 0; i < filteredPresets.length; i += 2) {
-      rows.push(filteredPresets.slice(i, i + 2));
+    const rows: typeof visiblePresets[] = [];
+    for (let i = 0; i < visiblePresets.length; i += columnsPerRow) {
+      rows.push(visiblePresets.slice(i, i + columnsPerRow));
     }
 
     return rows.map((row, rowIdx) => {
-      const expandedInRow = row.find(p => expandedPreset === p.type);
+      const expandedInRow = row.find((p) => expandedPreset === p.type);
 
       return (
         <div key={rowIdx}>
-          <div className="grid grid-cols-2 sm:grid-cols-2 gap-3">
+          <div className={`grid gap-3 ${columnsPerRow === 3 ? "grid-cols-3" : "grid-cols-2"}`}>
             {row.map((preset) => {
               const patArr = preset.patternArray;
               const isActive = activePattern === preset.type;
@@ -336,7 +368,6 @@ export default function HapticPlayground() {
             })}
           </div>
 
-          {/* Expanded code panel — full width below the row */}
           <AnimatePresence>
             {expandedInRow && (
               <motion.div
@@ -352,7 +383,7 @@ export default function HapticPlayground() {
                     <Code2 className="w-3.5 h-3.5 text-primary" />
                     <span className="font-heading font-semibold text-xs text-foreground">{expandedInRow.label}</span>
                   </div>
-                  <code className="text-[10px] font-mono text-foreground/80 break-all leading-relaxed block">{expandedInRow.code}</code>
+                  <code className="allow-text-select text-[10px] font-mono text-foreground/80 break-all leading-relaxed block">{expandedInRow.code}</code>
                   <div className="mt-2 flex items-center gap-2 text-[9px] text-muted-foreground font-heading">
                     <span>{expandedInRow.patternArray.length} segment{expandedInRow.patternArray.length !== 1 ? "s" : ""}</span>
                     <span className="w-1 h-1 rounded-full bg-muted-foreground/30" />
@@ -365,7 +396,7 @@ export default function HapticPlayground() {
         </div>
       );
     });
-  }, [filteredPresets, activePattern, expandedPreset, copiedType, repeatMode, handleTrigger, toggleExpand, handleCopy]);
+  }, [visiblePresets, columnsPerRow, activePattern, expandedPreset, copiedType, repeatMode, handleTrigger, toggleExpand, handleCopy]);
 
   return (
     <div className="w-full space-y-4">
@@ -412,7 +443,7 @@ export default function HapticPlayground() {
           <span className="text-[10px] font-heading font-semibold">Filters</span>
           <SlidersHorizontal className="w-3.5 h-3.5" />
           {activeFilterCount > 0 && (
-            <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-destructive text-destructive-foreground text-[9px] font-bold flex items-center justify-center">
+            <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-info text-info-foreground text-[9px] font-bold flex items-center justify-center">
               {activeFilterCount}
             </span>
           )}
@@ -446,10 +477,12 @@ export default function HapticPlayground() {
             <div className="flex flex-wrap gap-1.5 mt-2">
               {([
                 { value: "all", label: "All" },
-                { value: "short", label: "Short (<200ms)" },
-                { value: "medium", label: "Medium (200-500ms)" },
-                { value: "long", label: "Long (500ms-1s)" },
-                { value: "extra-long", label: "Extra Long (1s+)" },
+                { value: "micro", label: "Micro (<120ms)" },
+                { value: "short", label: "Short (120-300ms)" },
+                { value: "medium", label: "Medium (300-700ms)" },
+                { value: "long", label: "Long (0.7-1.5s)" },
+                { value: "epic", label: "Epic (1.5-4s)" },
+                { value: "cinematic", label: "Cinematic (4s+)" },
               ] as { value: DurationFilter; label: string }[]).map(opt => (
                 <button
                   key={opt.value}
@@ -475,7 +508,8 @@ export default function HapticPlayground() {
                 { value: "simple", label: "Simple (1-3)" },
                 { value: "moderate", label: "Moderate (4-8)" },
                 { value: "complex", label: "Complex (9-15)" },
-                { value: "ultra", label: "Ultra (16+)" },
+                { value: "ultra", label: "Ultra (16-28)" },
+                { value: "extreme", label: "Extreme (29+)" },
               ] as { value: ComplexityFilter; label: string }[]).map(opt => (
                 <button
                   key={opt.value}
@@ -557,13 +591,13 @@ export default function HapticPlayground() {
       </div>
 
       {/* Controls bar */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2">
         <p className="text-xs text-muted-foreground font-heading">
-          {presetCount} pattern{presetCount !== 1 ? "s" : ""}
+          {Math.min(visibleCount, presetCount)} / {presetCount} pattern{presetCount !== 1 ? "s" : ""}
           {searchQuery ? ` matching "${searchQuery}"` : ""}
           {activeFilterCount > 0 ? ` (${activeFilterCount} filter${activeFilterCount > 1 ? "s" : ""})` : ""}
         </p>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <button
             onClick={() => {
               const next = !repeatMode;
@@ -579,6 +613,21 @@ export default function HapticPlayground() {
           >
             <Repeat className="w-3.5 h-3.5" />
             {repeatMode ? "Repeat ON" : "Repeat"}
+          </button>
+
+          <button
+            onClick={() => {
+              setGridMode((prev) => (prev === "comfortable" ? "compact" : "comfortable"));
+              trigger("click" as any);
+            }}
+            className={`flex items-center gap-1.5 h-8 px-3 rounded-lg text-[10px] font-heading font-semibold transition-all ${
+              gridMode === "compact"
+                ? "gradient-primary text-primary-foreground shadow-sm"
+                : "bg-secondary text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <Grid2X2 className="w-3.5 h-3.5" />
+            {gridMode === "compact" ? "3 Col" : "2 Col"}
           </button>
 
           {activePattern && repeatMode && (
@@ -600,6 +649,17 @@ export default function HapticPlayground() {
       <div className="space-y-3">
         {renderedPresetRows}
       </div>
+
+      {presetCount > visibleCount && (
+        <div className="flex justify-center pt-1">
+          <button
+            onClick={() => setVisibleCount((prev) => prev + 120)}
+            className="h-9 px-4 rounded-xl bg-secondary text-foreground text-xs font-heading font-semibold hover:bg-secondary/80 transition-colors"
+          >
+            Show 120 More
+          </button>
+        </div>
+      )}
 
       {filteredPresets.length === 0 && (
         <div className="text-center py-12">

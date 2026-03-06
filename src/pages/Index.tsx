@@ -29,6 +29,11 @@ export default function Index() {
   };
 
   const handleScroll = useCallback(() => {
+    if (activeTab !== "playground") {
+      setTabsVisible(true);
+      return;
+    }
+
     const el = scrollRef.current;
     if (!el) return;
     const st = el.scrollTop;
@@ -39,12 +44,18 @@ export default function Index() {
       setTabsVisible(true);
     }
     lastScrollTop.current = st;
-  }, []);
+  }, [activeTab]);
 
   const handleDoubleTap = useCallback((tab: TabId) => {
     trigger("click" as any);
     scrollRef.current?.scrollTo({ top: 0, behavior: "smooth" });
   }, [trigger]);
+
+  useEffect(() => {
+    if (activeTab !== "playground") {
+      setTabsVisible(true);
+    }
+  }, [activeTab]);
 
   if (showOnboarding) {
     return <Onboarding onComplete={completeOnboarding} />;
@@ -79,7 +90,7 @@ export default function Index() {
             transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
           >
             {activeTab === "playground" && <PlaygroundTab />}
-            {activeTab === "builder" && <BuilderTab />}
+            {activeTab === "builder" && <EditorTab />}
             {activeTab === "docs" && <DocsTab />}
             {activeTab === "faq" && <FaqTab />}
           </motion.div>
@@ -108,13 +119,13 @@ function PlaygroundTab() {
   );
 }
 
-/* ─── Builder Tab ─── */
-function BuilderTab() {
+/* ─── Editor Tab ─── */
+function EditorTab() {
   return (
     <div className="px-4 py-5">
       <div className="mb-5">
-        <h1 className="font-heading text-2xl font-bold text-foreground">Pattern Builder</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Design Custom Vibration Sequences.</p>
+        <h1 className="font-heading text-2xl font-bold text-foreground">Pattern Editor</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Edit custom vibration sequences in real time.</p>
       </div>
       <PatternBuilder />
     </div>
@@ -158,7 +169,7 @@ navigator.vibrate([20, 30, 20, 30, 40]);`;
     { icon: Code2, title: "Copy & Use", desc: "One tap to copy, ready for production", gradient: "gradient-success" },
     { icon: Gauge, title: "Zero Dependencies", desc: "Native Vibration API. No bloat", gradient: "gradient-warning" },
     { icon: Palette, title: "Visual Preview", desc: "Waveforms on unsupported devices", gradient: "gradient-info" },
-    { icon: Layers, title: "Pattern Builder", desc: "Design sequences with waveform preview", gradient: "gradient-primary" },
+    { icon: Layers, title: "Pattern Editor", desc: "Design sequences with waveform preview", gradient: "gradient-primary" },
   ];
 
   return (
@@ -231,13 +242,7 @@ navigator.vibrate([20, 30, 20, 30, 40]);`;
 
       {/* Footer */}
       <div className="mt-10 pt-6 border-t border-border text-center">
-        <div className="flex items-center justify-center gap-2 mb-2">
-          <div className="w-6 h-6 rounded-md gradient-primary flex items-center justify-center">
-            <Vibrate className="w-3 h-3 text-primary-foreground" />
-          </div>
-          <span className="font-heading font-bold text-foreground text-sm">TrueHaptics</span>
-        </div>
-        <p className="text-[10px] text-muted-foreground/60 font-heading">&copy; 2026 TrueHaptics</p>
+        <p className="text-[10px] text-muted-foreground/70 font-heading">&copy; 2026 TrueHaptics. All rights reserved.</p>
       </div>
     </div>
   );
@@ -248,14 +253,14 @@ function FaqTab() {
   return (
     <div className="px-4 py-5">
       <div className="mb-5">
-        <h1 className="font-heading text-2xl font-bold text-foreground">FAQ</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Common questions about web haptics.</p>
+        <h1 className="font-heading text-2xl font-bold text-foreground">Featured Questions</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Everything users ask before shipping haptics to production.</p>
       </div>
       <FAQSection />
 
       {/* Footer */}
       <div className="mt-10 pt-6 border-t border-border text-center">
-        <p className="text-[10px] text-muted-foreground/60 font-heading">&copy; 2026 TrueHaptics</p>
+        <p className="text-[10px] text-muted-foreground/70 font-heading">&copy; 2026 TrueHaptics. All rights reserved.</p>
       </div>
     </div>
   );

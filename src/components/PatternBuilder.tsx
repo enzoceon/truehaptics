@@ -50,14 +50,28 @@ export default function PatternBuilder() {
   const [showJSON, setShowJSON] = useState(false);
   const playTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const repeatIntervalRef = useRef<ReturnType<typeof setInterval>>();
+  const segmentTimeoutRefs = useRef<ReturnType<typeof setTimeout>[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const clearPlaybackTimers = useCallback(() => {
+    if (playTimeoutRef.current) {
+      clearTimeout(playTimeoutRef.current);
+      playTimeoutRef.current = undefined;
+    }
+    if (repeatIntervalRef.current) {
+      clearInterval(repeatIntervalRef.current);
+      repeatIntervalRef.current = undefined;
+    }
+    segmentTimeoutRefs.current.forEach(clearTimeout);
+    segmentTimeoutRefs.current = [];
+  }, []);
 
   useEffect(() => {
     return () => {
-      if (playTimeoutRef.current) clearTimeout(playTimeoutRef.current);
-      if (repeatIntervalRef.current) clearInterval(repeatIntervalRef.current);
+      clearPlaybackTimers();
+      stopVibration();
     };
-  }, []);
+  }, [clearPlaybackTimers]);
 
   const addSegment = () => {
     trigger("click");
@@ -115,43 +129,63 @@ export default function PatternBuilder() {
     2
   );
 
+  const scheduleSegmentHighlights = useCallback((timeline: Segment[]) => {
+    segmentTimeoutRefs.current.forEach(clearTimeout);
+    segmentTimeoutRefs.current = [];
+
+    let elapsed = 0;
+    timeline.forEach((seg, i) => {
+      const timer = setTimeout(() => setPlayingIndex(i), elapsed);
+      segmentTimeoutRefs.current.push(timer);
+      elapsed += seg.duration;
+    });
+
+    const resetTimer = setTimeout(() => setPlayingIndex(-1), elapsed);
+    segmentTimeoutRefs.current.push(resetTimer);
+
+    return elapsed;
+  }, []);
+
   const playPattern = useCallback(() => {
+    if (segments.length === 0) return;
+
+    clearPlaybackTimers();
+    stopVibration();
+
     const pattern = segments.map((s) => s.duration);
     triggerCustom(pattern);
     setIsPlaying(true);
 
-    let elapsed = 0;
-    segments.forEach((seg, i) => {
-      setTimeout(() => setPlayingIndex(i), elapsed);
-      elapsed += seg.duration;
-    });
+    const total = scheduleSegmentHighlights(segments);
 
     if (repeatMode) {
-      const total = pattern.reduce((a, b) => a + b, 0);
+      const loopDelay = Math.max(total + 120, 240);
       repeatIntervalRef.current = setInterval(() => {
+        stopVibration();
         triggerCustom(pattern);
-        let e2 = 0;
-        segments.forEach((seg, i) => {
-          setTimeout(() => setPlayingIndex(i), e2);
-          e2 += seg.duration;
-        });
-      }, total + 200);
-    } else {
-      const total = pattern.reduce((a, b) => a + b, 0);
-      playTimeoutRef.current = setTimeout(() => {
-        setIsPlaying(false);
-        setPlayingIndex(-1);
-      }, total);
+        scheduleSegmentHighlights(segments);
+      }, loopDelay);
+      return;
     }
-  }, [segments, repeatMode]);
+
+    playTimeoutRef.current = setTimeout(() => {
+      stopVibration();
+      setIsPlaying(false);
+      setPlayingIndex(-1);
+    }, total + 24);
+  }, [segments, repeatMode, clearPlaybackTimers, scheduleSegmentHighlights]);
 
   const stopPattern = useCallback(() => {
+    clearPlaybackTimers();
     stopVibration();
     setIsPlaying(false);
     setPlayingIndex(-1);
-    if (playTimeoutRef.current) clearTimeout(playTimeoutRef.current);
-    if (repeatIntervalRef.current) clearInterval(repeatIntervalRef.current);
-  }, []);
+  }, [clearPlaybackTimers]);
+
+  useEffect(() => {
+    if (!isPlaying) return;
+    playPattern();
+  }, [segments, repeatMode]);
 
   const reset = () => {
     trigger("warning");
@@ -274,10 +308,10 @@ export default function PatternBuilder() {
         <div className="flex items-center gap-2">
           <button
             onClick={() => { setShowTemplates(!showTemplates); trigger("click"); }}
-            className="flex items-center gap-2 h-9 px-4 rounded-xl bg-secondary text-sm font-heading font-semibold text-foreground hover:bg-secondary/80 transition-colors"
+            className="flex items-center gap-2 h-9 px-3.5 rounded-xl bg-secondary text-xs sm:text-sm font-heading font-semibold text-foreground hover:bg-secondary/80 transition-colors whitespace-nowrap"
           >
             <Layers className="w-4 h-4 text-primary" />
-            Templates
+            Template
             <motion.div animate={{ rotate: showTemplates ? 180 : 0 }}>
               <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
             </motion.div>
@@ -285,11 +319,10 @@ export default function PatternBuilder() {
           <motion.button
             whileTap={{ scale: 0.92 }}
             onClick={handleUploadCode}
-            className="flex items-center gap-2 h-9 px-4 rounded-xl border border-border bg-card text-sm font-heading font-semibold text-foreground hover:bg-secondary/80 transition-colors"
+            className="flex items-center gap-2 h-9 px-3.5 rounded-xl bg-secondary text-xs sm:text-sm font-heading font-semibold text-foreground hover:bg-secondary/80 transition-colors whitespace-nowrap"
           >
-            <FileUp className="w-4 h-4 text-accent" />
-            <span className="hidden min-[360px]:inline">Upload Code</span>
-            <span className="min-[360px]:hidden">Upload</span>
+            <FileUp className="w-4 h-4 text-primary" />
+            <span className="leading-none">Upload Code</span>
           </motion.button>
         </div>
         <div className="flex gap-2">
@@ -384,7 +417,7 @@ export default function PatternBuilder() {
               {/* Intensity bar */}
               <div className="w-full h-1 bg-secondary rounded-full overflow-hidden">
                 <motion.div
-                  className={seg.isVibration ? "h-full gradient-primary rounded-full" : "h-full bg-muted-foreground/20 rounded-full"}
+                  className={seg.isVibration ? "h-full bg-info rounded-full" : "h-full bg-muted-foreground/20 rounded-full"}
                   style={{ width: `${(seg.duration / Math.max(maxDur, 1)) * 100}%` }}
                   layout
                 />
@@ -438,7 +471,7 @@ export default function PatternBuilder() {
                       width={Math.max(seg.duration, 2)}
                       height={barH}
                       rx={2}
-                      fill="hsl(var(--primary))"
+                      fill="hsl(var(--info))"
                       opacity={playingIndex === i ? 1 : 0.6}
                       animate={playingIndex === i ? { opacity: [0.5, 1, 0.5] } : {}}
                       transition={playingIndex === i ? { duration: 0.2, repeat: Infinity } : {}}
@@ -547,7 +580,7 @@ export default function PatternBuilder() {
                   value={editValue}
                   onChange={(e) => handleEditChange(e.target.value)}
                   spellCheck={false}
-                  className="w-full text-xs font-mono text-foreground bg-secondary/40 border border-border rounded-lg p-3 outline-none resize-none leading-relaxed focus:ring-2 focus:ring-primary/30 transition-all"
+                  className="allow-text-select w-full text-xs font-mono text-foreground bg-secondary/40 border border-border rounded-lg p-3 outline-none resize-none leading-relaxed focus:ring-2 focus:ring-primary/30 transition-all"
                   rows={3}
                   placeholder="navigator.vibrate([20, 30, 20])"
                 />
@@ -560,7 +593,7 @@ export default function PatternBuilder() {
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.2 }}
               >
-                <pre className="text-xs font-mono text-foreground/80 break-all leading-relaxed whitespace-pre-wrap">
+                <pre className="allow-text-select text-xs font-mono text-foreground/80 break-all leading-relaxed whitespace-pre-wrap">
                   <code>{codeString}</code>
                 </pre>
                 <div className="mt-2 flex items-center gap-2 text-[9px] text-muted-foreground font-heading">
@@ -575,25 +608,34 @@ export default function PatternBuilder() {
 
         {/* JSON section */}
         <div className="border-t border-border">
-          <div className="flex items-center justify-between px-4 py-2.5">
+          <div className="flex items-center justify-between px-4 py-2.5 gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <Download className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+              <button
+                onClick={() => { setShowJSON(!showJSON); trigger("click"); }}
+                className="text-[11px] font-heading font-semibold text-foreground hover:opacity-80 transition-opacity"
+              >
+                Full JSON
+              </button>
+              <motion.button
+                whileTap={{ scale: 0.85 }}
+                onClick={copyJSON}
+                className="h-7 px-3 rounded-md bg-secondary flex items-center gap-1.5 text-[10px] font-heading font-semibold text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap"
+              >
+                {copiedJSON ? <Check className="w-3 h-3 text-success" /> : <Copy className="w-3 h-3" />}
+                {copiedJSON ? "Copied" : "Copy JSON Code"}
+              </motion.button>
+            </div>
+
             <button
               onClick={() => { setShowJSON(!showJSON); trigger("click"); }}
-              className="flex items-center gap-2 hover:opacity-80 transition-opacity"
+              className="h-7 w-7 rounded-md bg-secondary flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
+              aria-label={showJSON ? "Collapse JSON" : "Expand JSON"}
             >
-              <Download className="w-3.5 h-3.5 text-muted-foreground" />
-              <span className="text-[11px] font-heading font-semibold text-foreground">Full JSON</span>
               <motion.div animate={{ rotate: showJSON ? 180 : 0 }} transition={{ duration: 0.2 }}>
-                <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
+                <ChevronDown className="w-3.5 h-3.5" />
               </motion.div>
             </button>
-            <motion.button
-              whileTap={{ scale: 0.85 }}
-              onClick={copyJSON}
-              className="h-7 px-3 rounded-md bg-secondary flex items-center gap-1.5 text-[10px] font-heading font-semibold text-muted-foreground hover:text-foreground transition-colors"
-            >
-              {copiedJSON ? <Check className="w-3 h-3 text-success" /> : <Copy className="w-3 h-3" />}
-              {copiedJSON ? "Copied" : "Copy JSON Code"}
-            </motion.button>
           </div>
 
           <AnimatePresence>
@@ -606,7 +648,7 @@ export default function PatternBuilder() {
                 className="overflow-hidden"
               >
                 <div className="px-4 pb-4">
-                  <pre className="text-[10px] font-mono text-foreground/80 leading-relaxed whitespace-pre-wrap bg-secondary/40 rounded-lg p-3 border border-border max-h-60 overflow-y-auto scrollbar-thin">
+                  <pre className="allow-text-select text-[10px] font-mono text-foreground/80 leading-relaxed whitespace-pre-wrap bg-secondary/40 rounded-lg p-3 border border-border max-h-60 overflow-y-auto scrollbar-thin">
                     <code>{jsonData}</code>
                   </pre>
                 </div>

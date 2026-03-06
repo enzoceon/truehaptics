@@ -1,5 +1,6 @@
 import { extendedPresets } from "./haptics-extended";
 import { ultraPresets } from "./haptics-ultra";
+import { megaPresets } from "./haptics-mega";
 
 export type HapticCategory =
   | "basic"
@@ -23,7 +24,13 @@ export type HapticCategory =
   | "weather"
   | "emoji"
   | "sci_fi"
-  | "horror";
+  | "horror"
+  | "biometric"
+  | "productivity"
+  | "transport"
+  | "space"
+  | "festival"
+  | "mythic";
 
 export type HapticType = string;
 
@@ -563,7 +570,7 @@ const basePresets: HapticPreset[] = [
   { type: "horror-grave", label: "Grave Dig", category: "horror", pattern: [25, 50, 20, 50, 25, 50, 20, 50, 25, 50, 20, 50, 25], description: "Digging a grave" },
 ];
 
-const presets: HapticPreset[] = [...basePresets, ...extendedPresets, ...ultraPresets];
+const presets: HapticPreset[] = [...basePresets, ...extendedPresets, ...ultraPresets, ...megaPresets];
 
 // Build lookup maps
 const presetMap = new Map<string, HapticPreset>();
@@ -634,7 +641,36 @@ export function getPresetsByCategory(category: HapticCategory): HapticPreset[] {
 }
 
 export function getAllCategories(): HapticCategory[] {
-  return ["basic", "ui", "alerts", "gestures", "rhythms", "effects", "music", "games", "communication", "nature", "mechanical", "navigation", "songs", "cinematic", "retro", "wellness", "sports", "dance", "weather", "emoji", "sci_fi", "horror"];
+  return [
+    "basic",
+    "ui",
+    "alerts",
+    "gestures",
+    "rhythms",
+    "effects",
+    "music",
+    "games",
+    "communication",
+    "nature",
+    "mechanical",
+    "navigation",
+    "songs",
+    "cinematic",
+    "retro",
+    "wellness",
+    "sports",
+    "dance",
+    "weather",
+    "emoji",
+    "sci_fi",
+    "horror",
+    "biometric",
+    "productivity",
+    "transport",
+    "space",
+    "festival",
+    "mythic",
+  ];
 }
 
 export function getCategoryLabel(cat: HapticCategory): string {
@@ -661,6 +697,12 @@ export function getCategoryLabel(cat: HapticCategory): string {
     emoji: "Emoji",
     sci_fi: "Sci-Fi",
     horror: "Horror",
+    biometric: "Biometric",
+    productivity: "Productivity",
+    transport: "Transport",
+    space: "Space",
+    festival: "Festival",
+    mythic: "Mythic",
   };
   return labels[cat];
 }
