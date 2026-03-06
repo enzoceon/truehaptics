@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Fingerprint, Copy, Check, Zap, Terminal, Layers, Globe, Smartphone, Code2, Gauge, Palette } from "lucide-react";
+import { Vibrate, Copy, Check, Zap, Terminal, Layers, Globe, Smartphone, Code2, Gauge, Palette } from "lucide-react";
 import HapticPlayground from "@/components/HapticPlayground";
 import PatternBuilder from "@/components/PatternBuilder";
 import CodeExamples from "@/components/CodeExamples";
@@ -35,7 +35,7 @@ export default function Index() {
       <header className="flex items-center justify-between px-4 h-12 border-b border-border/50 glass flex-shrink-0 z-30">
         <div className="flex items-center gap-2">
           <div className="w-7 h-7 rounded-lg gradient-primary flex items-center justify-center">
-            <Fingerprint className="w-3.5 h-3.5 text-primary-foreground" />
+            <Vibrate className="w-3.5 h-3.5 text-primary-foreground" />
           </div>
           <span className="font-heading font-bold text-foreground text-sm">TrueHaptics</span>
         </div>
@@ -132,7 +132,7 @@ navigator.vibrate([20, 30, 20, 30, 40]);`;
   ];
 
   const features = [
-    { icon: Fingerprint, title: `${totalPresets}+ Patterns`, desc: "Pre-built haptic patterns across 12 categories", gradient: "gradient-primary" },
+    { icon: Vibrate, title: `${totalPresets}+ Patterns`, desc: "Pre-built haptic patterns across 22 categories", gradient: "gradient-primary" },
     { icon: Smartphone, title: "Mobile-First", desc: "Optimized for touch with safe-area support", gradient: "gradient-accent" },
     { icon: Code2, title: "Copy & Use", desc: "One tap to copy, ready for production", gradient: "gradient-success" },
     { icon: Gauge, title: "Zero Dependencies", desc: "Native Vibration API. No bloat", gradient: "gradient-warning" },
@@ -212,7 +212,7 @@ navigator.vibrate([20, 30, 20, 30, 40]);`;
       <div className="mt-10 pt-6 border-t border-border text-center">
         <div className="flex items-center justify-center gap-2 mb-2">
           <div className="w-6 h-6 rounded-md gradient-primary flex items-center justify-center">
-            <Fingerprint className="w-3 h-3 text-primary-foreground" />
+            <Vibrate className="w-3 h-3 text-primary-foreground" />
           </div>
           <span className="font-heading font-bold text-foreground text-sm">TrueHaptics</span>
         </div>

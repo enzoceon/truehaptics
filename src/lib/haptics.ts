@@ -1,3 +1,5 @@
+import { extendedPresets } from "./haptics-extended";
+
 export type HapticCategory =
   | "basic"
   | "ui"
@@ -32,7 +34,7 @@ export interface HapticPreset {
   description: string;
 }
 
-const presets: HapticPreset[] = [
+const basePresets: HapticPreset[] = [
   // ===== BASIC (15) =====
   { type: "light", label: "Light", category: "basic", pattern: 10, description: "Subtle touch feedback" },
   { type: "medium", label: "Medium", category: "basic", pattern: 25, description: "Standard interaction" },
@@ -559,6 +561,8 @@ const presets: HapticPreset[] = [
   { type: "horror-mirror", label: "Mirror Crack", category: "horror", pattern: [3, 50, 3, 50, 3, 50, 50, 10, 30, 10, 15, 10, 8, 10, 3], description: "Mirror shattering" },
   { type: "horror-grave", label: "Grave Dig", category: "horror", pattern: [25, 50, 20, 50, 25, 50, 20, 50, 25, 50, 20, 50, 25], description: "Digging a grave" },
 ];
+
+const presets: HapticPreset[] = [...basePresets, ...extendedPresets];
 
 // Build lookup maps
 const presetMap = new Map<string, HapticPreset>();

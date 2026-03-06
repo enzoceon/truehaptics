@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef, useEffect } from "react";
+import { useState, useCallback, useRef, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useHaptics } from "@/hooks/useHaptics";
 import {
@@ -15,6 +15,7 @@ import {
   Droplets, Wind, Bird, Clock, Camera, Lock, BookOpen, ArrowLeft, ArrowRight, Menu, Home,
   Repeat, Repeat1, Play, Square,
   Film, Joystick, HeartPulse, Trophy, PartyPopper, Cloud, Smile, Rocket, Skull,
+  SlidersHorizontal,
 } from "lucide-react";
 
 const categoryIcons: Record<HapticCategory, typeof Zap> = {
@@ -67,6 +68,10 @@ const categoryColors: Record<HapticCategory, string> = {
   horror: "gradient-warning",
 };
 
+type DurationFilter = "all" | "short" | "medium" | "long" | "extra-long";
+type ComplexityFilter = "all" | "simple" | "moderate" | "complex" | "ultra";
+type SortOption = "default" | "name" | "duration-asc" | "duration-desc" | "segments";
+
 /* ─── Improved Waveform ─── */
 function Waveform({ pattern, isActive, height = 40 }: { pattern: number[]; isActive: boolean; height?: number }) {
   const maxVal = Math.max(...pattern, 1);
@@ -98,7 +103,6 @@ function Waveform({ pattern, isActive, height = 40 }: { pattern: number[]; isAct
           return rect;
         });
       })()}
-      {/* Baseline */}
       <line x1={0} y1={height - 1} x2={totalDuration} y2={height - 1} stroke="hsl(var(--border))" strokeWidth={0.5} opacity={0.5} />
     </svg>
   );
@@ -112,17 +116,58 @@ export default function HapticPlayground() {
   const [copiedType, setCopiedType] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [repeatMode, setRepeatMode] = useState(false);
+  const [showFilters, setShowFilters] = useState(false);
+  const [durationFilter, setDurationFilter] = useState<DurationFilter>("all");
+  const [complexityFilter, setComplexityFilter] = useState<ComplexityFilter>("all");
+  const [sortOption, setSortOption] = useState<SortOption>("default");
   const timeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const repeatRef = useRef<ReturnType<typeof setInterval>>();
 
   const allPresets = getAllPresets();
   const categories = getAllCategories();
 
-  const filteredPresets = allPresets.filter(p => {
-    const matchesCat = selectedCategory === "all" || p.category === selectedCategory;
-    const matchesSearch = !searchQuery || p.label.toLowerCase().includes(searchQuery.toLowerCase()) || p.description.toLowerCase().includes(searchQuery.toLowerCase()) || p.type.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesCat && matchesSearch;
-  });
+  const activeFilterCount = (durationFilter !== "all" ? 1 : 0) + (complexityFilter !== "all" ? 1 : 0) + (sortOption !== "default" ? 1 : 0);
+
+  const filteredPresets = useMemo(() => {
+    let result = allPresets.filter(p => {
+      const matchesCat = selectedCategory === "all" || p.category === selectedCategory;
+      const matchesSearch = !searchQuery || p.label.toLowerCase().includes(searchQuery.toLowerCase()) || p.description.toLowerCase().includes(searchQuery.toLowerCase()) || p.type.toLowerCase().includes(searchQuery.toLowerCase());
+      if (!matchesCat || !matchesSearch) return false;
+
+      // Duration filter
+      if (durationFilter !== "all") {
+        const dur = getPatternDuration(p.type);
+        if (durationFilter === "short" && dur >= 200) return false;
+        if (durationFilter === "medium" && (dur < 200 || dur >= 500)) return false;
+        if (durationFilter === "long" && (dur < 500 || dur >= 1000)) return false;
+        if (durationFilter === "extra-long" && dur < 1000) return false;
+      }
+
+      // Complexity filter
+      if (complexityFilter !== "all") {
+        const segments = getPatternArray(p.type).length;
+        if (complexityFilter === "simple" && segments > 3) return false;
+        if (complexityFilter === "moderate" && (segments < 4 || segments > 8)) return false;
+        if (complexityFilter === "complex" && (segments < 9 || segments > 15)) return false;
+        if (complexityFilter === "ultra" && segments < 16) return false;
+      }
+
+      return true;
+    });
+
+    // Sort
+    if (sortOption === "name") {
+      result = [...result].sort((a, b) => a.label.localeCompare(b.label));
+    } else if (sortOption === "duration-asc") {
+      result = [...result].sort((a, b) => getPatternDuration(a.type) - getPatternDuration(b.type));
+    } else if (sortOption === "duration-desc") {
+      result = [...result].sort((a, b) => getPatternDuration(b.type) - getPatternDuration(a.type));
+    } else if (sortOption === "segments") {
+      result = [...result].sort((a, b) => getPatternArray(b.type).length - getPatternArray(a.type).length);
+    }
+
+    return result;
+  }, [allPresets, selectedCategory, searchQuery, durationFilter, complexityFilter, sortOption]);
 
   // Cleanup repeat on unmount
   useEffect(() => {
@@ -133,7 +178,6 @@ export default function HapticPlayground() {
   }, []);
 
   const handleTrigger = useCallback((type: string) => {
-    // Stop any existing repeat
     if (repeatRef.current) {
       clearInterval(repeatRef.current);
       repeatRef.current = undefined;
@@ -146,12 +190,10 @@ export default function HapticPlayground() {
     const duration = getPatternDuration(type);
 
     if (repeatMode) {
-      // Repeat the pattern continuously
       const interval = Math.max(duration + 200, 500);
       repeatRef.current = setInterval(() => {
         trigger(type as any);
       }, interval);
-      // Don't auto-clear active state in repeat mode
     } else {
       timeoutRef.current = setTimeout(() => setActivePattern(null), Math.max(duration + 100, 300));
     }
@@ -187,6 +229,13 @@ export default function HapticPlayground() {
     trigger("click" as any);
   }, [trigger]);
 
+  const clearFilters = () => {
+    setDurationFilter("all");
+    setComplexityFilter("all");
+    setSortOption("default");
+    trigger("click" as any);
+  };
+
   const presetCount = filteredPresets.length;
 
   return (
@@ -205,22 +254,143 @@ export default function HapticPlayground() {
         </motion.div>
       )}
 
-      {/* Search */}
-      <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-        <input
-          type="text"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Search patterns..."
-          className="w-full h-10 pl-10 pr-10 rounded-xl border border-border bg-card text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 font-body"
-        />
-        {searchQuery && (
-          <button onClick={() => setSearchQuery("")} className="absolute right-3 top-1/2 -translate-y-1/2">
-            <X className="w-4 h-4 text-muted-foreground" />
-          </button>
-        )}
+      {/* Search + Filter */}
+      <div className="flex gap-2">
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search patterns..."
+            className="w-full h-10 pl-10 pr-10 rounded-xl border border-border bg-card text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 font-body"
+          />
+          {searchQuery && (
+            <button onClick={() => setSearchQuery("")} className="absolute right-3 top-1/2 -translate-y-1/2">
+              <X className="w-4 h-4 text-muted-foreground" />
+            </button>
+          )}
+        </div>
+        <motion.button
+          whileTap={{ scale: 0.92 }}
+          onClick={() => { setShowFilters(!showFilters); trigger("click" as any); }}
+          className={`relative h-10 w-10 shrink-0 rounded-xl border flex items-center justify-center transition-all ${
+            showFilters || activeFilterCount > 0
+              ? "gradient-primary text-primary-foreground border-transparent shadow-md shadow-primary/20"
+              : "border-border bg-card text-muted-foreground hover:text-foreground"
+          }`}
+        >
+          <SlidersHorizontal className="w-4 h-4" />
+          {activeFilterCount > 0 && (
+            <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-destructive text-destructive-foreground text-[9px] font-bold flex items-center justify-center">
+              {activeFilterCount}
+            </span>
+          )}
+        </motion.button>
       </div>
+
+      {/* Filter Panel */}
+      <AnimatePresence>
+        {showFilters && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="overflow-hidden"
+          >
+            <div className="rounded-xl border border-border bg-card p-4 space-y-4">
+              {/* Duration */}
+              <div>
+                <span className="text-[10px] font-heading font-semibold text-muted-foreground uppercase tracking-wider">Duration</span>
+                <div className="flex flex-wrap gap-1.5 mt-2">
+                  {([
+                    { value: "all", label: "All" },
+                    { value: "short", label: "Short (<200ms)" },
+                    { value: "medium", label: "Medium (200-500ms)" },
+                    { value: "long", label: "Long (500ms-1s)" },
+                    { value: "extra-long", label: "Extra Long (1s+)" },
+                  ] as { value: DurationFilter; label: string }[]).map(opt => (
+                    <button
+                      key={opt.value}
+                      onClick={() => { setDurationFilter(opt.value); trigger("click" as any); }}
+                      className={`h-7 px-3 rounded-lg text-[10px] font-heading font-semibold transition-all ${
+                        durationFilter === opt.value
+                          ? "gradient-primary text-primary-foreground shadow-sm"
+                          : "bg-secondary text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Complexity */}
+              <div>
+                <span className="text-[10px] font-heading font-semibold text-muted-foreground uppercase tracking-wider">Complexity</span>
+                <div className="flex flex-wrap gap-1.5 mt-2">
+                  {([
+                    { value: "all", label: "All" },
+                    { value: "simple", label: "Simple (1-3)" },
+                    { value: "moderate", label: "Moderate (4-8)" },
+                    { value: "complex", label: "Complex (9-15)" },
+                    { value: "ultra", label: "Ultra (16+)" },
+                  ] as { value: ComplexityFilter; label: string }[]).map(opt => (
+                    <button
+                      key={opt.value}
+                      onClick={() => { setComplexityFilter(opt.value); trigger("click" as any); }}
+                      className={`h-7 px-3 rounded-lg text-[10px] font-heading font-semibold transition-all ${
+                        complexityFilter === opt.value
+                          ? "gradient-primary text-primary-foreground shadow-sm"
+                          : "bg-secondary text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Sort */}
+              <div>
+                <span className="text-[10px] font-heading font-semibold text-muted-foreground uppercase tracking-wider">Sort By</span>
+                <div className="flex flex-wrap gap-1.5 mt-2">
+                  {([
+                    { value: "default", label: "Default" },
+                    { value: "name", label: "Name (A-Z)" },
+                    { value: "duration-asc", label: "Duration ↑" },
+                    { value: "duration-desc", label: "Duration ↓" },
+                    { value: "segments", label: "Most Segments" },
+                  ] as { value: SortOption; label: string }[]).map(opt => (
+                    <button
+                      key={opt.value}
+                      onClick={() => { setSortOption(opt.value); trigger("click" as any); }}
+                      className={`h-7 px-3 rounded-lg text-[10px] font-heading font-semibold transition-all ${
+                        sortOption === opt.value
+                          ? "gradient-primary text-primary-foreground shadow-sm"
+                          : "bg-secondary text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Clear Filters */}
+              {activeFilterCount > 0 && (
+                <button
+                  onClick={clearFilters}
+                  className="text-[10px] font-heading font-semibold text-destructive hover:underline"
+                >
+                  Clear all filters
+                </button>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Category Tabs */}
       <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-thin -mx-1 px-1">
@@ -261,9 +431,9 @@ export default function HapticPlayground() {
         <p className="text-xs text-muted-foreground font-heading">
           {presetCount} pattern{presetCount !== 1 ? "s" : ""}
           {searchQuery ? ` matching "${searchQuery}"` : ""}
+          {activeFilterCount > 0 ? ` (${activeFilterCount} filter${activeFilterCount > 1 ? "s" : ""})` : ""}
         </p>
         <div className="flex items-center gap-3">
-          {/* Repeat toggle */}
           <button
             onClick={() => {
               const next = !repeatMode;
@@ -281,7 +451,6 @@ export default function HapticPlayground() {
             {repeatMode ? "Repeat ON" : "Repeat"}
           </button>
 
-          {/* Stop button when repeating */}
           {activePattern && repeatMode && (
             <motion.button
               initial={{ scale: 0 }}
@@ -315,7 +484,6 @@ export default function HapticPlayground() {
                   : "border-border/50 hover:border-primary/20"
               } bg-card`}
             >
-              {/* Main tap area */}
               <motion.button
                 whileTap={{ scale: 0.94 }}
                 onClick={() => handleTrigger(preset.type)}
@@ -343,12 +511,10 @@ export default function HapticPlayground() {
                 <span className="text-[9px] text-muted-foreground leading-tight">{preset.description}</span>
               </motion.button>
 
-              {/* Waveform */}
               <div className="px-3 pb-1">
                 <Waveform pattern={patArr} isActive={isActive} height={28} />
               </div>
 
-              {/* Action bar */}
               <div className="flex items-center border-t border-border/30">
                 <button
                   onClick={() => toggleExpand(preset.type)}
@@ -370,7 +536,6 @@ export default function HapticPlayground() {
                 </button>
               </div>
 
-              {/* Expanded code - no duplicate waveform */}
               <AnimatePresence>
                 {isExpanded && (
                   <motion.div
@@ -392,7 +557,6 @@ export default function HapticPlayground() {
                 )}
               </AnimatePresence>
 
-              {/* Active indicator */}
               {isActive && (
                 <motion.div
                   initial={{ width: "100%" }}
@@ -410,7 +574,12 @@ export default function HapticPlayground() {
         <div className="text-center py-12">
           <Search className="w-8 h-8 text-muted-foreground/30 mx-auto mb-3" />
           <p className="font-heading font-semibold text-muted-foreground text-sm">No patterns found</p>
-          <p className="text-xs text-muted-foreground/60 mt-1">Try a different search or category</p>
+          <p className="text-xs text-muted-foreground/60 mt-1">Try a different search, category, or filter</p>
+          {activeFilterCount > 0 && (
+            <button onClick={clearFilters} className="mt-3 text-xs font-heading font-semibold text-primary hover:underline">
+              Clear all filters
+            </button>
+          )}
         </div>
       )}
     </div>
