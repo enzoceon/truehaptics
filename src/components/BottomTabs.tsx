@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { motion, useAnimationControls } from "framer-motion";
 import { Vibrate, Wrench, BookOpen, HelpCircle } from "lucide-react";
 import { useHaptics } from "@/hooks/useHaptics";
 
@@ -14,15 +14,20 @@ const tabs: { id: TabId; label: string; icon: typeof Vibrate }[] = [
 interface BottomTabsProps {
   active: TabId;
   onChange: (tab: TabId) => void;
+  visible?: boolean;
+  onDoubleTap?: (tab: TabId) => void;
 }
 
-export default function BottomTabs({ active, onChange }: BottomTabsProps) {
+export default function BottomTabs({ active, onChange, visible = true, onDoubleTap }: BottomTabsProps) {
   const { trigger } = useHaptics();
 
   return (
-    <div
+    <motion.div
       className="fixed bottom-0 left-0 right-0 z-40 glass border-t border-border/50"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+      initial={false}
+      animate={{ y: visible ? 0 : 80 }}
+      transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
     >
       <div className="flex items-center justify-around h-14 max-w-lg mx-auto relative">
         {tabs.map((tab) => {
@@ -32,8 +37,12 @@ export default function BottomTabs({ active, onChange }: BottomTabsProps) {
               key={tab.id}
               whileTap={{ scale: 0.85 }}
               onClick={() => {
-                trigger("selection" as any);
-                onChange(tab.id);
+                if (isActive && onDoubleTap) {
+                  onDoubleTap(tab.id);
+                } else {
+                  trigger("selection" as any);
+                  onChange(tab.id);
+                }
               }}
               className="flex flex-col items-center justify-center gap-0.5 flex-1 h-full relative"
             >
@@ -61,6 +70,6 @@ export default function BottomTabs({ active, onChange }: BottomTabsProps) {
           );
         })}
       </div>
-    </div>
+    </motion.div>
   );
 }
