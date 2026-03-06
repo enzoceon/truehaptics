@@ -2,9 +2,9 @@ import { useState, useCallback, useRef, useEffect, useMemo, useDeferredValue } f
 import { motion, AnimatePresence } from "framer-motion";
 import { useHaptics } from "@/hooks/useHaptics";
 import {
-  getAllPresets, getAllCategories, getCategoryLabel, getPatternCode, getPatternArray, getPatternDuration,
+  getAllPresets, getAllCategories, getCategoryLabel, getPatternCode, getPatternDuration,
   triggerCustom, stopVibration,
-  type HapticCategory, type HapticPreset,
+  type HapticCategory,
 } from "@/lib/haptics";
 import {
   Zap, AlertTriangle, XCircle, CheckCircle, Hand, CircleDot,
