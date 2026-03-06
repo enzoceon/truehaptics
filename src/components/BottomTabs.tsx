@@ -24,7 +24,7 @@ export default function BottomTabs({ active, onChange }: BottomTabsProps) {
       className="fixed bottom-0 left-0 right-0 z-40 glass border-t border-border/50"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
-      <div className="flex items-center justify-around h-14 max-w-lg mx-auto">
+      <div className="flex items-center justify-around h-14 max-w-lg mx-auto relative">
         {tabs.map((tab) => {
           const isActive = active === tab.id;
           return (
@@ -40,8 +40,9 @@ export default function BottomTabs({ active, onChange }: BottomTabsProps) {
               {isActive && (
                 <motion.div
                   layoutId="tab-indicator"
-                  className="absolute -top-px left-1/2 -translate-x-1/2 w-8 h-0.5 rounded-full bg-primary"
+                  className="absolute top-0 left-2 right-2 h-[2px] rounded-full bg-primary"
                   transition={{ type: "spring", stiffness: 500, damping: 35 }}
+                  style={{ originX: 0.5 }}
                 />
               )}
               <tab.icon
