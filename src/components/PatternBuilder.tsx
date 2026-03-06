@@ -417,7 +417,7 @@ export default function PatternBuilder() {
               {/* Intensity bar */}
               <div className="w-full h-1 bg-secondary rounded-full overflow-hidden">
                 <motion.div
-                  className={seg.isVibration ? "h-full gradient-primary rounded-full" : "h-full bg-muted-foreground/20 rounded-full"}
+                  className={seg.isVibration ? "h-full bg-info rounded-full" : "h-full bg-muted-foreground/20 rounded-full"}
                   style={{ width: `${(seg.duration / Math.max(maxDur, 1)) * 100}%` }}
                   layout
                 />
@@ -471,7 +471,7 @@ export default function PatternBuilder() {
                       width={Math.max(seg.duration, 2)}
                       height={barH}
                       rx={2}
-                      fill="hsl(var(--primary))"
+                      fill="hsl(var(--info))"
                       opacity={playingIndex === i ? 1 : 0.6}
                       animate={playingIndex === i ? { opacity: [0.5, 1, 0.5] } : {}}
                       transition={playingIndex === i ? { duration: 0.2, repeat: Infinity } : {}}
