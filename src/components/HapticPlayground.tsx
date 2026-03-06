@@ -256,92 +256,112 @@ export default function HapticPlayground() {
 
   const presetCount = filteredPresets.length;
 
-  const renderedPresetCards = useMemo(() => {
-    return filteredPresets.map((preset) => {
-      const patArr = preset.patternArray;
-      const code = preset.code;
-      const isActive = activePattern === preset.type;
-      const isExpanded = expandedPreset === preset.type;
-      const gradientClass = categoryColors[preset.category];
-      const CatIcon = categoryIcons[preset.category];
+  const renderedPresetRows = useMemo(() => {
+    // Group presets into rows of 2
+    const rows: typeof filteredPresets[] = [];
+    for (let i = 0; i < filteredPresets.length; i += 2) {
+      rows.push(filteredPresets.slice(i, i + 2));
+    }
+
+    return rows.map((row, rowIdx) => {
+      const expandedInRow = row.find(p => expandedPreset === p.type);
 
       return (
-        <div
-          key={preset.type}
-          className={`relative rounded-xl border overflow-hidden transition-all duration-200 mb-3 break-inside-avoid w-full inline-block align-top ${
-            isActive
-              ? "border-primary/50 shadow-lg shadow-primary/10"
-              : "border-border/50 hover:border-primary/20"
-          } bg-card`}
-        >
-          <button
-            onClick={() => handleTrigger(preset.type)}
-            className="w-full p-3 pb-2 flex flex-col items-center gap-2 text-center active:scale-[0.98] transition-transform"
-          >
-            {isActive && (
-              <div className={`absolute inset-0 m-auto w-8 h-8 rounded-full ${gradientClass} animate-ping`} />
-            )}
+        <div key={rowIdx}>
+          <div className="grid grid-cols-2 sm:grid-cols-2 gap-3">
+            {row.map((preset) => {
+              const patArr = preset.patternArray;
+              const isActive = activePattern === preset.type;
+              const isExpanded = expandedPreset === preset.type;
+              const gradientClass = categoryColors[preset.category];
+              const CatIcon = categoryIcons[preset.category];
 
-            <div className={`relative w-10 h-10 rounded-xl ${gradientClass} flex items-center justify-center ${isActive ? "vibrate-visual" : ""}`}>
-              <CatIcon className="w-5 h-5 text-primary-foreground" />
-            </div>
-            <span className="font-heading font-semibold text-xs text-foreground leading-tight">{preset.label}</span>
-            <span className="text-[9px] text-muted-foreground leading-tight">{preset.description}</span>
-          </button>
+              return (
+                <div
+                  key={preset.type}
+                  className={`relative rounded-xl border overflow-hidden transition-all duration-200 ${
+                    isActive
+                      ? "border-primary/50 shadow-lg shadow-primary/10"
+                      : "border-border/50 hover:border-primary/20"
+                  } bg-card`}
+                >
+                  <button
+                    onClick={() => handleTrigger(preset.type)}
+                    className="w-full p-3 pb-2 flex flex-col items-center gap-2 text-center active:scale-[0.98] transition-transform"
+                  >
+                    {isActive && (
+                      <div className={`absolute inset-0 m-auto w-8 h-8 rounded-full ${gradientClass} animate-ping`} />
+                    )}
+                    <div className={`relative w-10 h-10 rounded-xl ${gradientClass} flex items-center justify-center ${isActive ? "vibrate-visual" : ""}`}>
+                      <CatIcon className="w-5 h-5 text-primary-foreground" />
+                    </div>
+                    <span className="font-heading font-semibold text-xs text-foreground leading-tight">{preset.label}</span>
+                    <span className="text-[9px] text-muted-foreground leading-tight">{preset.description}</span>
+                  </button>
 
-          <div className="px-3 pb-1">
-            <Waveform pattern={patArr} isActive={isActive} height={28} />
+                  <div className="px-3 pb-1">
+                    <Waveform pattern={patArr} isActive={isActive} height={28} />
+                  </div>
+
+                  <div className="flex items-center border-t border-border/30">
+                    <button
+                      onClick={() => toggleExpand(preset.type)}
+                      className="flex-1 flex items-center justify-center gap-1 py-2 text-[10px] text-muted-foreground hover:text-foreground transition-colors font-heading"
+                    >
+                      <Code2 className="w-3 h-3" />
+                      Code
+                      <ChevronDown className={`w-3 h-3 transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`} />
+                    </button>
+                    <div className="w-px h-4 bg-border/30" />
+                    <button
+                      onClick={() => handleCopy(preset.type)}
+                      className="flex-1 flex items-center justify-center gap-1 py-2 text-[10px] text-muted-foreground hover:text-foreground transition-colors font-heading"
+                    >
+                      {copiedType === preset.type ? <Check className="w-3 h-3 text-success" /> : <Copy className="w-3 h-3" />}
+                      {copiedType === preset.type ? "Copied" : "Copy"}
+                    </button>
+                  </div>
+
+                  {isActive && (
+                    <div
+                      className="absolute bottom-0 left-0 h-0.5 gradient-primary rounded-full"
+                      style={{
+                        width: repeatMode ? "100%" : "0%",
+                        transition: repeatMode ? "none" : "width 1.5s linear",
+                      }}
+                    />
+                  )}
+                </div>
+              );
+            })}
           </div>
 
-          <div className="flex items-center border-t border-border/30">
-            <button
-              onClick={() => toggleExpand(preset.type)}
-              className="flex-1 flex items-center justify-center gap-1 py-2 text-[10px] text-muted-foreground hover:text-foreground transition-colors font-heading"
-            >
-              <Code2 className="w-3 h-3" />
-              Code
-              <ChevronDown className={`w-3 h-3 transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`} />
-            </button>
-            <div className="w-px h-4 bg-border/30" />
-            <button
-              onClick={() => handleCopy(preset.type)}
-              className="flex-1 flex items-center justify-center gap-1 py-2 text-[10px] text-muted-foreground hover:text-foreground transition-colors font-heading"
-            >
-              {copiedType === preset.type ? <Check className="w-3 h-3 text-success" /> : <Copy className="w-3 h-3" />}
-              {copiedType === preset.type ? "Copied" : "Copy"}
-            </button>
-          </div>
-
+          {/* Expanded code panel — full width below the row */}
           <AnimatePresence>
-            {isExpanded && (
+            {expandedInRow && (
               <motion.div
+                key={expandedInRow.type}
                 initial={{ height: 0, opacity: 0 }}
                 animate={{ height: "auto", opacity: 1 }}
                 exit={{ height: 0, opacity: 0 }}
                 transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-                className="overflow-hidden border-t border-border/30"
+                className="overflow-hidden mt-2 mb-1 rounded-xl border border-border bg-card"
               >
                 <div className="p-3 bg-foreground/[0.02]">
-                  <code className="text-[10px] font-mono text-foreground/80 break-all leading-relaxed block">{code}</code>
+                  <div className="flex items-center gap-2 mb-2">
+                    <Code2 className="w-3.5 h-3.5 text-primary" />
+                    <span className="font-heading font-semibold text-xs text-foreground">{expandedInRow.label}</span>
+                  </div>
+                  <code className="text-[10px] font-mono text-foreground/80 break-all leading-relaxed block">{expandedInRow.code}</code>
                   <div className="mt-2 flex items-center gap-2 text-[9px] text-muted-foreground font-heading">
-                    <span>{patArr.length} segment{patArr.length !== 1 ? "s" : ""}</span>
+                    <span>{expandedInRow.patternArray.length} segment{expandedInRow.patternArray.length !== 1 ? "s" : ""}</span>
                     <span className="w-1 h-1 rounded-full bg-muted-foreground/30" />
-                    <span>{preset.duration}ms total</span>
+                    <span>{expandedInRow.duration}ms total</span>
                   </div>
                 </div>
               </motion.div>
             )}
           </AnimatePresence>
-
-          {isActive && (
-            <div
-              className="absolute bottom-0 left-0 h-0.5 gradient-primary rounded-full"
-              style={{
-                width: repeatMode ? "100%" : "0%",
-                transition: repeatMode ? "none" : "width 1.5s linear",
-              }}
-            />
-          )}
         </div>
       );
     });
@@ -577,8 +597,8 @@ export default function HapticPlayground() {
       </div>
 
       {/* Grid */}
-      <div className="columns-2 sm:columns-3 md:columns-4 gap-3">
-        {renderedPresetCards}
+      <div className="space-y-3">
+        {renderedPresetRows}
       </div>
 
       {filteredPresets.length === 0 && (

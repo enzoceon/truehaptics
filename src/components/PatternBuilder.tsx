@@ -421,12 +421,6 @@ export default function PatternBuilder() {
           </span>
         </div>
         <svg width="100%" height={64} viewBox={`0 0 ${Math.max(totalDuration, 100)} 64`} preserveAspectRatio="none" className="rounded-lg overflow-hidden">
-          <defs>
-            <linearGradient id="builderWaveGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={0.9} />
-              <stop offset="100%" stopColor="hsl(var(--accent))" stopOpacity={0.5} />
-            </linearGradient>
-          </defs>
           <rect width={Math.max(totalDuration, 100)} height={64} fill="hsl(var(--secondary))" opacity={0.3} />
           {Array.from({ length: 3 }).map((_, i) => (
             <line key={`g${i}`} x1={0} y1={(64 / 4) * (i + 1)} x2={Math.max(totalDuration, 100)} y2={(64 / 4) * (i + 1)} stroke="hsl(var(--border))" strokeWidth={0.3} opacity={0.3} />
@@ -438,28 +432,17 @@ export default function PatternBuilder() {
               const elements = (
                 <g key={seg.id}>
                   {seg.isVibration && (
-                    <>
-                      <motion.rect
-                        x={x}
-                        y={64 - barH - 4}
-                        width={Math.max(seg.duration, 2)}
-                        height={barH}
-                        rx={2}
-                        fill="url(#builderWaveGrad)"
-                        opacity={playingIndex === i ? 1 : 0.6}
-                        animate={playingIndex === i ? { opacity: [0.5, 1, 0.5] } : {}}
-                        transition={playingIndex === i ? { duration: 0.2, repeat: Infinity } : {}}
-                      />
-                      <rect
-                        x={x}
-                        y={64 - barH - 4}
-                        width={Math.max(seg.duration, 2)}
-                        height={1.5}
-                        rx={0.75}
-                        fill="hsl(var(--primary))"
-                        opacity={playingIndex === i ? 0.9 : 0.4}
-                      />
-                    </>
+                    <motion.rect
+                      x={x}
+                      y={64 - barH - 4}
+                      width={Math.max(seg.duration, 2)}
+                      height={barH}
+                      rx={2}
+                      fill="hsl(var(--primary))"
+                      opacity={playingIndex === i ? 1 : 0.6}
+                      animate={playingIndex === i ? { opacity: [0.5, 1, 0.5] } : {}}
+                      transition={playingIndex === i ? { duration: 0.2, repeat: Infinity } : {}}
+                    />
                   )}
                   {!seg.isVibration && (
                     <motion.rect
@@ -592,18 +575,26 @@ export default function PatternBuilder() {
 
         {/* JSON section */}
         <div className="border-t border-border">
-          <button
-            onClick={() => { setShowJSON(!showJSON); trigger("click"); }}
-            className="w-full flex items-center justify-between px-4 py-2.5 hover:bg-secondary/30 transition-colors"
-          >
-            <div className="flex items-center gap-2">
+          <div className="flex items-center justify-between px-4 py-2.5">
+            <button
+              onClick={() => { setShowJSON(!showJSON); trigger("click"); }}
+              className="flex items-center gap-2 hover:opacity-80 transition-opacity"
+            >
               <Download className="w-3.5 h-3.5 text-muted-foreground" />
               <span className="text-[11px] font-heading font-semibold text-foreground">Full JSON</span>
-            </div>
-            <motion.div animate={{ rotate: showJSON ? 180 : 0 }} transition={{ duration: 0.2 }}>
-              <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
-            </motion.div>
-          </button>
+              <motion.div animate={{ rotate: showJSON ? 180 : 0 }} transition={{ duration: 0.2 }}>
+                <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
+              </motion.div>
+            </button>
+            <motion.button
+              whileTap={{ scale: 0.85 }}
+              onClick={copyJSON}
+              className="h-7 px-3 rounded-md bg-secondary flex items-center gap-1.5 text-[10px] font-heading font-semibold text-muted-foreground hover:text-foreground transition-colors"
+            >
+              {copiedJSON ? <Check className="w-3 h-3 text-success" /> : <Copy className="w-3 h-3" />}
+              {copiedJSON ? "Copied" : "Copy JSON Code"}
+            </motion.button>
+          </div>
 
           <AnimatePresence>
             {showJSON && (
@@ -615,16 +606,6 @@ export default function PatternBuilder() {
                 className="overflow-hidden"
               >
                 <div className="px-4 pb-4">
-                  <div className="flex items-center justify-end mb-2">
-                    <motion.button
-                      whileTap={{ scale: 0.85 }}
-                      onClick={copyJSON}
-                      className="h-7 px-3 rounded-md bg-secondary flex items-center gap-1.5 text-[10px] font-heading font-semibold text-muted-foreground hover:text-foreground transition-colors"
-                    >
-                      {copiedJSON ? <Check className="w-3 h-3 text-success" /> : <Copy className="w-3 h-3" />}
-                      {copiedJSON ? "Copied" : "Copy JSON"}
-                    </motion.button>
-                  </div>
                   <pre className="text-[10px] font-mono text-foreground/80 leading-relaxed whitespace-pre-wrap bg-secondary/40 rounded-lg p-3 border border-border max-h-60 overflow-y-auto scrollbar-thin">
                     <code>{jsonData}</code>
                   </pre>
