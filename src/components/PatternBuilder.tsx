@@ -50,6 +50,7 @@ export default function PatternBuilder() {
   const [showJSON, setShowJSON] = useState(false);
   const playTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const repeatIntervalRef = useRef<ReturnType<typeof setInterval>>();
+  const segmentTimeoutRefs = useRef<ReturnType<typeof setTimeout>[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
