@@ -380,13 +380,14 @@ export default function HapticPlayground() {
         <motion.button
           whileTap={{ scale: 0.92 }}
           onClick={() => { setShowFilters(!showFilters); trigger("click" as any); }}
-          className={`relative h-10 w-10 shrink-0 rounded-xl border flex items-center justify-center transition-all ${
+          className={`relative h-10 shrink-0 rounded-xl border flex items-center justify-center gap-1.5 px-3 transition-all ${
             showFilters || activeFilterCount > 0
               ? "gradient-primary text-primary-foreground border-transparent shadow-md shadow-primary/20"
               : "border-border bg-card text-muted-foreground hover:text-foreground"
           }`}
         >
-          <SlidersHorizontal className="w-4 h-4" />
+          <span className="text-[10px] font-heading font-semibold">Filter</span>
+          <SlidersHorizontal className="w-3.5 h-3.5" />
           {activeFilterCount > 0 && (
             <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-destructive text-destructive-foreground text-[9px] font-bold flex items-center justify-center">
               {activeFilterCount}
