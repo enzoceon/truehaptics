@@ -239,35 +239,33 @@ export default function HapticPlayground() {
   const columnsPerRow = gridMode === "compact" ? 3 : 2;
 
   const handleTrigger = useCallback((type: string) => {
-    if (repeatRef.current) {
-      clearInterval(repeatRef.current);
-      repeatRef.current = undefined;
+    if (activePattern === type) {
+      clearPlayback();
+      setActivePattern(null);
+      trigger("click" as any);
+      return;
     }
-    if (timeoutRef.current) clearTimeout(timeoutRef.current);
-    stopVibration();
 
+    clearPlayback();
     trigger(type as any);
     setActivePattern(type);
-    const duration = getPatternDuration(type);
 
+    const duration = getPatternDuration(type);
     if (repeatMode) {
-      const interval = Math.max(duration + 200, 500);
+      const interval = Math.max(duration + 180, 320);
       repeatRef.current = setInterval(() => {
         trigger(type as any);
       }, interval);
-    } else {
-      timeoutRef.current = setTimeout(() => setActivePattern(null), Math.max(duration + 100, 300));
+      return;
     }
-  }, [trigger, repeatMode]);
+
+    timeoutRef.current = setTimeout(() => setActivePattern(null), Math.max(duration + 80, 240));
+  }, [trigger, repeatMode, activePattern, clearPlayback]);
 
   const stopRepeat = useCallback(() => {
-    if (repeatRef.current) {
-      clearInterval(repeatRef.current);
-      repeatRef.current = undefined;
-    }
-    stopVibration();
+    clearPlayback();
     setActivePattern(null);
-  }, []);
+  }, [clearPlayback]);
 
   const handleCopy = useCallback((type: string) => {
     const code = getPatternCode(type);
