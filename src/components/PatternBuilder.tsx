@@ -5,7 +5,7 @@ import { triggerCustom, stopVibration } from "@/lib/haptics";
 import {
   Plus, Minus, Play, Square, RotateCcw, Copy, Check, Trash2,
   Download, Upload, Shuffle, Zap, Clock, Layers, ChevronDown,
-  Repeat, Volume2, GripVertical, Pencil, Eye, FileCode, FileUp,
+  Repeat, Volume2, GripVertical, Pencil, Eye, FileCode, FileUp, ClipboardPaste,
 } from "lucide-react";
 
 interface Segment {
