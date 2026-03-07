@@ -578,6 +578,14 @@ export default function PatternBuilder() {
               {copied ? <Check className="w-3 h-3 text-success" /> : <Copy className="w-3 h-3" />}
               {copied ? "Copied" : "Copy"}
             </motion.button>
+            <motion.button
+              whileTap={{ scale: 0.85 }}
+              onClick={pasteCode}
+              className="h-7 px-2.5 rounded-md bg-secondary flex items-center gap-1 text-[10px] font-heading text-muted-foreground hover:text-foreground transition-colors"
+            >
+              {pasted ? <Check className="w-3 h-3 text-success" /> : <ClipboardPaste className="w-3 h-3" />}
+              {pasted ? "Pasted" : "Paste"}
+            </motion.button>
           </div>
         </div>
 
