@@ -383,9 +383,18 @@ export default function HapticPlayground() {
                 className="overflow-hidden mt-2 mb-1 rounded-xl border border-border bg-card"
               >
                 <div className="p-3 bg-foreground/[0.02]">
-                  <div className="flex items-center gap-2 mb-2">
-                    <Code2 className="w-3.5 h-3.5 text-primary" />
-                    <span className="font-heading font-semibold text-xs text-foreground">{expandedInRow.label}</span>
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <div className="flex items-center gap-2">
+                      <Code2 className="w-3.5 h-3.5 text-primary" />
+                      <span className="font-heading font-semibold text-xs text-foreground">{expandedInRow.label}</span>
+                    </div>
+                    <button
+                      onClick={() => handleCopy(expandedInRow.type)}
+                      className="flex items-center gap-1 h-6 px-2.5 rounded-md bg-secondary text-[10px] font-heading text-muted-foreground hover:text-foreground transition-colors"
+                    >
+                      {copiedType === expandedInRow.type ? <Check className="w-3 h-3 text-success" /> : <Copy className="w-3 h-3" />}
+                      {copiedType === expandedInRow.type ? "Copied" : "Copy"}
+                    </button>
                   </div>
                   <code className="allow-text-select text-[10px] font-mono text-foreground/80 break-all leading-relaxed block">{expandedInRow.code}</code>
                   <div className="mt-2 flex items-center gap-2 text-[9px] text-muted-foreground font-heading">
