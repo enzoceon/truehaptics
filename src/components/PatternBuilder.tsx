@@ -417,7 +417,7 @@ export default function PatternBuilder() {
               {/* Intensity bar */}
               <div className="w-full h-1 bg-secondary rounded-full overflow-hidden">
                 <motion.div
-                  className={seg.isVibration ? "h-full bg-info rounded-full" : "h-full bg-muted-foreground/20 rounded-full"}
+                  className={seg.isVibration ? "h-full bg-primary rounded-full" : "h-full bg-muted-foreground/20 rounded-full"}
                   style={{ width: `${(seg.duration / Math.max(maxDur, 1)) * 100}%` }}
                   layout
                 />
