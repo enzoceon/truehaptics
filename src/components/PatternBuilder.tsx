@@ -224,6 +224,24 @@ export default function PatternBuilder() {
     setTimeout(() => setCopiedJSON(false), 2000);
   };
 
+  const pasteCode = async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (text) {
+        const success = parseAndLoadCode(text);
+        if (success) {
+          trigger("success");
+          setPasted(true);
+          setTimeout(() => setPasted(false), 2000);
+        } else {
+          trigger("error");
+        }
+      }
+    } catch {
+      trigger("error");
+    }
+  };
+
   const parseAndLoadCode = (raw: string) => {
     // Try to parse navigator.vibrate([...]) or just [...]
     const arrayMatch = raw.match(/\[([^\]]*)\]/);
