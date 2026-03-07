@@ -13,7 +13,7 @@ import {
   TreePine, Cog, Compass, Sparkles, Copy, Check, Code2, ChevronDown, Search, X,
   ToggleLeft, GripVertical, Layers, Timer, Volume2,
   Droplets, Wind, Bird, Clock, Camera, Lock, BookOpen, ArrowLeft, ArrowRight, Menu, Home,
-  Repeat, Repeat1, Play, Square, Grid2X2,
+  Repeat, Repeat1, Play, Square, Grid2X2, Grid3X3, LayoutList,
   Film, Joystick, HeartPulse, Trophy, PartyPopper, Cloud, Smile, Rocket, Skull,
   SlidersHorizontal,
 } from "lucide-react";
@@ -83,7 +83,7 @@ const categoryColors: Record<HapticCategory, string> = {
 type DurationFilter = "all" | "micro" | "short" | "medium" | "long" | "epic" | "cinematic";
 type ComplexityFilter = "all" | "simple" | "moderate" | "complex" | "ultra" | "extreme";
 type SortOption = "default" | "name" | "duration-asc" | "duration-desc" | "segments";
-type GridMode = "comfortable" | "compact";
+type GridMode = 2 | 3 | 1;
 
 /* ─── Improved Waveform ─── */
 function Waveform({ pattern, isActive, height = 40 }: { pattern: number[]; isActive: boolean; height?: number }) {
@@ -134,7 +134,7 @@ export default function HapticPlayground() {
   const [durationFilter, setDurationFilter] = useState<DurationFilter>("all");
   const [complexityFilter, setComplexityFilter] = useState<ComplexityFilter>("all");
   const [sortOption, setSortOption] = useState<SortOption>("default");
-  const [gridMode, setGridMode] = useState<GridMode>("comfortable");
+  const [gridMode, setGridMode] = useState<GridMode>(2);
   const [visibleCount, setVisibleCount] = useState(120);
   const timeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const repeatRef = useRef<ReturnType<typeof setInterval>>();
@@ -236,7 +236,7 @@ export default function HapticPlayground() {
   }, [deferredSelectedCategory, deferredSearchQuery, deferredDurationFilter, deferredComplexityFilter, deferredSortOption]);
 
   const visiblePresets = useMemo(() => filteredPresets.slice(0, visibleCount), [filteredPresets, visibleCount]);
-  const columnsPerRow = gridMode === "compact" ? 3 : 2;
+  const columnsPerRow = gridMode;
 
   const handleTrigger = useCallback((type: string) => {
     if (activePattern === type) {
@@ -300,7 +300,7 @@ export default function HapticPlayground() {
 
       return (
         <div key={rowIdx}>
-          <div className={`grid gap-3 ${columnsPerRow === 3 ? "grid-cols-3" : "grid-cols-2"}`}>
+          <div className={`grid gap-3 ${columnsPerRow === 3 ? "grid-cols-3" : columnsPerRow === 1 ? "grid-cols-1" : "grid-cols-2"}`}>
             {row.map((preset) => {
               const patArr = preset.patternArray;
               const isActive = activePattern === preset.type;
@@ -344,14 +344,18 @@ export default function HapticPlayground() {
                       Code
                       <ChevronDown className={`w-3 h-3 transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`} />
                     </button>
-                    <div className="w-px h-4 bg-border/30" />
-                    <button
-                      onClick={() => handleCopy(preset.type)}
-                      className="flex-1 flex items-center justify-center gap-1 py-2 text-[10px] text-muted-foreground hover:text-foreground transition-colors font-heading"
-                    >
-                      {copiedType === preset.type ? <Check className="w-3 h-3 text-success" /> : <Copy className="w-3 h-3" />}
-                      {copiedType === preset.type ? "Copied" : "Copy"}
-                    </button>
+                    {columnsPerRow !== 3 && (
+                      <>
+                        <div className="w-px h-4 bg-border/30" />
+                        <button
+                          onClick={() => handleCopy(preset.type)}
+                          className="flex-1 flex items-center justify-center gap-1 py-2 text-[10px] text-muted-foreground hover:text-foreground transition-colors font-heading"
+                        >
+                          {copiedType === preset.type ? <Check className="w-3 h-3 text-success" /> : <Copy className="w-3 h-3" />}
+                          {copiedType === preset.type ? "Copied" : "Copy"}
+                        </button>
+                      </>
+                    )}
                   </div>
 
                   {isActive && (
@@ -379,9 +383,18 @@ export default function HapticPlayground() {
                 className="overflow-hidden mt-2 mb-1 rounded-xl border border-border bg-card"
               >
                 <div className="p-3 bg-foreground/[0.02]">
-                  <div className="flex items-center gap-2 mb-2">
-                    <Code2 className="w-3.5 h-3.5 text-primary" />
-                    <span className="font-heading font-semibold text-xs text-foreground">{expandedInRow.label}</span>
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <div className="flex items-center gap-2">
+                      <Code2 className="w-3.5 h-3.5 text-primary" />
+                      <span className="font-heading font-semibold text-xs text-foreground">{expandedInRow.label}</span>
+                    </div>
+                    <button
+                      onClick={() => handleCopy(expandedInRow.type)}
+                      className="flex items-center gap-1 h-6 px-2.5 rounded-md bg-secondary text-[10px] font-heading text-muted-foreground hover:text-foreground transition-colors"
+                    >
+                      {copiedType === expandedInRow.type ? <Check className="w-3 h-3 text-success" /> : <Copy className="w-3 h-3" />}
+                      {copiedType === expandedInRow.type ? "Copied" : "Copy"}
+                    </button>
                   </div>
                   <code className="allow-text-select text-[10px] font-mono text-foreground/80 break-all leading-relaxed block">{expandedInRow.code}</code>
                   <div className="mt-2 flex items-center gap-2 text-[9px] text-muted-foreground font-heading">
@@ -617,17 +630,16 @@ export default function HapticPlayground() {
 
           <button
             onClick={() => {
-              setGridMode((prev) => (prev === "comfortable" ? "compact" : "comfortable"));
+              setGridMode((prev) => prev === 2 ? 3 : prev === 3 ? 1 : 2);
               trigger("click" as any);
             }}
-            className={`flex items-center gap-1.5 h-8 px-3 rounded-lg text-[10px] font-heading font-semibold transition-all ${
-              gridMode === "compact"
+            className={`flex items-center justify-center w-8 h-8 rounded-lg transition-all ${
+              gridMode !== 2
                 ? "gradient-primary text-primary-foreground shadow-sm"
                 : "bg-secondary text-muted-foreground hover:text-foreground"
             }`}
           >
-            <Grid2X2 className="w-3.5 h-3.5" />
-            {gridMode === "compact" ? "3 Col" : "2 Col"}
+            {gridMode === 2 ? <Grid2X2 className="w-4 h-4" /> : gridMode === 3 ? <Grid3X3 className="w-4 h-4" /> : <LayoutList className="w-4 h-4" />}
           </button>
 
           {activePattern && repeatMode && (
