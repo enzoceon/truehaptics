@@ -5,7 +5,7 @@ import { triggerCustom, stopVibration } from "@/lib/haptics";
 import {
   Plus, Minus, Play, Square, RotateCcw, Copy, Check, Trash2,
   Download, Upload, Shuffle, Zap, Clock, Layers, ChevronDown,
-  Repeat, Volume2, GripVertical, Pencil, Eye, FileCode, FileUp,
+  Repeat, Volume2, GripVertical, Pencil, Eye, FileCode, FileUp, ClipboardPaste,
 } from "lucide-react";
 
 interface Segment {
@@ -42,6 +42,7 @@ export default function PatternBuilder() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [copied, setCopied] = useState(false);
   const [copiedJSON, setCopiedJSON] = useState(false);
+  const [pasted, setPasted] = useState(false);
   const [repeatMode, setRepeatMode] = useState(false);
   const [showTemplates, setShowTemplates] = useState(false);
   const [playingIndex, setPlayingIndex] = useState(-1);
@@ -221,6 +222,24 @@ export default function PatternBuilder() {
     trigger("success");
     setCopiedJSON(true);
     setTimeout(() => setCopiedJSON(false), 2000);
+  };
+
+  const pasteCode = async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (text) {
+        const success = parseAndLoadCode(text);
+        if (success) {
+          trigger("success");
+          setPasted(true);
+          setTimeout(() => setPasted(false), 2000);
+        } else {
+          trigger("error");
+        }
+      }
+    } catch {
+      trigger("error");
+    }
   };
 
   const parseAndLoadCode = (raw: string) => {
@@ -558,6 +577,14 @@ export default function PatternBuilder() {
             >
               {copied ? <Check className="w-3 h-3 text-success" /> : <Copy className="w-3 h-3" />}
               {copied ? "Copied" : "Copy"}
+            </motion.button>
+            <motion.button
+              whileTap={{ scale: 0.85 }}
+              onClick={pasteCode}
+              className="h-7 px-2.5 rounded-md bg-secondary flex items-center gap-1 text-[10px] font-heading text-muted-foreground hover:text-foreground transition-colors"
+            >
+              {pasted ? <Check className="w-3 h-3 text-success" /> : <ClipboardPaste className="w-3 h-3" />}
+              {pasted ? "Pasted" : "Paste"}
             </motion.button>
           </div>
         </div>
