@@ -134,7 +134,7 @@ export default function HapticPlayground() {
   const [durationFilter, setDurationFilter] = useState<DurationFilter>("all");
   const [complexityFilter, setComplexityFilter] = useState<ComplexityFilter>("all");
   const [sortOption, setSortOption] = useState<SortOption>("default");
-  const [gridMode, setGridMode] = useState<GridMode>("comfortable");
+  const [gridMode, setGridMode] = useState<GridMode>(2);
   const [visibleCount, setVisibleCount] = useState(120);
   const timeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const repeatRef = useRef<ReturnType<typeof setInterval>>();
@@ -236,7 +236,7 @@ export default function HapticPlayground() {
   }, [deferredSelectedCategory, deferredSearchQuery, deferredDurationFilter, deferredComplexityFilter, deferredSortOption]);
 
   const visiblePresets = useMemo(() => filteredPresets.slice(0, visibleCount), [filteredPresets, visibleCount]);
-  const columnsPerRow = gridMode === "compact" ? 3 : 2;
+  const columnsPerRow = gridMode;
 
   const handleTrigger = useCallback((type: string) => {
     if (activePattern === type) {
