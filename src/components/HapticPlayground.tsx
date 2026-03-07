@@ -13,7 +13,7 @@ import {
   TreePine, Cog, Compass, Sparkles, Copy, Check, Code2, ChevronDown, Search, X,
   ToggleLeft, GripVertical, Layers, Timer, Volume2,
   Droplets, Wind, Bird, Clock, Camera, Lock, BookOpen, ArrowLeft, ArrowRight, Menu, Home,
-  Repeat, Repeat1, Play, Square, Grid2X2,
+  Repeat, Repeat1, Play, Square, Grid2X2, Grid3X3, LayoutList,
   Film, Joystick, HeartPulse, Trophy, PartyPopper, Cloud, Smile, Rocket, Skull,
   SlidersHorizontal,
 } from "lucide-react";
