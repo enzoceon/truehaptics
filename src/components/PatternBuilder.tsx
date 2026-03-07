@@ -42,6 +42,7 @@ export default function PatternBuilder() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [copied, setCopied] = useState(false);
   const [copiedJSON, setCopiedJSON] = useState(false);
+  const [pasted, setPasted] = useState(false);
   const [repeatMode, setRepeatMode] = useState(false);
   const [showTemplates, setShowTemplates] = useState(false);
   const [playingIndex, setPlayingIndex] = useState(-1);
