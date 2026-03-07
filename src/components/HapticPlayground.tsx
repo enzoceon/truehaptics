@@ -83,7 +83,7 @@ const categoryColors: Record<HapticCategory, string> = {
 type DurationFilter = "all" | "micro" | "short" | "medium" | "long" | "epic" | "cinematic";
 type ComplexityFilter = "all" | "simple" | "moderate" | "complex" | "ultra" | "extreme";
 type SortOption = "default" | "name" | "duration-asc" | "duration-desc" | "segments";
-type GridMode = "comfortable" | "compact";
+type GridMode = 2 | 3 | 1;
 
 /* ─── Improved Waveform ─── */
 function Waveform({ pattern, isActive, height = 40 }: { pattern: number[]; isActive: boolean; height?: number }) {
