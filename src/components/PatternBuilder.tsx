@@ -471,7 +471,7 @@ export default function PatternBuilder() {
                       width={Math.max(seg.duration, 2)}
                       height={barH}
                       rx={2}
-                      fill="hsl(var(--info))"
+                      fill="hsl(var(--primary))"
                       opacity={playingIndex === i ? 1 : 0.6}
                       animate={playingIndex === i ? { opacity: [0.5, 1, 0.5] } : {}}
                       transition={playingIndex === i ? { duration: 0.2, repeat: Infinity } : {}}
