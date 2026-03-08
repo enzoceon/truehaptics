@@ -136,6 +136,11 @@ export default function HapticPlayground() {
   const [sortOption, setSortOption] = useState<SortOption>("default");
   const [gridMode, setGridMode] = useState<GridMode>(2);
   const [visibleCount, setVisibleCount] = useState(120);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout>>();
+  const repeatRef = useRef<ReturnType<typeof setInterval>>();
+  const sidebarScrollRef = useRef<HTMLDivElement>(null);
+  const [sidebarScrollState, setSidebarScrollState] = useState<{ atTop: boolean; atBottom: boolean }>({ atTop: true, atBottom: false });
   const timeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const repeatRef = useRef<ReturnType<typeof setInterval>>();
 
