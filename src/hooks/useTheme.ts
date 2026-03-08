@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { flushSync } from "react-dom";
+import { trigger } from "@/lib/haptics";
 const THEME_KEY = "truehaptics_theme";
 
 type Theme = "light" | "dark";
