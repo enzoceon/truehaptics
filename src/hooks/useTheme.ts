@@ -4,7 +4,7 @@ const THEME_KEY = "truehaptics_theme";
 
 type Theme = "light" | "dark";
 
-type NavigatorWithDeviceMemory = Navigator & { deviceMemory?: number };
+
 
 export function useTheme() {
   const isTransitioningRef = useRef(false);
