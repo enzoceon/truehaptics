@@ -4,7 +4,6 @@ import { flushSync } from "react-dom";
 const THEME_KEY = "truehaptics_theme";
 
 type Theme = "light" | "dark";
-type NavigatorWithDeviceMemory = Navigator & { deviceMemory?: number };
 
 export function useTheme() {
   const revealAnimationRef = useRef<Animation | null>(null);
