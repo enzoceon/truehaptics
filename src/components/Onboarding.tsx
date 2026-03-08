@@ -118,15 +118,30 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
 
       {/* Controls */}
       <div className="flex items-center justify-between px-6 pb-8" style={{ paddingBottom: "calc(2rem + env(safe-area-inset-bottom))" }}>
-        <motion.button
-          whileTap={{ scale: 0.9 }}
-          onClick={back}
-          className={`w-12 h-12 rounded-xl border border-border flex items-center justify-center transition-opacity ${
-            current === 0 ? "opacity-0 pointer-events-none" : "opacity-100"
-          }`}
-        >
-          <ChevronLeft className="w-5 h-5 text-foreground" />
-        </motion.button>
+        {current === 0 ? (
+          <motion.button
+            whileTap={{ scale: 0.9 }}
+            onClick={(e) => {
+              trigger("click" as any);
+              toggleTheme(e);
+            }}
+            className="w-12 h-12 rounded-xl border border-border flex items-center justify-center"
+          >
+            {theme === "dark" ? (
+              <Sun className="w-5 h-5 text-foreground" />
+            ) : (
+              <Moon className="w-5 h-5 text-foreground" />
+            )}
+          </motion.button>
+        ) : (
+          <motion.button
+            whileTap={{ scale: 0.9 }}
+            onClick={back}
+            className="w-12 h-12 rounded-xl border border-border flex items-center justify-center"
+          >
+            <ChevronLeft className="w-5 h-5 text-foreground" />
+          </motion.button>
+        )}
 
         <motion.button
           whileTap={{ scale: 0.95 }}
