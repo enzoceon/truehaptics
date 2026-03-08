@@ -32,21 +32,37 @@ export function useTheme() {
     const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
     const deviceMemory = (navigator as NavigatorWithDeviceMemory).deviceMemory;
     const isLowMemoryDevice = typeof deviceMemory === "number" && deviceMemory <= 4;
-    const shouldUseFancyReveal = !prefersReducedMotion && !(isCoarsePointer && isLowMemoryDevice);
+    const canUseViewTransition = typeof document.startViewTransition === "function";
+    const shouldUseCircularReveal = !prefersReducedMotion && !(isCoarsePointer && isLowMemoryDevice);
 
-    if (!document.startViewTransition || !shouldUseFancyReveal) {
+    if (!canUseViewTransition) {
       setThemeState((prev) => (prev === "light" ? "dark" : "light"));
       return;
     }
 
-    const x = event?.clientX ?? window.innerWidth - 40;
-    const y = event?.clientY ?? 24;
+    isTransitioningRef.current = true;
+
+    if (!shouldUseCircularReveal) {
+      const transition = document.startViewTransition(() => {
+        flushSync(() => {
+          setThemeState((prev) => (prev === "light" ? "dark" : "light"));
+        });
+      });
+
+      transition.finished.finally(() => {
+        isTransitioningRef.current = false;
+      });
+      return;
+    }
+
+    const target = event?.currentTarget as HTMLElement | null;
+    const x = target ? target.getBoundingClientRect().left + target.getBoundingClientRect().width / 2 : event?.clientX ?? window.innerWidth - 40;
+    const y = target ? target.getBoundingClientRect().top + target.getBoundingClientRect().height / 2 : event?.clientY ?? 24;
     const endRadius = Math.hypot(
       Math.max(x, window.innerWidth - x),
       Math.max(y, window.innerHeight - y)
     );
 
-    isTransitioningRef.current = true;
     const root = document.documentElement;
     root.classList.add("theme-transitioning");
 
@@ -66,8 +82,8 @@ export function useTheme() {
             ],
           },
           {
-            duration: 900,
-            easing: "cubic-bezier(0.65, 0, 0.35, 1)",
+            duration: 1150,
+            easing: "cubic-bezier(0.3, 0, 0.2, 1)",
             pseudoElement: "::view-transition-new(root)",
           }
         );
