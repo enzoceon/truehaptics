@@ -56,8 +56,9 @@ export function useTheme() {
     }
 
     const target = event?.currentTarget as HTMLElement | null;
-    const x = target ? target.getBoundingClientRect().left + target.getBoundingClientRect().width / 2 : event?.clientX ?? window.innerWidth - 40;
-    const y = target ? target.getBoundingClientRect().top + target.getBoundingClientRect().height / 2 : event?.clientY ?? 24;
+    const rect = target?.getBoundingClientRect();
+    const x = rect ? rect.left + rect.width / 2 : event?.clientX ?? window.innerWidth - 40;
+    const y = rect ? rect.top + rect.height / 2 : event?.clientY ?? 24;
     const endRadius = Math.hypot(
       Math.max(x, window.innerWidth - x),
       Math.max(y, window.innerHeight - y)
