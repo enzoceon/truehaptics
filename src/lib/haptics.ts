@@ -7,6 +7,7 @@ import { emojiExtraPresets } from "./haptics-emoji";
 import { colossusPresets } from "./haptics-colossus";
 import { boostPresets } from "./haptics-boost";
 import { titanPresets } from "./haptics-titan";
+import { zenithPresets } from "./haptics-zenith";
 
 export type HapticCategory =
   | "basic"
