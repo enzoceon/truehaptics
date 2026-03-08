@@ -38,6 +38,7 @@ interface OnboardingProps {
 export default function Onboarding({ onComplete }: OnboardingProps) {
   const [current, setCurrent] = useState(0);
   const { trigger } = useHaptics();
+  const { theme, toggle: toggleTheme } = useTheme();
   const isLast = current === slides.length - 1;
 
   const next = () => {
