@@ -16,8 +16,9 @@ import {
   Droplets, Wind, Bird, Clock, Camera, Lock, BookOpen, ArrowLeft, ArrowRight, Menu, Home,
   Repeat, Repeat1, Play, Square, Grid2X2, Grid3X3, LayoutList,
   Film, Joystick, HeartPulse, Trophy, PartyPopper, Cloud, Smile, Rocket, Skull,
-  SlidersHorizontal, PanelRightOpen } from
+   SlidersHorizontal, PanelRightOpen, Sun, Moon } from
 "lucide-react";
+import { useTheme } from "@/hooks/useTheme";
 
 const categoryIcons: Record<HapticCategory, typeof Zap> = {
   basic: CircleDot,
@@ -135,6 +136,7 @@ function Waveform({ pattern, isActive, height = 40 }: {pattern: number[];isActiv
 
 export default function HapticPlayground() {
   const { trigger, isSupported } = useHaptics();
+  const { theme, toggle: toggleTheme } = useTheme();
   const [activePattern, setActivePattern] = useState<string | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<HapticCategory | "all">("all");
   const [expandedPreset, setExpandedPreset] = useState<string | null>(null);
@@ -525,6 +527,13 @@ export default function HapticPlayground() {
             </button>
           }
         </div>
+        <motion.button
+          whileTap={{ scale: 0.92 }}
+          onClick={() => { toggleTheme(); trigger("click" as any); }}
+          className="h-10 w-10 shrink-0 rounded-xl border border-border bg-card text-muted-foreground hover:text-foreground flex items-center justify-center transition-all"
+        >
+          {theme === "light" ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+        </motion.button>
         <motion.button
           whileTap={{ scale: 0.92 }}
           onClick={() => {setShowFilters(!showFilters);trigger("click" as any);}}
