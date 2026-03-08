@@ -77,7 +77,7 @@ export function useTheme() {
             ],
           },
           {
-            duration: 900,
+            duration: animationDuration,
             easing: "cubic-bezier(0.65, 0, 0.35, 1)",
             pseudoElement: "::view-transition-new(root)",
           }
