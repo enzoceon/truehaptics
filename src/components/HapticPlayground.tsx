@@ -247,6 +247,17 @@ export default function HapticPlayground() {
     setSidebarScrollState({ atTop, atBottom });
   }, []);
 
+  useEffect(() => {
+    if (!sidebarOpen) return;
+
+    const el = sidebarScrollRef.current;
+    if (!el) return;
+
+    el.scrollTop = 0;
+    const atBottom = el.scrollHeight <= el.clientHeight + 1;
+    setSidebarScrollState({ atTop: true, atBottom });
+  }, [sidebarOpen]);
+
   const visiblePresets = useMemo(() => filteredPresets.slice(0, visibleCount), [filteredPresets, visibleCount]);
   const columnsPerRow = gridMode;
 
