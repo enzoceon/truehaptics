@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-
+import { flushSync } from "react-dom";
 const THEME_KEY = "truehaptics_theme";
 
 type Theme = "light" | "dark";
@@ -49,7 +49,9 @@ export function useTheme() {
     isTransitioningRef.current = true;
 
     const transition = document.startViewTransition(() => {
-      setThemeState((prev) => (prev === "light" ? "dark" : "light"));
+      flushSync(() => {
+        setThemeState((prev) => (prev === "light" ? "dark" : "light"));
+      });
     });
 
     transition.ready
