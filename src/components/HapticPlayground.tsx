@@ -252,24 +252,26 @@ export default function HapticPlayground() {
     setSidebarScrollState({ atTop, atBottom });
   }, []);
 
-  // Lock body scroll when sidebar is open
+  // Lock background scroll when sidebar is open (Safari-safe, no body positioning)
   useEffect(() => {
-    if (sidebarOpen) {
-      const scrollY = window.scrollY;
-      document.body.style.overflow = "hidden";
-      document.body.style.position = "fixed";
-      document.body.style.top = `-${scrollY}px`;
-      document.body.style.left = "0";
-      document.body.style.right = "0";
-      return () => {
-        document.body.style.overflow = "";
-        document.body.style.position = "";
-        document.body.style.top = "";
-        document.body.style.left = "";
-        document.body.style.right = "";
-        window.scrollTo(0, scrollY);
-      };
-    }
+    if (!sidebarOpen) return;
+
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevHtmlOverscroll = document.documentElement.style.overscrollBehavior;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevBodyOverscroll = document.body.style.overscrollBehavior;
+
+    document.documentElement.style.overflow = "hidden";
+    document.documentElement.style.overscrollBehavior = "none";
+    document.body.style.overflow = "hidden";
+    document.body.style.overscrollBehavior = "none";
+
+    return () => {
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.documentElement.style.overscrollBehavior = prevHtmlOverscroll;
+      document.body.style.overflow = prevBodyOverflow;
+      document.body.style.overscrollBehavior = prevBodyOverscroll;
+    };
   }, [sidebarOpen]);
 
   useEffect(() => {
@@ -543,13 +545,13 @@ export default function HapticPlayground() {
         <AnimatePresence>
           {sidebarOpen && (
             <>
-              {/* Backdrop — blocks all scroll/touch propagation */}
+              {/* Backdrop — true fullscreen and blocks scroll/touch propagation */}
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.25 }}
-                className="fixed inset-0 bg-background/60 backdrop-blur-[2px] z-[140]"
+                className="fixed left-0 top-0 w-screen h-[100dvh] bg-background/60 backdrop-blur-[2px] z-[140]"
                 onClick={() => setSidebarOpen(false)}
                 onTouchMove={(e) => e.preventDefault()}
                 onWheel={(e) => e.preventDefault()}
@@ -562,7 +564,7 @@ export default function HapticPlayground() {
                 animate={{ x: 0, opacity: 1 }}
                 exit={{ x: "-100%", opacity: 0 }}
                 transition={{ duration: 0.35, ease: [0.32, 0.72, 0, 1] }}
-                className="fixed inset-y-0 left-0 w-[260px] max-w-[75vw] bg-card border-r border-border z-[141] flex flex-col shadow-2xl rounded-none"
+                className="fixed left-0 top-0 h-[100dvh] w-[260px] max-w-[75vw] bg-card border-r border-border z-[141] flex flex-col shadow-2xl rounded-none"
                 style={{ margin: 0, padding: 0, overscrollBehavior: "contain" }}
               >
                 {/* Scrollable category list with fade edges */}
