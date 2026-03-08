@@ -194,10 +194,15 @@ export default function PatternBuilder() {
     setPlayingIndex(-1);
   }, [clearPlaybackTimers]);
 
+  // Re-trigger playback if segments or repeat mode change while playing
   useEffect(() => {
     if (!isPlaying) return;
-    playPattern();
-  }, [segments, repeatMode]);
+    // Small delay to allow state to settle, then restart
+    const id = setTimeout(() => {
+      playPattern();
+    }, 16);
+    return () => clearTimeout(id);
+  }, [segments, repeatMode, isPlaying, playPattern]);
 
   const reset = () => {
     trigger("warning");
