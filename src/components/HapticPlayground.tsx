@@ -252,6 +252,26 @@ export default function HapticPlayground() {
     setSidebarScrollState({ atTop, atBottom });
   }, []);
 
+  // Lock body scroll when sidebar is open
+  useEffect(() => {
+    if (sidebarOpen) {
+      const scrollY = window.scrollY;
+      document.body.style.overflow = "hidden";
+      document.body.style.position = "fixed";
+      document.body.style.top = `-${scrollY}px`;
+      document.body.style.left = "0";
+      document.body.style.right = "0";
+      return () => {
+        document.body.style.overflow = "";
+        document.body.style.position = "";
+        document.body.style.top = "";
+        document.body.style.left = "";
+        document.body.style.right = "";
+        window.scrollTo(0, scrollY);
+      };
+    }
+  }, [sidebarOpen]);
+
   useEffect(() => {
     if (!sidebarOpen) return;
 
@@ -523,7 +543,7 @@ export default function HapticPlayground() {
         <AnimatePresence>
           {sidebarOpen && (
             <>
-              {/* Backdrop */}
+              {/* Backdrop — blocks all scroll/touch propagation */}
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -531,6 +551,9 @@ export default function HapticPlayground() {
                 transition={{ duration: 0.25 }}
                 className="fixed inset-0 bg-background/60 backdrop-blur-[2px] z-[140]"
                 onClick={() => setSidebarOpen(false)}
+                onTouchMove={(e) => e.preventDefault()}
+                onWheel={(e) => e.preventDefault()}
+                style={{ touchAction: "none", overscrollBehavior: "none" }}
               />
 
               {/* Panel — opens from left, true fullscreen */}
@@ -540,7 +563,7 @@ export default function HapticPlayground() {
                 exit={{ x: "-100%", opacity: 0 }}
                 transition={{ duration: 0.35, ease: [0.32, 0.72, 0, 1] }}
                 className="fixed inset-y-0 left-0 w-[260px] max-w-[75vw] bg-card border-r border-border z-[141] flex flex-col shadow-2xl rounded-none"
-                style={{ margin: 0, padding: 0 }}
+                style={{ margin: 0, padding: 0, overscrollBehavior: "contain" }}
               >
                 {/* Scrollable category list with fade edges */}
                 <div className="relative flex-1 min-h-0">
