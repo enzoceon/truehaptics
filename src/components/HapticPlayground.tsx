@@ -47,7 +47,12 @@ const categoryIcons: Record<HapticCategory, typeof Zap> = {
   transport: ArrowRight,
   space: Rocket,
   festival: PartyPopper,
-  mythic: Sparkles
+  mythic: Sparkles,
+  odyssey: Compass,
+  apocalypse: Skull,
+  symphony: Music,
+  warfare: Gamepad2,
+  dimension: Rocket,
 };
 
 const categoryColors: Record<HapticCategory, string> = {
