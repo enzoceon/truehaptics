@@ -527,9 +527,11 @@ export default function HapticPlayground() {
             </button>
           }
         </div>
-        <motion.button
-          whileTap={{ scale: 0.92 }}
-          onPointerDown={(e) => { e.preventDefault(); toggleTheme(e); trigger("click" as any); }}
+        <button
+          onPointerDownCapture={(e) => {
+            toggleTheme(e);
+            trigger("click" as any);
+          }}
           onKeyDown={(e) => {
             if (e.key === "Enter" || e.key === " ") {
               e.preventDefault();
@@ -537,7 +539,9 @@ export default function HapticPlayground() {
               trigger("click" as any);
             }
           }}
-          className="h-10 w-10 shrink-0 rounded-xl border border-border bg-card text-muted-foreground hover:text-foreground flex items-center justify-center transition-all"
+          onClick={(e) => e.preventDefault()}
+          className="h-10 w-10 shrink-0 rounded-xl border border-border bg-card text-muted-foreground hover:text-foreground flex items-center justify-center transition-transform active:scale-95"
+        >
         >
           {theme === "light" ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
         </motion.button>
