@@ -5,6 +5,7 @@ import HapticPlayground from "@/components/HapticPlayground";
 import PatternBuilder from "@/components/PatternBuilder";
 import CodeExamples from "@/components/CodeExamples";
 import FAQSection from "@/components/FAQSection";
+import AIPromptSection from "@/components/AIPromptSection";
 import Onboarding from "@/components/Onboarding";
 import BottomTabs, { type TabId } from "@/components/BottomTabs";
 import { useHaptics } from "@/hooks/useHaptics";
