@@ -34,9 +34,16 @@ export function useTheme() {
     const canUseViewTransition = typeof document.startViewTransition === "function";
     const shouldUseCircularReveal = !prefersReducedMotion && !(isCoarsePointer && isLowMemoryDevice);
 
-    // Cancel any in-progress transition instantly
+    const target = event?.currentTarget as HTMLElement | null;
+    const rect = target?.getBoundingClientRect();
+    const pointerX = event && "clientX" in event ? event.clientX : undefined;
+    const pointerY = event && "clientY" in event ? event.clientY : undefined;
+    const x = rect ? rect.left + rect.width / 2 : pointerX ?? window.innerWidth - 40;
+    const y = rect ? rect.top + rect.height / 2 : pointerY ?? 24;
+
     revealAnimationRef.current?.cancel();
     revealAnimationRef.current = null;
+
     if (activeTransitionRef.current) {
       activeTransitionRef.current.skipTransition();
       activeTransitionRef.current = null;
@@ -75,12 +82,6 @@ export function useTheme() {
           return;
         }
 
-        const target = event?.currentTarget as HTMLElement | null;
-        const rect = target?.getBoundingClientRect();
-        const pointerX = event && "clientX" in event ? event.clientX : undefined;
-        const pointerY = event && "clientY" in event ? event.clientY : undefined;
-        const x = rect ? rect.left + rect.width / 2 : pointerX ?? window.innerWidth - 40;
-        const y = rect ? rect.top + rect.height / 2 : pointerY ?? 24;
         const endRadius = Math.hypot(
           Math.max(x, window.innerWidth - x),
           Math.max(y, window.innerHeight - y)
