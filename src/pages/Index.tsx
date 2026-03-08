@@ -38,7 +38,10 @@ export default function Index() {
     if (!el) return;
     const st = el.scrollTop;
     const delta = st - lastScrollTop.current;
-    if (delta > 8 && st > 40) {
+    const atBottom = st + el.clientHeight >= el.scrollHeight - 10;
+    if (atBottom) {
+      setTabsVisible(true);
+    } else if (delta > 8 && st > 40) {
       setTabsVisible(false);
     } else if (delta < -8) {
       setTabsVisible(true);
