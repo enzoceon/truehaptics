@@ -288,6 +288,7 @@
 ::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
+  pointer-events: none;
 }
 
 ::view-transition-old(root) {
@@ -305,8 +306,4 @@ html.theme-transitioning .glass {
   -webkit-backdrop-filter: none;
   background: hsl(var(--card));
   border-color: hsl(var(--border));
-}
-
-html.theme-transitioning [data-transition-layer="bottom-tabs"] {
-  opacity: 0;
 }

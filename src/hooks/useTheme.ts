@@ -1,9 +1,9 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { flushSync } from "react-dom";
+
 const THEME_KEY = "truehaptics_theme";
 
 type Theme = "light" | "dark";
-
 type NavigatorWithDeviceMemory = Navigator & { deviceMemory?: number };
 
 export function useTheme() {
@@ -64,7 +64,7 @@ export function useTheme() {
           revealAnimationRef.current = document.documentElement.animate(
             { opacity: [0, 1] },
             {
-              duration: 2000,
+              duration: 1500,
               easing: "linear",
               pseudoElement: "::view-transition-new(root)",
             }
@@ -89,7 +89,7 @@ export function useTheme() {
             ],
           },
           {
-            duration: 2000,
+            duration: 1500,
             easing: "linear",
             pseudoElement: "::view-transition-new(root)",
           }
@@ -110,4 +110,3 @@ export function useTheme() {
 
   return { theme, toggle, setTheme: setThemeState };
 }
-
