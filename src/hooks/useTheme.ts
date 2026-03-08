@@ -7,9 +7,8 @@ type Theme = "light" | "dark";
 type NavigatorWithDeviceMemory = Navigator & { deviceMemory?: number };
 
 export function useTheme() {
-  const isTransitioningRef = useRef(false);
   const revealAnimationRef = useRef<Animation | null>(null);
-  const transitionTokenRef = useRef(0);
+  const activeTransitionRef = useRef<ViewTransition | null>(null);
 
   const [theme, setThemeState] = useState<Theme>(() => {
     const stored = localStorage.getItem(THEME_KEY);
@@ -35,8 +34,13 @@ export function useTheme() {
     const canUseViewTransition = typeof document.startViewTransition === "function";
     const shouldUseCircularReveal = !prefersReducedMotion && !(isCoarsePointer && isLowMemoryDevice);
 
+    // Cancel any in-progress transition instantly
     revealAnimationRef.current?.cancel();
     revealAnimationRef.current = null;
+    if (activeTransitionRef.current) {
+      activeTransitionRef.current.skipTransition();
+      activeTransitionRef.current = null;
+    }
 
     const root = document.documentElement;
     root.classList.remove("theme-transitioning");
@@ -46,8 +50,6 @@ export function useTheme() {
       return;
     }
 
-    const token = ++transitionTokenRef.current;
-    isTransitioningRef.current = true;
     root.classList.add("theme-transitioning");
 
     const transition = document.startViewTransition(() => {
@@ -55,16 +57,17 @@ export function useTheme() {
         setThemeState((prev) => (prev === "light" ? "dark" : "light"));
       });
     });
+    activeTransitionRef.current = transition;
 
     transition.ready
       .then(() => {
-        if (token !== transitionTokenRef.current) return;
+        if (activeTransitionRef.current !== transition) return;
 
         if (!shouldUseCircularReveal) {
           revealAnimationRef.current = document.documentElement.animate(
             { opacity: [0, 1] },
             {
-              duration: 1000,
+              duration: 750,
               easing: "linear",
               pseudoElement: "::view-transition-new(root)",
             }
@@ -89,19 +92,17 @@ export function useTheme() {
             ],
           },
           {
-              duration: 1000,
+            duration: 750,
             easing: "linear",
             pseudoElement: "::view-transition-new(root)",
           }
         );
       })
-      .catch(() => {
-        // noop
-      })
+      .catch(() => {})
       .finally(() => {
         transition.finished.finally(() => {
-          if (token !== transitionTokenRef.current) return;
-          isTransitioningRef.current = false;
+          if (activeTransitionRef.current !== transition) return;
+          activeTransitionRef.current = null;
           root.classList.remove("theme-transitioning");
           revealAnimationRef.current = null;
         });
