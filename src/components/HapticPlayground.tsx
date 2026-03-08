@@ -141,6 +141,7 @@ export default function HapticPlayground() {
   const timeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const repeatRef = useRef<ReturnType<typeof setInterval>>();
   const sidebarScrollRef = useRef<HTMLDivElement>(null);
+  const sidebarScrollTopRef = useRef(0);
   const categoryTabsRef = useRef<HTMLDivElement>(null);
   const [sidebarScrollState, setSidebarScrollState] = useState<{atTop: boolean;atBottom: boolean;}>({ atTop: true, atBottom: false });
 
@@ -243,6 +244,8 @@ export default function HapticPlayground() {
   const handleSidebarScroll = useCallback(() => {
     const el = sidebarScrollRef.current;
     if (!el) return;
+
+    sidebarScrollTopRef.current = el.scrollTop;
     const atTop = el.scrollTop < 8;
     const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 8;
     setSidebarScrollState({ atTop, atBottom });
@@ -254,9 +257,13 @@ export default function HapticPlayground() {
     const el = sidebarScrollRef.current;
     if (!el) return;
 
-    el.scrollTop = 0;
-    const atBottom = el.scrollHeight <= el.clientHeight + 1;
-    setSidebarScrollState({ atTop: true, atBottom });
+    const maxScrollTop = Math.max(el.scrollHeight - el.clientHeight, 0);
+    const restoredScrollTop = Math.min(sidebarScrollTopRef.current, maxScrollTop);
+    el.scrollTop = restoredScrollTop;
+
+    const atTop = restoredScrollTop < 8;
+    const atBottom = restoredScrollTop + el.clientHeight >= el.scrollHeight - 8;
+    setSidebarScrollState({ atTop, atBottom });
   }, [sidebarOpen]);
 
   const visiblePresets = useMemo(() => filteredPresets.slice(0, visibleCount), [filteredPresets, visibleCount]);
