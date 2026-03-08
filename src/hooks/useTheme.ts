@@ -25,7 +25,7 @@ export function useTheme() {
     localStorage.setItem(THEME_KEY, theme);
   }, [theme]);
 
-  const toggle = useCallback((event?: React.MouseEvent) => {
+  const toggle = useCallback((source?: React.MouseEvent<HTMLElement> | HTMLElement | null) => {
     if (isTransitioningRef.current) return;
 
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -39,8 +39,15 @@ export function useTheme() {
       return;
     }
 
-    const x = event?.clientX ?? window.innerWidth - 40;
-    const y = event?.clientY ?? 24;
+    const targetElement = source && typeof source === "object" && "currentTarget" in source
+      ? source.currentTarget
+      : source instanceof HTMLElement
+        ? source
+        : null;
+
+    const rect = targetElement?.getBoundingClientRect();
+    const x = rect ? rect.left + rect.width / 2 : window.innerWidth - 40;
+    const y = rect ? rect.top + rect.height / 2 : 24;
     const endRadius = Math.hypot(
       Math.max(x, window.innerWidth - x),
       Math.max(y, window.innerHeight - y)
