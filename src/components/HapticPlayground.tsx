@@ -572,6 +572,7 @@ export default function HapticPlayground() {
                   }
                   </button>
 
+                  <div className="px-2 pt-1 space-y-1">
                   {categories.map((cat) => {
                   const Icon = categoryIcons[cat];
                   const count = categoryCounts[cat] ?? 0;
@@ -605,6 +606,7 @@ export default function HapticPlayground() {
                       </button>);
 
                 })}
+                  </div>
                 </div>
 
                 {/* Bottom fade */}
