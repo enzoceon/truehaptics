@@ -247,6 +247,17 @@ export default function HapticPlayground() {
     setSidebarScrollState({ atTop, atBottom });
   }, []);
 
+  useEffect(() => {
+    if (!sidebarOpen) return;
+
+    const el = sidebarScrollRef.current;
+    if (!el) return;
+
+    el.scrollTop = 0;
+    const atBottom = el.scrollHeight <= el.clientHeight + 1;
+    setSidebarScrollState({ atTop: true, atBottom });
+  }, [sidebarOpen]);
+
   const visiblePresets = useMemo(() => filteredPresets.slice(0, visibleCount), [filteredPresets, visibleCount]);
   const columnsPerRow = gridMode;
 
@@ -508,7 +519,7 @@ export default function HapticPlayground() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="fixed inset-0 bg-black/50 backdrop-blur-[2px] z-[60]"
+            className="fixed inset-0 bg-black/50 backdrop-blur-[2px] z-[90]"
             onClick={() => setSidebarOpen(false)} />
           
             {/* Panel — opens from left, true fullscreen */}
@@ -517,7 +528,7 @@ export default function HapticPlayground() {
             animate={{ x: 0, opacity: 1 }}
             exit={{ x: "-100%", opacity: 0 }}
             transition={{ duration: 0.35, ease: [0.32, 0.72, 0, 1] }}
-            className="fixed inset-y-0 left-0 w-[280px] max-w-[85vw] bg-card border-r border-border z-[61] flex flex-col shadow-2xl">
+            className="fixed inset-y-0 left-0 w-[280px] max-w-[85vw] bg-card border-r border-border z-[91] flex flex-col shadow-2xl">
 
               {/* Scrollable category list with fade edges */}
               <div className="relative flex-1 min-h-0">
