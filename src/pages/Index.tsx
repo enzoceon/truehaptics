@@ -83,7 +83,7 @@ export default function Index() {
       </header>
 
       {/* Tab content */}
-      <div ref={scrollRef} onScroll={handleScroll} className="flex-1 overflow-y-auto overflow-x-hidden scrollbar-hide pb-16">
+      <div ref={scrollRef} onScroll={handleScroll} className="flex-1 overflow-y-auto overflow-x-hidden overscroll-y-contain touch-pan-y scrollbar-hide pb-16">
         <AnimatePresence mode="wait">
           <motion.div
             key={activeTab}
