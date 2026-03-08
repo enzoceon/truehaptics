@@ -35,7 +35,11 @@ export function useTheme() {
       return;
     }
 
-    /* already resolved above */
+    const targetElement = source && typeof source === "object" && "currentTarget" in source
+      ? source.currentTarget
+      : source instanceof HTMLElement
+        ? source
+        : null;
 
     const rect = targetElement?.getBoundingClientRect();
     const x = rect ? rect.left + rect.width / 2 : window.innerWidth - 40;
