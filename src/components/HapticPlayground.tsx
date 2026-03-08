@@ -528,14 +528,14 @@ export default function HapticPlayground() {
           }
         </div>
         <button
-          onPointerDownCapture={() => {
-            toggleTheme();
+          onPointerDownCapture={(e) => {
+            toggleTheme(e);
             trigger("click" as any);
           }}
           onKeyDown={(e) => {
             if (e.key === "Enter" || e.key === " ") {
               e.preventDefault();
-              toggleTheme();
+              toggleTheme(e);
               trigger("click" as any);
             }
           }}
