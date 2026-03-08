@@ -555,7 +555,7 @@ export default function PatternBuilder() {
         <div className="flex items-center justify-between px-4 py-2.5 border-b border-border bg-secondary/30">
           <div className="flex items-center gap-2">
             <FileCode className="w-4 h-4 text-primary" />
-            <span className="font-heading font-semibold text-xs text-foreground">Output Code</span>
+            <span className="font-heading font-semibold text-xs text-foreground">Output</span>
           </div>
           <div className="flex items-center gap-1.5">
             <motion.button
