@@ -6,9 +6,13 @@ const THEME_KEY = "truehaptics_theme";
 type Theme = "light" | "dark";
 type NavigatorWithDeviceMemory = Navigator & { deviceMemory?: number };
 
+// Minimum ms between animated transitions; clicks faster than this skip animation
+const RAPID_CLICK_THRESHOLD = 300;
+
 export function useTheme() {
   const revealAnimationRef = useRef<Animation | null>(null);
   const activeTransitionRef = useRef<any>(null);
+  const lastToggleTime = useRef(0);
 
   const [theme, setThemeState] = useState<Theme>(() => {
     const stored = localStorage.getItem(THEME_KEY);
@@ -27,23 +31,13 @@ export function useTheme() {
   }, [theme]);
 
   const toggle = useCallback((event?: React.MouseEvent<HTMLElement> | React.PointerEvent<HTMLElement> | React.KeyboardEvent<HTMLElement>) => {
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
-    const deviceMemory = (navigator as NavigatorWithDeviceMemory).deviceMemory;
-    const isLowMemoryDevice = typeof deviceMemory === "number" && deviceMemory <= 4;
-    const canUseViewTransition = typeof document.startViewTransition === "function";
-    const shouldUseCircularReveal = !prefersReducedMotion && !(isCoarsePointer && isLowMemoryDevice);
+    const now = performance.now();
+    const timeSinceLast = now - lastToggleTime.current;
+    lastToggleTime.current = now;
 
-    const target = event?.currentTarget as HTMLElement | null;
-    const rect = target?.getBoundingClientRect();
-    const pointerX = event && "clientX" in event ? event.clientX : undefined;
-    const pointerY = event && "clientY" in event ? event.clientY : undefined;
-    const x = rect ? rect.left + rect.width / 2 : pointerX ?? window.innerWidth - 40;
-    const y = rect ? rect.top + rect.height / 2 : pointerY ?? 24;
-
+    // Kill any in-flight transition immediately
     revealAnimationRef.current?.cancel();
     revealAnimationRef.current = null;
-
     if (activeTransitionRef.current) {
       activeTransitionRef.current.skipTransition();
       activeTransitionRef.current = null;
@@ -52,10 +46,26 @@ export function useTheme() {
     const root = document.documentElement;
     root.classList.remove("theme-transitioning");
 
-    if (!canUseViewTransition) {
+    const canUseViewTransition = typeof document.startViewTransition === "function";
+
+    // If rapid clicking or no view transition support, just flip instantly — zero delay
+    if (!canUseViewTransition || timeSinceLast < RAPID_CLICK_THRESHOLD) {
       setThemeState((prev) => (prev === "light" ? "dark" : "light"));
       return;
     }
+
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReducedMotion) {
+      setThemeState((prev) => (prev === "light" ? "dark" : "light"));
+      return;
+    }
+
+    const target = event?.currentTarget as HTMLElement | null;
+    const rect = target?.getBoundingClientRect();
+    const pointerX = event && "clientX" in event ? event.clientX : undefined;
+    const pointerY = event && "clientY" in event ? event.clientY : undefined;
+    const x = rect ? rect.left + rect.width / 2 : pointerX ?? window.innerWidth - 40;
+    const y = rect ? rect.top + rect.height / 2 : pointerY ?? 24;
 
     root.classList.add("theme-transitioning");
 
@@ -70,14 +80,15 @@ export function useTheme() {
       .then(() => {
         if (activeTransitionRef.current !== transition) return;
 
+        const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
+        const deviceMemory = (navigator as NavigatorWithDeviceMemory).deviceMemory;
+        const isLowMemoryDevice = typeof deviceMemory === "number" && deviceMemory <= 4;
+        const shouldUseCircularReveal = !(isCoarsePointer && isLowMemoryDevice);
+
         if (!shouldUseCircularReveal) {
           revealAnimationRef.current = document.documentElement.animate(
             { opacity: [0, 1] },
-            {
-              duration: 750,
-              easing: "linear",
-              pseudoElement: "::view-transition-new(root)",
-            }
+            { duration: 400, easing: "linear", pseudoElement: "::view-transition-new(root)" }
           );
           return;
         }
@@ -94,11 +105,7 @@ export function useTheme() {
               `circle(${endRadius}px at ${x}px ${y}px)`,
             ],
           },
-          {
-            duration: 750,
-            easing: "linear",
-            pseudoElement: "::view-transition-new(root)",
-          }
+          { duration: 500, easing: "cubic-bezier(0.4, 0, 0.2, 1)", pseudoElement: "::view-transition-new(root)" }
         );
       })
       .catch(() => {})
