@@ -46,12 +46,16 @@ export function useTheme() {
         : null;
 
     const rect = targetElement?.getBoundingClientRect();
-    const x = rect ? rect.left + rect.width / 2 : window.innerWidth - 40;
-    const y = rect ? rect.top + rect.height / 2 : 24;
+    const viewportOffsetX = window.visualViewport?.offsetLeft ?? 0;
+    const viewportOffsetY = window.visualViewport?.offsetTop ?? 0;
+    const x = rect ? rect.left + rect.width / 2 + viewportOffsetX : window.innerWidth - 40;
+    const y = rect ? rect.top + rect.height / 2 + viewportOffsetY : 24 + viewportOffsetY;
     const endRadius = Math.hypot(
       Math.max(x, window.innerWidth - x),
       Math.max(y, window.innerHeight - y)
     );
+    const pixelsPerMs = 0.9;
+    const animationDuration = Math.min(1200, Math.max(700, Math.round(endRadius / pixelsPerMs)));
 
     isTransitioningRef.current = true;
     const root = document.documentElement;
