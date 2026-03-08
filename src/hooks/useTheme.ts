@@ -29,9 +29,9 @@ export function useTheme() {
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const isMobile = window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 768;
     const canUseViewTransition = typeof document.startViewTransition === "function";
-    const shouldUseCircularReveal = !prefersReducedMotion;
-    const animationDuration = isMobile ? 950 : 850;
-    const animationEasing = "cubic-bezier(0.25, 0.46, 0.45, 0.94)";
+    const shouldUseCircularReveal = !prefersReducedMotion && !isMobile;
+    const animationDuration = 1000;
+    const animationEasing = "cubic-bezier(0.65, 0, 0.35, 1)";
 
     const target = event?.currentTarget as HTMLElement | null;
     const rect = target?.getBoundingClientRect();
