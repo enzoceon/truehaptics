@@ -8,7 +8,7 @@ type NavigatorWithDeviceMemory = Navigator & { deviceMemory?: number };
 
 export function useTheme() {
   const revealAnimationRef = useRef<Animation | null>(null);
-  const activeTransitionRef = useRef<ViewTransition | null>(null);
+  const activeTransitionRef = useRef<any>(null);
 
   const [theme, setThemeState] = useState<Theme>(() => {
     const stored = localStorage.getItem(THEME_KEY);
