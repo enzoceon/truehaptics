@@ -30,9 +30,9 @@ export function useTheme() {
 
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
-    const deviceMemory = (navigator as NavigatorWithDeviceMemory).deviceMemory;
-    const isLowMemoryDevice = typeof deviceMemory === "number" && deviceMemory <= 4;
-    const shouldUseFancyReveal = !prefersReducedMotion && !(isCoarsePointer && isLowMemoryDevice);
+
+    // Mobile devices get the instant toggle to avoid View Transition jank/overlap artifacts.
+    const shouldUseFancyReveal = !prefersReducedMotion && !isCoarsePointer;
 
     if (!document.startViewTransition || !shouldUseFancyReveal) {
       setThemeState((prev) => (prev === "light" ? "dark" : "light"));
