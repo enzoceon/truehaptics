@@ -679,6 +679,11 @@ export function getAllCategories(): HapticCategory[] {
     "space",
     "festival",
     "mythic",
+    "odyssey",
+    "apocalypse",
+    "symphony",
+    "warfare",
+    "dimension",
   ];
 }
 
