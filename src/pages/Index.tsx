@@ -243,6 +243,9 @@ navigator.vibrate([20, 30, 20, 30, 40]);`;
       <h2 className="font-heading text-lg font-bold text-foreground mb-3">Code Examples</h2>
       <CodeExamples />
 
+      {/* AI-Ready Prompt */}
+      <AIPromptSection />
+
       {/* Footer */}
       <div className="mt-10 pt-6 border-t border-border text-center">
         <p className="text-[10px] text-muted-foreground/70 font-heading">&copy; 2026 TrueHaptics. All rights reserved.</p>
