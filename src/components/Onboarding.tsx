@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Vibrate, Smartphone, Layers, Zap, ChevronRight, ChevronLeft, Sun, Moon } from "lucide-react";
+import { Vibrate, Smartphone, Layers, Zap, ChevronRight, ChevronLeft, Sun, Moon, Droplets } from "lucide-react";
 import { useHaptics } from "@/hooks/useHaptics";
 import { useTheme } from "@/hooks/useTheme";
 
