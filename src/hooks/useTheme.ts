@@ -3,26 +3,25 @@ import { flushSync } from "react-dom";
 import { trigger } from "@/lib/haptics";
 const THEME_KEY = "truehaptics_theme";
 
-export type Theme = "light" | "dark" | "glass";
+type Theme = "light" | "dark";
 
-const THEME_CYCLE: Theme[] = ["light", "dark", "glass"];
+
 
 export function useTheme() {
   const isTransitioningRef = useRef(false);
 
   const [theme, setThemeState] = useState<Theme>(() => {
     const stored = localStorage.getItem(THEME_KEY);
-    if (stored === "dark" || stored === "light" || stored === "glass") return stored;
+    if (stored === "dark" || stored === "light") return stored;
     return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   });
 
   useEffect(() => {
     const root = document.documentElement;
-    root.classList.remove("dark", "glass-theme");
     if (theme === "dark") {
       root.classList.add("dark");
-    } else if (theme === "glass") {
-      root.classList.add("dark", "glass-theme");
+    } else {
+      root.classList.remove("dark");
     }
     localStorage.setItem(THEME_KEY, theme);
   }, [theme]);
@@ -33,10 +32,7 @@ export function useTheme() {
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     if (!document.startViewTransition || prefersReducedMotion) {
-      setThemeState((prev) => {
-        const idx = THEME_CYCLE.indexOf(prev);
-        return THEME_CYCLE[(idx + 1) % THEME_CYCLE.length];
-      });
+      setThemeState((prev) => (prev === "light" ? "dark" : "light"));
       return;
     }
 
@@ -64,10 +60,7 @@ export function useTheme() {
 
     const transition = document.startViewTransition(() => {
       flushSync(() => {
-        setThemeState((prev) => {
-          const idx = THEME_CYCLE.indexOf(prev);
-          return THEME_CYCLE[(idx + 1) % THEME_CYCLE.length];
-        });
+        setThemeState((prev) => (prev === "light" ? "dark" : "light"));
       });
     });
 
@@ -102,3 +95,4 @@ export function useTheme() {
 
   return { theme, toggle, setTheme: setThemeState };
 }
+
