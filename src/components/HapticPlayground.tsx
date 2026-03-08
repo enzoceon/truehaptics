@@ -299,6 +299,23 @@ export default function HapticPlayground() {
     trigger("click" as any);
   };
 
+  const handleSidebarSelect = useCallback((cat: HapticCategory | "all") => {
+    setSelectedCategory(cat);
+    setSidebarOpen(false);
+    trigger("selection" as any);
+
+    // Scroll the category tabs to show the selected one
+    requestAnimationFrame(() => {
+      const container = categoryTabsRef.current;
+      if (!container) return;
+      const index = cat === "all" ? 0 : categories.indexOf(cat as HapticCategory) + 1;
+      const btn = container.children[index] as HTMLElement | undefined;
+      if (btn) {
+        btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      }
+    });
+  }, [trigger, categories]);
+
   const presetCount = filteredPresets.length;
 
   const renderedPresetRows = useMemo(() => {
