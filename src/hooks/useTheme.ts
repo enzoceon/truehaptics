@@ -1,13 +1,13 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { flushSync } from "react-dom";
-
 const THEME_KEY = "truehaptics_theme";
 
 type Theme = "light" | "dark";
 
+type NavigatorWithDeviceMemory = Navigator & { deviceMemory?: number };
+
 export function useTheme() {
-  const revealAnimationRef = useRef<Animation | null>(null);
-  const activeTransitionRef = useRef<any>(null);
+  const isTransitioningRef = useRef(false);
 
   const [theme, setThemeState] = useState<Theme>(() => {
     const stored = localStorage.getItem(THEME_KEY);
@@ -25,37 +25,29 @@ export function useTheme() {
     localStorage.setItem(THEME_KEY, theme);
   }, [theme]);
 
-  const toggle = useCallback((event?: React.MouseEvent<HTMLElement> | React.PointerEvent<HTMLElement> | React.KeyboardEvent<HTMLElement>) => {
+  const toggle = useCallback((event?: React.MouseEvent) => {
+    if (isTransitioningRef.current) return;
+
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const isMobile = window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 768;
-    const canUseViewTransition = typeof document.startViewTransition === "function";
-    const shouldUseCircularReveal = !prefersReducedMotion && !isMobile;
-    const animationDuration = 1000;
-    const animationEasing = "cubic-bezier(0.65, 0, 0.35, 1)";
+    const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
+    const deviceMemory = (navigator as NavigatorWithDeviceMemory).deviceMemory;
+    const isLowMemoryDevice = typeof deviceMemory === "number" && deviceMemory <= 4;
+    const shouldUseFancyReveal = !prefersReducedMotion && !(isCoarsePointer && isLowMemoryDevice);
 
-    const target = event?.currentTarget as HTMLElement | null;
-    const rect = target?.getBoundingClientRect();
-    const pointerX = event && "clientX" in event ? event.clientX : undefined;
-    const pointerY = event && "clientY" in event ? event.clientY : undefined;
-    const x = rect ? rect.left + rect.width / 2 : pointerX ?? window.innerWidth - 40;
-    const y = rect ? rect.top + rect.height / 2 : pointerY ?? 24;
-
-    revealAnimationRef.current?.cancel();
-    revealAnimationRef.current = null;
-
-    if (activeTransitionRef.current) {
-      activeTransitionRef.current.skipTransition();
-      activeTransitionRef.current = null;
-    }
-
-    const root = document.documentElement;
-    root.classList.remove("theme-transitioning");
-
-    if (!canUseViewTransition) {
+    if (!document.startViewTransition || !shouldUseFancyReveal) {
       setThemeState((prev) => (prev === "light" ? "dark" : "light"));
       return;
     }
 
+    const x = event?.clientX ?? window.innerWidth - 40;
+    const y = event?.clientY ?? 24;
+    const endRadius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y)
+    );
+
+    isTransitioningRef.current = true;
+    const root = document.documentElement;
     root.classList.add("theme-transitioning");
 
     const transition = document.startViewTransition(() => {
@@ -63,30 +55,10 @@ export function useTheme() {
         setThemeState((prev) => (prev === "light" ? "dark" : "light"));
       });
     });
-    activeTransitionRef.current = transition;
 
     transition.ready
       .then(() => {
-        if (activeTransitionRef.current !== transition) return;
-
-        if (!shouldUseCircularReveal) {
-          revealAnimationRef.current = document.documentElement.animate(
-            { opacity: [0, 1] },
-            {
-              duration: animationDuration,
-              easing: animationEasing,
-              pseudoElement: "::view-transition-new(root)",
-            }
-          );
-          return;
-        }
-
-        const endRadius = Math.hypot(
-          Math.max(x, window.innerWidth - x),
-          Math.max(y, window.innerHeight - y)
-        );
-
-        revealAnimationRef.current = document.documentElement.animate(
+        document.documentElement.animate(
           {
             clipPath: [
               `circle(0px at ${x}px ${y}px)`,
@@ -94,22 +66,23 @@ export function useTheme() {
             ],
           },
           {
-            duration: animationDuration,
-            easing: animationEasing,
+            duration: 900,
+            easing: "cubic-bezier(0.65, 0, 0.35, 1)",
             pseudoElement: "::view-transition-new(root)",
           }
         );
       })
-      .catch(() => {})
+      .catch(() => {
+        // noop
+      })
       .finally(() => {
         transition.finished.finally(() => {
-          if (activeTransitionRef.current !== transition) return;
-          activeTransitionRef.current = null;
+          isTransitioningRef.current = false;
           root.classList.remove("theme-transitioning");
-          revealAnimationRef.current = null;
         });
       });
   }, []);
 
   return { theme, toggle, setTheme: setThemeState };
 }
+
