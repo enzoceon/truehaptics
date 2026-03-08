@@ -353,7 +353,6 @@ export default function PatternBuilder() {
             <Shuffle className="w-3.5 h-3.5 text-muted-foreground" />
           </button>
         </div>
-        </div>
       </div>
 
       {/* Templates expandable */}
