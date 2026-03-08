@@ -507,18 +507,17 @@ export default function HapticPlayground() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-0 bg-background/40 z-50"
+            transition={{ duration: 0.25 }}
+            className="fixed inset-0 bg-black/50 backdrop-blur-[2px] z-[60]"
             onClick={() => setSidebarOpen(false)} />
           
-            {/* Panel — opens from left */}
+            {/* Panel — opens from left, true fullscreen */}
             <motion.div
-            initial={{ x: "-100%" }}
-            animate={{ x: 0 }}
-            exit={{ x: "-100%" }}
-            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed top-0 left-0 h-full w-[280px] max-w-[85vw] bg-card border-r border-border z-50 flex flex-col shadow-2xl"
-            style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}>
+            initial={{ x: "-100%", opacity: 0.5 }}
+            animate={{ x: 0, opacity: 1 }}
+            exit={{ x: "-100%", opacity: 0 }}
+            transition={{ duration: 0.35, ease: [0.32, 0.72, 0, 1] }}
+            className="fixed inset-y-0 left-0 w-[280px] max-w-[85vw] bg-card border-r border-border z-[61] flex flex-col shadow-2xl">
             
               {/* Sidebar header — just close button */}
               
