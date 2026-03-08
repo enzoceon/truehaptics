@@ -26,7 +26,7 @@ export function useTheme() {
     localStorage.setItem(THEME_KEY, theme);
   }, [theme]);
 
-  const toggle = useCallback((event?: React.MouseEvent<HTMLElement>) => {
+  const toggle = useCallback((event?: React.MouseEvent<HTMLElement> | React.PointerEvent<HTMLElement> | React.KeyboardEvent<HTMLElement>) => {
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
     const deviceMemory = (navigator as NavigatorWithDeviceMemory).deviceMemory;
@@ -77,8 +77,10 @@ export function useTheme() {
 
         const target = event?.currentTarget as HTMLElement | null;
         const rect = target?.getBoundingClientRect();
-        const x = rect ? rect.left + rect.width / 2 : event?.clientX ?? window.innerWidth - 40;
-        const y = rect ? rect.top + rect.height / 2 : event?.clientY ?? 24;
+        const pointerX = event && "clientX" in event ? event.clientX : undefined;
+        const pointerY = event && "clientY" in event ? event.clientY : undefined;
+        const x = rect ? rect.left + rect.width / 2 : pointerX ?? window.innerWidth - 40;
+        const y = rect ? rect.top + rect.height / 2 : pointerY ?? 24;
         const endRadius = Math.hypot(
           Math.max(x, window.innerWidth - x),
           Math.max(y, window.innerHeight - y)
