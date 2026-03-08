@@ -103,6 +103,55 @@
     --sidebar-border: 220 14% 18%;
     --sidebar-ring: 16 85% 58%;
   }
+
+  /* ── Liquid Glass Theme ── */
+  .glass-theme {
+    --background: 220 25% 6%;
+    --foreground: 210 20% 94%;
+
+    --card: 220 30% 16%;
+    --card-foreground: 210 20% 94%;
+
+    --popover: 220 30% 16%;
+    --popover-foreground: 210 20% 94%;
+
+    --primary: 200 90% 62%;
+    --primary-foreground: 220 30% 6%;
+
+    --secondary: 220 20% 18%;
+    --secondary-foreground: 210 15% 85%;
+
+    --muted: 220 20% 16%;
+    --muted-foreground: 210 15% 60%;
+
+    --accent: 280 70% 68%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 72% 56%;
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 160 70% 52%;
+    --success-foreground: 0 0% 100%;
+
+    --warning: 42 95% 60%;
+    --warning-foreground: 0 0% 100%;
+
+    --info: 210 90% 64%;
+    --info-foreground: 0 0% 100%;
+
+    --border: 220 20% 30%;
+    --input: 220 20% 24%;
+    --ring: 200 90% 62%;
+
+    --sidebar-background: 220 25% 8%;
+    --sidebar-foreground: 210 15% 88%;
+    --sidebar-primary: 200 90% 62%;
+    --sidebar-primary-foreground: 220 30% 6%;
+    --sidebar-accent: 220 20% 18%;
+    --sidebar-accent-foreground: 210 15% 85%;
+    --sidebar-border: 220 20% 28%;
+    --sidebar-ring: 200 90% 62%;
+  }
 }
 
 @layer base {
@@ -303,4 +352,149 @@
 html.theme-transitioning .glass {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
+}
+
+/* ══════════════════════════════════════════════
+   LIQUID GLASS THEME — Global Overrides
+   Apple-level frosted glassmorphism on everything
+   ══════════════════════════════════════════════ */
+
+/* Animated gradient background */
+.glass-theme body {
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 30%, hsl(200 90% 62% / 0.08) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 80% 70%, hsl(280 70% 68% / 0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 90% 70% at 50% 50%, hsl(220 25% 10% / 1) 0%, hsl(220 25% 6% / 1) 100%);
+  background-attachment: fixed;
+}
+
+/* Every card becomes frosted glass */
+.glass-theme .rounded-xl[class*="border"],
+.glass-theme .rounded-lg[class*="border"],
+.glass-theme [class*="bg-card"] {
+  background: hsl(220 30% 16% / 0.4) !important;
+  backdrop-filter: blur(24px) saturate(1.8);
+  -webkit-backdrop-filter: blur(24px) saturate(1.8);
+  border-color: hsl(210 20% 94% / 0.1) !important;
+  box-shadow:
+    0 0 0 0.5px hsl(210 20% 94% / 0.06) inset,
+    0 1px 0 0 hsl(210 20% 94% / 0.05) inset,
+    0 8px 32px -8px hsl(220 30% 4% / 0.5);
+}
+
+/* Header & bottom tabs — extra frosted */
+.glass-theme header.glass,
+.glass-theme .glass {
+  background: hsl(220 30% 12% / 0.5) !important;
+  backdrop-filter: blur(40px) saturate(2);
+  -webkit-backdrop-filter: blur(40px) saturate(2);
+  border-color: hsl(210 20% 94% / 0.08) !important;
+  box-shadow:
+    0 0 0 0.5px hsl(210 20% 94% / 0.04) inset,
+    0 1px 0 0 hsl(210 20% 94% / 0.04) inset,
+    0 4px 24px -4px hsl(220 30% 4% / 0.4);
+}
+
+/* Buttons get glass treatment */
+.glass-theme button[class*="rounded-xl"][class*="border"],
+.glass-theme button[class*="rounded-lg"][class*="border"],
+.glass-theme button[class*="rounded-md"][class*="border"] {
+  background: hsl(220 30% 18% / 0.35) !important;
+  backdrop-filter: blur(16px) saturate(1.6);
+  -webkit-backdrop-filter: blur(16px) saturate(1.6);
+  border-color: hsl(210 20% 94% / 0.08) !important;
+  box-shadow:
+    0 0 0 0.5px hsl(210 20% 94% / 0.04) inset,
+    0 1px 0 0 hsl(210 20% 94% / 0.03) inset;
+  transition: all 0.2s ease;
+}
+
+.glass-theme button[class*="rounded-xl"][class*="border"]:hover,
+.glass-theme button[class*="rounded-lg"][class*="border"]:hover,
+.glass-theme button[class*="rounded-md"][class*="border"]:hover {
+  background: hsl(220 30% 22% / 0.45) !important;
+  border-color: hsl(210 20% 94% / 0.12) !important;
+  box-shadow:
+    0 0 0 0.5px hsl(210 20% 94% / 0.06) inset,
+    0 1px 0 0 hsl(210 20% 94% / 0.05) inset,
+    0 4px 16px -4px hsl(220 30% 4% / 0.3);
+}
+
+/* Gradient buttons keep their gradients but get glass glow */
+.glass-theme .gradient-primary,
+.glass-theme .gradient-accent,
+.glass-theme .gradient-success,
+.glass-theme .gradient-warning,
+.glass-theme .gradient-info {
+  box-shadow:
+    0 0 0 0.5px hsl(210 20% 94% / 0.1) inset,
+    0 1px 0 0 hsl(210 20% 94% / 0.08) inset,
+    0 8px 24px -6px hsl(var(--primary) / 0.3);
+}
+
+/* Category pills / tags */
+.glass-theme [class*="bg-secondary"] {
+  background: hsl(220 30% 18% / 0.3) !important;
+  backdrop-filter: blur(12px) saturate(1.5);
+  -webkit-backdrop-filter: blur(12px) saturate(1.5);
+}
+
+/* Code blocks */
+.glass-theme pre {
+  background: hsl(220 30% 10% / 0.5) !important;
+  backdrop-filter: blur(20px) saturate(1.6);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  border: 1px solid hsl(210 20% 94% / 0.06);
+}
+
+/* Inputs */
+.glass-theme input,
+.glass-theme textarea {
+  background: hsl(220 30% 14% / 0.4) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-color: hsl(210 20% 94% / 0.1) !important;
+}
+
+/* Accordion items */
+.glass-theme [data-state="open"],
+.glass-theme [data-state="closed"] {
+  background: hsl(220 30% 16% / 0.3);
+  backdrop-filter: blur(16px) saturate(1.6);
+  -webkit-backdrop-filter: blur(16px) saturate(1.6);
+}
+
+/* Slider / progress tracks */
+.glass-theme [role="slider"],
+.glass-theme [role="progressbar"] {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* Icon containers — subtle glass */
+.glass-theme [class*="rounded-lg"][class*="gradient-"],
+.glass-theme [class*="rounded-3xl"][class*="gradient-"] {
+  box-shadow:
+    0 0 0 0.5px hsl(210 20% 94% / 0.12) inset,
+    0 2px 0 0 hsl(210 20% 94% / 0.06) inset,
+    0 8px 20px -6px hsl(var(--primary) / 0.25);
+}
+
+/* Dot indicators */
+.glass-theme .w-1\.5.h-1\.5.rounded-full {
+  box-shadow: 0 0 6px 1px currentColor;
+}
+
+/* Text glow for headings in glass mode */
+.glass-theme h1,
+.glass-theme h2 {
+  text-shadow: 0 0 40px hsl(200 90% 62% / 0.1);
+}
+
+/* Scrollbar glass style */
+.glass-theme *::-webkit-scrollbar-thumb {
+  background-color: hsl(210 20% 94% / 0.1);
+}
+.glass-theme *::-webkit-scrollbar-thumb:hover {
+  background-color: hsl(210 20% 94% / 0.2);
 }
