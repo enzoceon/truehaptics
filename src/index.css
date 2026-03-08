@@ -296,4 +296,11 @@
 
 ::view-transition-new(root) {
   z-index: 9999;
+  will-change: clip-path;
+  contain: paint;
+}
+
+html.theme-transitioning .glass {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
