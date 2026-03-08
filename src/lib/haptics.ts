@@ -4,6 +4,7 @@ import { megaPresets } from "./haptics-mega";
 import { extraordinaryPresets } from "./haptics-extraordinary";
 import { apexPresets } from "./haptics-apex";
 import { emojiExtraPresets } from "./haptics-emoji";
+import { colossusPresets } from "./haptics-colossus";
 
 export type HapticCategory =
   | "basic"
@@ -33,7 +34,12 @@ export type HapticCategory =
   | "transport"
   | "space"
   | "festival"
-  | "mythic";
+  | "mythic"
+  | "odyssey"
+  | "apocalypse"
+  | "symphony"
+  | "warfare"
+  | "dimension";
 
 export type HapticType = string;
 
@@ -573,7 +579,7 @@ const basePresets: HapticPreset[] = [
   { type: "horror-grave", label: "Grave Dig", category: "horror", pattern: [25, 50, 20, 50, 25, 50, 20, 50, 25, 50, 20, 50, 25], description: "Digging a grave" },
 ];
 
-const presets: HapticPreset[] = [...basePresets, ...extendedPresets, ...ultraPresets, ...megaPresets, ...extraordinaryPresets, ...apexPresets, ...emojiExtraPresets];
+const presets: HapticPreset[] = [...basePresets, ...extendedPresets, ...ultraPresets, ...megaPresets, ...extraordinaryPresets, ...apexPresets, ...emojiExtraPresets, ...colossusPresets];
 
 // Build lookup maps
 const presetMap = new Map<string, HapticPreset>();
@@ -673,6 +679,11 @@ export function getAllCategories(): HapticCategory[] {
     "space",
     "festival",
     "mythic",
+    "odyssey",
+    "apocalypse",
+    "symphony",
+    "warfare",
+    "dimension",
   ];
 }
 
@@ -706,6 +717,11 @@ export function getCategoryLabel(cat: HapticCategory): string {
     space: "Space",
     festival: "Festival",
     mythic: "Mythic",
+    odyssey: "Odyssey",
+    apocalypse: "Apocalypse",
+    symphony: "Symphony",
+    warfare: "Warfare",
+    dimension: "Dimension",
   };
   return labels[cat];
 }
