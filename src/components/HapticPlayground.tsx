@@ -538,7 +538,7 @@ export default function HapticPlayground() {
                 animate={{ x: 0, opacity: 1 }}
                 exit={{ x: "-100%", opacity: 0 }}
                 transition={{ duration: 0.35, ease: [0.32, 0.72, 0, 1] }}
-                className="fixed inset-y-0 left-0 w-[240px] max-w-[75vw] bg-card border-r border-border z-[141] flex flex-col shadow-2xl rounded-none"
+                className="fixed inset-y-0 left-0 w-[260px] max-w-[75vw] bg-card border-r border-border z-[141] flex flex-col shadow-2xl rounded-none"
                 style={{ margin: 0, padding: 0 }}
               >
                 {/* Scrollable category list with fade edges */}
