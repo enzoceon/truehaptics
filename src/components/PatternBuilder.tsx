@@ -47,6 +47,7 @@ export default function PatternBuilder() {
   const [showTemplates, setShowTemplates] = useState(false);
   const [playingIndex, setPlayingIndex] = useState(-1);
   const [editMode, setEditMode] = useState(false);
+  const [segmentsExpanded, setSegmentsExpanded] = useState(false);
   const [editValue, setEditValue] = useState("");
   const [showJSON, setShowJSON] = useState(false);
   const playTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
