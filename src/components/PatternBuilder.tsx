@@ -488,7 +488,7 @@ export default function PatternBuilder() {
             <motion.div animate={{ rotate: segmentsExpanded ? 180 : 0 }} transition={{ duration: 0.2 }}>
               <ChevronDown className="w-3.5 h-3.5" />
             </motion.div>
-            {segmentsExpanded ? "Collapse" : `Show all ${segments.length} segments`}
+            {segmentsExpanded ? `Collapse all ${segments.length} segments` : `Show all ${segments.length} segments`}
           </button>
         )}
       </div>
