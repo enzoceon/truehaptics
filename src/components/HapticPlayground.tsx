@@ -136,6 +136,7 @@ function Waveform({ pattern, isActive, height = 40 }: {pattern: number[];isActiv
 
 export default function HapticPlayground() {
   const { trigger, isSupported } = useHaptics();
+  const { theme, toggle: toggleTheme } = useTheme();
   const [activePattern, setActivePattern] = useState<string | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<HapticCategory | "all">("all");
   const [expandedPreset, setExpandedPreset] = useState<string | null>(null);
