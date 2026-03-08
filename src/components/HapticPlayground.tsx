@@ -529,6 +529,13 @@ export default function HapticPlayground() {
         </div>
         <motion.button
           whileTap={{ scale: 0.92 }}
+          onClick={() => { toggleTheme(); trigger("click" as any); }}
+          className="h-10 w-10 shrink-0 rounded-xl border border-border bg-card text-muted-foreground hover:text-foreground flex items-center justify-center transition-all"
+        >
+          {theme === "light" ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+        </motion.button>
+        <motion.button
+          whileTap={{ scale: 0.92 }}
           onClick={() => {setShowFilters(!showFilters);trigger("click" as any);}}
           className={`relative h-10 w-10 shrink-0 rounded-xl border flex items-center justify-center transition-all ${
           showFilters || activeFilterCount > 0 ?
