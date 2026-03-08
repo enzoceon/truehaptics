@@ -121,7 +121,6 @@
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
     overscroll-behavior-x: none;
-    overscroll-behavior-y: none;
   }
 
   body {
