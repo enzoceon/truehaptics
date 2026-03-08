@@ -438,9 +438,9 @@ export default function HapticPlayground() {
         </motion.div>
       )}
 
-      {/* Search + Filter */}
+      {/* Search + Filter + Sidebar */}
       <div className="flex gap-2">
-        <div className="relative flex-1">
+        <div className="relative flex-1 min-w-0">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <input
             type="text"
@@ -458,21 +458,156 @@ export default function HapticPlayground() {
         <motion.button
           whileTap={{ scale: 0.92 }}
           onClick={() => { setShowFilters(!showFilters); trigger("click" as any); }}
-          className={`relative h-10 shrink-0 rounded-xl border flex items-center justify-center gap-1.5 px-3 transition-all ${
+          className={`relative h-10 w-10 shrink-0 rounded-xl border flex items-center justify-center transition-all ${
             showFilters || activeFilterCount > 0
               ? "gradient-primary text-primary-foreground border-transparent shadow-md shadow-primary/20"
               : "border-border bg-card text-muted-foreground hover:text-foreground"
           }`}
         >
-          <span className="text-[10px] font-heading font-semibold">Filters</span>
-          <SlidersHorizontal className="w-3.5 h-3.5" />
+          <SlidersHorizontal className="w-4 h-4" />
           {activeFilterCount > 0 && (
             <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-info text-info-foreground text-[9px] font-bold flex items-center justify-center">
               {activeFilterCount}
             </span>
           )}
         </motion.button>
+        <motion.button
+          whileTap={{ scale: 0.92 }}
+          onClick={() => { setSidebarOpen(true); trigger("click" as any); }}
+          className="h-10 w-10 shrink-0 rounded-xl border border-border bg-card text-muted-foreground hover:text-foreground flex items-center justify-center transition-all"
+        >
+          <PanelRightOpen className="w-4 h-4" />
+        </motion.button>
       </div>
+
+      {/* Category Sidebar Panel */}
+      <AnimatePresence>
+        {sidebarOpen && (
+          <>
+            {/* Backdrop */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="fixed inset-0 bg-background/60 backdrop-blur-sm z-50"
+              onClick={() => setSidebarOpen(false)}
+            />
+            {/* Panel */}
+            <motion.div
+              initial={{ x: "100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "100%" }}
+              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+              className="fixed top-0 right-0 h-full w-[280px] max-w-[85vw] bg-card border-l border-border z-50 flex flex-col shadow-2xl"
+            >
+              {/* Sidebar header */}
+              <div className="flex items-center justify-between px-4 h-12 border-b border-border shrink-0">
+                <span className="font-heading font-bold text-sm text-foreground">Categories</span>
+                <button
+                  onClick={() => setSidebarOpen(false)}
+                  className="w-8 h-8 rounded-lg bg-secondary flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* Scrollable category list with fade edges */}
+              <div className="relative flex-1 min-h-0">
+                {/* Top fade */}
+                <div
+                  className="absolute top-0 left-0 right-0 h-6 z-10 pointer-events-none transition-opacity duration-300"
+                  style={{
+                    opacity: sidebarScrollState.atTop ? 0 : 1,
+                    background: "linear-gradient(to bottom, hsl(var(--card)), transparent)",
+                  }}
+                />
+
+                <div
+                  ref={sidebarScrollRef}
+                  onScroll={handleSidebarScroll}
+                  className="h-full overflow-y-auto scrollbar-hide px-3 py-3 space-y-1"
+                >
+                  {/* All */}
+                  <button
+                    onClick={() => { setSelectedCategory("all"); setSidebarOpen(false); trigger("selection" as any); }}
+                    className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-all ${
+                      selectedCategory === "all"
+                        ? "gradient-primary text-primary-foreground shadow-md shadow-primary/20"
+                        : "hover:bg-secondary text-foreground"
+                    }`}
+                  >
+                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                      selectedCategory === "all" ? "bg-primary-foreground/20" : "bg-secondary"
+                    }`}>
+                      <Layers className="w-4 h-4" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <span className="font-heading font-semibold text-xs block">All Patterns</span>
+                      <span className={`text-[10px] ${selectedCategory === "all" ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
+                        {allPresets.length} patterns
+                      </span>
+                    </div>
+                    {selectedCategory === "all" && (
+                      <div className="w-2 h-2 rounded-full bg-primary-foreground shrink-0" />
+                    )}
+                  </button>
+
+                  {categories.map(cat => {
+                    const Icon = categoryIcons[cat];
+                    const count = categoryCounts[cat] ?? 0;
+                    const isActive = selectedCategory === cat;
+                    const gradientClass = categoryColors[cat];
+
+                    return (
+                      <button
+                        key={cat}
+                        onClick={() => { setSelectedCategory(cat); setSidebarOpen(false); trigger("selection" as any); }}
+                        className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-all ${
+                          isActive
+                            ? "gradient-primary text-primary-foreground shadow-md shadow-primary/20"
+                            : "hover:bg-secondary text-foreground"
+                        }`}
+                      >
+                        <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                          isActive ? "bg-primary-foreground/20" : gradientClass
+                        }`}>
+                          <Icon className={`w-4 h-4 ${isActive ? "" : "text-primary-foreground"}`} />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <span className="font-heading font-semibold text-xs block truncate">{getCategoryLabel(cat)}</span>
+                          <span className={`text-[10px] ${isActive ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
+                            {count} pattern{count !== 1 ? "s" : ""}
+                          </span>
+                        </div>
+                        {isActive && (
+                          <div className="w-2 h-2 rounded-full bg-primary-foreground shrink-0" />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Bottom fade */}
+                <div
+                  className="absolute bottom-0 left-0 right-0 h-6 z-10 pointer-events-none transition-opacity duration-300"
+                  style={{
+                    opacity: sidebarScrollState.atBottom ? 0 : 1,
+                    background: "linear-gradient(to top, hsl(var(--card)), transparent)",
+                  }}
+                />
+              </div>
+
+              {/* Sidebar footer */}
+              <div className="px-4 py-3 border-t border-border shrink-0">
+                <p className="text-[10px] text-muted-foreground font-heading text-center">
+                  {categories.length} categories · {allPresets.length} total patterns
+                </p>
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
 
       {/* Filter Panel */}
       <AnimatePresence>
