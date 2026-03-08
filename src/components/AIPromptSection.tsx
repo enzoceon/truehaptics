@@ -106,7 +106,7 @@ export default function AIPromptSection() {
           <motion.button
             whileTap={{ scale: 0.85 }}
             onClick={handleCopy}
-            className="flex items-center gap-1.5 h-7 px-3 rounded-lg bg-primary text-primary-foreground text-[11px] font-heading font-semibold"
+            className="flex items-center gap-1.5 h-7 px-3 rounded-lg bg-secondary text-[11px] font-heading font-semibold text-muted-foreground"
           >
             {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
             {copied ? "Copied!" : "Copy Prompt"}
