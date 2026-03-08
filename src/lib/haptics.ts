@@ -4,6 +4,7 @@ import { megaPresets } from "./haptics-mega";
 import { extraordinaryPresets } from "./haptics-extraordinary";
 import { apexPresets } from "./haptics-apex";
 import { emojiExtraPresets } from "./haptics-emoji";
+import { colossusPresets } from "./haptics-colossus";
 
 export type HapticCategory =
   | "basic"
