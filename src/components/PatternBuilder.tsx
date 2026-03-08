@@ -352,14 +352,6 @@ export default function PatternBuilder() {
           <button onClick={randomize} className="w-8 h-8 rounded-lg bg-secondary flex items-center justify-center hover:bg-secondary/80 transition-colors">
             <Shuffle className="w-3.5 h-3.5 text-muted-foreground" />
           </button>
-          <button
-            onClick={() => { setSegmentsExpanded(!segmentsExpanded); trigger("click"); }}
-            className="w-8 h-8 rounded-lg bg-secondary flex items-center justify-center hover:bg-secondary/80 transition-colors"
-          >
-            <motion.div animate={{ rotate: segmentsExpanded ? 180 : 0 }} transition={{ duration: 0.2 }}>
-              <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
-            </motion.div>
-          </button>
         </div>
       </div>
 
