@@ -27,12 +27,11 @@ export function useTheme() {
 
   const toggle = useCallback((event?: React.MouseEvent<HTMLElement> | React.PointerEvent<HTMLElement> | React.KeyboardEvent<HTMLElement>) => {
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
-    const isSmallViewport = window.innerWidth < 768;
+    const isMobile = window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 768;
     const canUseViewTransition = typeof document.startViewTransition === "function";
-    const shouldUseCircularReveal = !prefersReducedMotion && !isCoarsePointer && !isSmallViewport;
-    const animationDuration = isCoarsePointer || isSmallViewport ? 920 : 820;
-    const animationEasing = "cubic-bezier(0.22, 1, 0.36, 1)";
+    const shouldUseCircularReveal = !prefersReducedMotion;
+    const animationDuration = isMobile ? 950 : 850;
+    const animationEasing = "cubic-bezier(0.25, 0.46, 0.45, 0.94)";
 
     const target = event?.currentTarget as HTMLElement | null;
     const rect = target?.getBoundingClientRect();
