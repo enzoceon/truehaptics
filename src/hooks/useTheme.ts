@@ -48,8 +48,7 @@ export function useTheme() {
       Math.max(x, window.innerWidth - x),
       Math.max(y, window.innerHeight - y)
     );
-    const pixelsPerMs = 0.9;
-    const animationDuration = Math.min(1200, Math.max(700, Math.round(endRadius / pixelsPerMs)));
+    const animationDuration = 800;
 
     isTransitioningRef.current = true;
     const root = document.documentElement;
