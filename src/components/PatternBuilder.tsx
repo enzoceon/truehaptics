@@ -1,7 +1,7 @@
 import { useState, useCallback, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useHaptics } from "@/hooks/useHaptics";
-import { triggerCustom, stopVibration } from "@/lib/haptics";
+import { stopVibration } from "@/lib/haptics";
 import {
   Plus, Minus, Play, Square, RotateCcw, Copy, Check, Trash2,
   Download, Upload, Shuffle, Zap, Clock, Layers, ChevronDown,
@@ -130,13 +130,20 @@ export default function PatternBuilder() {
     2
   );
 
-  const scheduleSegmentHighlights = useCallback((timeline: Segment[]) => {
+  // Robust segment-by-segment playback: fires navigator.vibrate() per segment
+  // instead of one giant array, preventing browser cutoff on long patterns.
+  const playSegmentBySegment = useCallback((timeline: Segment[]) => {
     segmentTimeoutRefs.current.forEach(clearTimeout);
     segmentTimeoutRefs.current = [];
 
     let elapsed = 0;
     timeline.forEach((seg, i) => {
-      const timer = setTimeout(() => setPlayingIndex(i), elapsed);
+      const timer = setTimeout(() => {
+        setPlayingIndex(i);
+        if (seg.isVibration) {
+          try { navigator.vibrate(seg.duration); } catch {}
+        }
+      }, elapsed);
       segmentTimeoutRefs.current.push(timer);
       elapsed += seg.duration;
     });
@@ -152,19 +159,15 @@ export default function PatternBuilder() {
 
     clearPlaybackTimers();
     stopVibration();
-
-    const pattern = segments.map((s) => s.duration);
-    triggerCustom(pattern);
     setIsPlaying(true);
 
-    const total = scheduleSegmentHighlights(segments);
+    const total = playSegmentBySegment(segments);
 
     if (repeatMode) {
       const loopDelay = Math.max(total + 120, 240);
       repeatIntervalRef.current = setInterval(() => {
         stopVibration();
-        triggerCustom(pattern);
-        scheduleSegmentHighlights(segments);
+        playSegmentBySegment(segments);
       }, loopDelay);
       return;
     }
@@ -174,7 +177,7 @@ export default function PatternBuilder() {
       setIsPlaying(false);
       setPlayingIndex(-1);
     }, total + 24);
-  }, [segments, repeatMode, clearPlaybackTimers, scheduleSegmentHighlights]);
+  }, [segments, repeatMode, clearPlaybackTimers, playSegmentBySegment]);
 
   const stopPattern = useCallback(() => {
     clearPlaybackTimers();
