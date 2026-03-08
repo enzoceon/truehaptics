@@ -34,7 +34,12 @@ export type HapticCategory =
   | "transport"
   | "space"
   | "festival"
-  | "mythic";
+  | "mythic"
+  | "odyssey"
+  | "apocalypse"
+  | "symphony"
+  | "warfare"
+  | "dimension";
 
 export type HapticType = string;
 
