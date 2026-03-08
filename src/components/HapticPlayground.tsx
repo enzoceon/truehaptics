@@ -645,10 +645,12 @@ export default function HapticPlayground() {
                           >
                             <div
                               className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
-                                isActive ? "bg-primary-foreground/20" : gradientClass
+                                isActive
+                                  ? "bg-primary-foreground/20"
+                                  : "bg-foreground/[0.04] backdrop-blur-md border border-foreground/[0.08] shadow-[inset_0_1px_1px_rgba(255,255,255,0.5),inset_0_-1px_1px_rgba(0,0,0,0.04),0_1px_3px_rgba(0,0,0,0.06)]"
                               }`}
                             >
-                              <Icon className={`w-4 h-4 ${isActive ? "" : "text-primary-foreground"}`} />
+                              <Icon className={`w-4 h-4 ${isActive ? "" : "text-foreground/60"}`} />
                             </div>
                             <div className="flex-1 min-w-0">
                               <span className="font-heading font-semibold text-xs block truncate">{getCategoryLabel(cat)}</span>
