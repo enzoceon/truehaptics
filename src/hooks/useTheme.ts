@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-
+import { flushSync } from "react-dom";
 const THEME_KEY = "truehaptics_theme";
 
 type Theme = "light" | "dark";
