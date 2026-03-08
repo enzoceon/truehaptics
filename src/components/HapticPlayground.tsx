@@ -181,8 +181,9 @@ export default function HapticPlayground() {
   const filteredPresets = useMemo(() => {
     const query = deferredSearchQuery.trim().toLowerCase();
 
+    const hasActiveFilters = deferredDurationFilter !== "all" || deferredComplexityFilter !== "all" || deferredSortOption !== "default";
     let result = presetsWithMeta.filter((preset) => {
-      const matchesCategory = deferredSelectedCategory === "all" || preset.category === deferredSelectedCategory;
+      const matchesCategory = hasActiveFilters || deferredSelectedCategory === "all" || preset.category === deferredSelectedCategory;
       const matchesSearch = !query || preset.searchableText.includes(query);
       if (!matchesCategory || !matchesSearch) return false;
 
