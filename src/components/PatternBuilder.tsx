@@ -66,6 +66,9 @@ export default function PatternBuilder() {
     }
     segmentTimeoutRefs.current.forEach(clearTimeout);
     segmentTimeoutRefs.current = [];
+    // Force-cancel any active vibration multiple times to ensure it stops
+    try { navigator.vibrate(0); } catch {}
+    try { navigator.vibrate(0); } catch {}
   }, []);
 
   useEffect(() => {
@@ -183,14 +186,23 @@ export default function PatternBuilder() {
   const stopPattern = useCallback(() => {
     clearPlaybackTimers();
     stopVibration();
+    // Extra insurance: force-cancel vibration again after a tick
+    setTimeout(() => {
+      try { navigator.vibrate(0); } catch {}
+    }, 0);
     setIsPlaying(false);
     setPlayingIndex(-1);
   }, [clearPlaybackTimers]);
 
+  // Re-trigger playback if segments or repeat mode change while playing
   useEffect(() => {
     if (!isPlaying) return;
-    playPattern();
-  }, [segments, repeatMode]);
+    // Small delay to allow state to settle, then restart
+    const id = setTimeout(() => {
+      playPattern();
+    }, 16);
+    return () => clearTimeout(id);
+  }, [segments, repeatMode, isPlaying, playPattern]);
 
   const reset = () => {
     trigger("warning");
