@@ -398,80 +398,107 @@ export default function PatternBuilder() {
           <span className="text-[10px] text-muted-foreground font-heading">Max per segment: {MAX_DURATION}ms</span>
         </div>
 
-        <div className="flex flex-wrap gap-2 items-center">
-          {segments.map((seg, i) => (
-            <motion.div
-              key={seg.id}
-              layout
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{
-                opacity: 1,
-                scale: playingIndex === i ? 1.05 : 1,
-                borderColor: playingIndex === i ? "hsl(var(--primary))" : undefined,
-              }}
-              className={`relative rounded-xl border p-3 flex flex-col items-center gap-1.5 min-w-[76px] transition-colors ${
-                seg.isVibration
-                  ? "border-primary/30 bg-primary/5"
-                  : "border-muted-foreground/20 bg-muted/50"
-              }`}
-            >
-              {/* Type toggle */}
-              <button
-                onClick={() => toggleSegmentType(seg.id)}
-                className="text-[9px] uppercase tracking-wider font-heading font-semibold text-muted-foreground hover:text-foreground transition-colors"
-              >
-                {seg.isVibration ? "⚡ Vibrate" : "⏸ Pause"}
-              </button>
-
-              <div className="flex items-center gap-1">
-                <button
-                  onClick={() => updateDuration(seg.id, -5)}
-                  className="w-6 h-6 rounded-md bg-secondary flex items-center justify-center hover:bg-secondary/80 transition-colors active:scale-90"
-                >
-                  <Minus className="w-3 h-3 text-foreground" />
-                </button>
-                <input
-                  type="number"
-                  value={seg.duration}
-                  onChange={(e) => setDuration(seg.id, parseInt(e.target.value) || 5)}
-                  className="w-14 h-6 text-center font-heading font-bold text-sm text-foreground bg-transparent border-none outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                />
-                <button
-                  onClick={() => updateDuration(seg.id, 5)}
-                  className="w-6 h-6 rounded-md bg-secondary flex items-center justify-center hover:bg-secondary/80 transition-colors active:scale-90"
-                >
-                  <Plus className="w-3 h-3 text-foreground" />
-                </button>
-              </div>
-              <span className="text-[9px] text-muted-foreground">ms</span>
-
-              {/* Intensity bar */}
-              <div className="w-full h-1 bg-secondary rounded-full overflow-hidden">
-                <motion.div
-                  className={seg.isVibration ? "h-full bg-primary rounded-full" : "h-full bg-muted-foreground/20 rounded-full"}
-                  style={{ width: `${(seg.duration / Math.max(maxDur, 1)) * 100}%` }}
-                  layout
-                />
-              </div>
-
-              {segments.length > 1 && (
-                <button
-                  onClick={() => removeSegment(seg.id)}
-                  className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-destructive flex items-center justify-center shadow-sm"
-                >
-                  <Minus className="w-3 h-3 text-destructive-foreground" />
-                </button>
-              )}
-            </motion.div>
-          ))}
-          <motion.button
-            whileTap={{ scale: 0.9 }}
-            onClick={addSegment}
-            className="w-14 h-14 rounded-xl border border-dashed border-primary/40 flex items-center justify-center hover:bg-primary/5 transition-colors"
+        <div className="relative">
+          <div
+            className={`flex flex-wrap gap-2 items-center overflow-hidden transition-all duration-300 ${
+              !segmentsExpanded && segments.length > 4 ? "max-h-[120px]" : "max-h-none"
+            }`}
           >
-            <Plus className="w-5 h-5 text-primary" />
-          </motion.button>
+            {segments.map((seg, i) => (
+              <motion.div
+                key={seg.id}
+                layout
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{
+                  opacity: 1,
+                  scale: playingIndex === i ? 1.05 : 1,
+                  borderColor: playingIndex === i ? "hsl(var(--primary))" : undefined,
+                }}
+                className={`relative rounded-xl border p-3 flex flex-col items-center gap-1.5 min-w-[76px] transition-colors ${
+                  seg.isVibration
+                    ? "border-primary/30 bg-primary/5"
+                    : "border-muted-foreground/20 bg-muted/50"
+                }`}
+              >
+                {/* Type toggle */}
+                <button
+                  onClick={() => toggleSegmentType(seg.id)}
+                  className="text-[9px] uppercase tracking-wider font-heading font-semibold text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  {seg.isVibration ? "⚡ Vibrate" : "⏸ Pause"}
+                </button>
+
+                <div className="flex items-center gap-1">
+                  <button
+                    onClick={() => updateDuration(seg.id, -5)}
+                    className="w-6 h-6 rounded-md bg-secondary flex items-center justify-center hover:bg-secondary/80 transition-colors active:scale-90"
+                  >
+                    <Minus className="w-3 h-3 text-foreground" />
+                  </button>
+                  <input
+                    type="number"
+                    value={seg.duration}
+                    onChange={(e) => setDuration(seg.id, parseInt(e.target.value) || 5)}
+                    className="w-14 h-6 text-center font-heading font-bold text-sm text-foreground bg-transparent border-none outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                  />
+                  <button
+                    onClick={() => updateDuration(seg.id, 5)}
+                    className="w-6 h-6 rounded-md bg-secondary flex items-center justify-center hover:bg-secondary/80 transition-colors active:scale-90"
+                  >
+                    <Plus className="w-3 h-3 text-foreground" />
+                  </button>
+                </div>
+                <span className="text-[9px] text-muted-foreground">ms</span>
+
+                {/* Intensity bar */}
+                <div className="w-full h-1 bg-secondary rounded-full overflow-hidden">
+                  <motion.div
+                    className={seg.isVibration ? "h-full bg-primary rounded-full" : "h-full bg-muted-foreground/20 rounded-full"}
+                    style={{ width: `${(seg.duration / Math.max(maxDur, 1)) * 100}%` }}
+                    layout
+                  />
+                </div>
+
+                {segments.length > 1 && (
+                  <button
+                    onClick={() => removeSegment(seg.id)}
+                    className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-destructive flex items-center justify-center shadow-sm"
+                  >
+                    <Minus className="w-3 h-3 text-destructive-foreground" />
+                  </button>
+                )}
+              </motion.div>
+            ))}
+            <motion.button
+              whileTap={{ scale: 0.9 }}
+              onClick={addSegment}
+              className="w-14 h-14 rounded-xl border border-dashed border-primary/40 flex items-center justify-center hover:bg-primary/5 transition-colors"
+            >
+              <Plus className="w-5 h-5 text-primary" />
+            </motion.button>
+          </div>
+
+          {/* Fade overlay when collapsed */}
+          {!segmentsExpanded && segments.length > 4 && (
+            <div
+              className="absolute bottom-0 left-0 right-0 h-12 pointer-events-none"
+              style={{ background: "linear-gradient(to top, hsl(var(--background)), transparent)" }}
+            />
+          )}
         </div>
+
+        {/* Expand/collapse button inline */}
+        {segments.length > 4 && (
+          <button
+            onClick={() => { setSegmentsExpanded(!segmentsExpanded); trigger("click"); }}
+            className="w-full flex items-center justify-center gap-1.5 h-8 rounded-lg bg-secondary/50 hover:bg-secondary transition-colors text-[10px] font-heading font-semibold text-muted-foreground"
+          >
+            <motion.div animate={{ rotate: segmentsExpanded ? 180 : 0 }} transition={{ duration: 0.2 }}>
+              <ChevronDown className="w-3.5 h-3.5" />
+            </motion.div>
+            {segmentsExpanded ? "Collapse" : `Show all ${segments.length} segments`}
+          </button>
+        )}
       </div>
 
       {/* Waveform visualization */}
