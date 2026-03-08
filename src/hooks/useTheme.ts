@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef, type MouseEvent } from "react";
 import { flushSync } from "react-dom";
+
 const THEME_KEY = "truehaptics_theme";
 
 type Theme = "light" | "dark";
@@ -29,6 +30,8 @@ const getRevealOrigin = (origin?: ThemeToggleOrigin) => {
 
 export function useTheme() {
   const isTransitioningRef = useRef(false);
+  const lastToggleAtRef = useRef(0);
+  const revealAnimationRef = useRef<Animation | null>(null);
 
   const [theme, setThemeState] = useState<Theme>(() => {
     const stored = localStorage.getItem(THEME_KEY);
@@ -47,26 +50,31 @@ export function useTheme() {
   }, [theme]);
 
   const toggle = useCallback((origin?: ThemeToggleOrigin) => {
+    const now = performance.now();
+    if (now - lastToggleAtRef.current < 220) return;
+    lastToggleAtRef.current = now;
+
     if (isTransitioningRef.current) return;
 
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
     const deviceMemory = (navigator as NavigatorWithDeviceMemory).deviceMemory;
     const isVeryLowMemoryDevice = typeof deviceMemory === "number" && deviceMemory <= 2;
-    const shouldUseFancyReveal = !prefersReducedMotion && !isVeryLowMemoryDevice;
+    const isLowMemoryDevice = typeof deviceMemory === "number" && deviceMemory <= 4;
 
-    if (!document.startViewTransition || !shouldUseFancyReveal) {
+    const canUseViewTransition = Boolean(document.startViewTransition) && !prefersReducedMotion && !isVeryLowMemoryDevice;
+
+    if (!canUseViewTransition) {
       setThemeState((prev) => (prev === "light" ? "dark" : "light"));
       return;
     }
 
+    const shouldUseCircularReveal = !isCoarsePointer && !isLowMemoryDevice;
     const { x, y } = getRevealOrigin(origin);
     const endRadius = Math.hypot(
       Math.max(x, window.innerWidth - x),
       Math.max(y, window.innerHeight - y)
     );
-
-    const duration = isCoarsePointer ? 1000 : 1200;
 
     isTransitioningRef.current = true;
     const root = document.documentElement;
@@ -80,7 +88,10 @@ export function useTheme() {
 
     transition.ready
       .then(() => {
-        document.documentElement.animate(
+        if (!shouldUseCircularReveal) return;
+
+        revealAnimationRef.current?.cancel();
+        revealAnimationRef.current = document.documentElement.animate(
           {
             clipPath: [
               `circle(0px at ${x}px ${y}px)`,
@@ -88,8 +99,8 @@ export function useTheme() {
             ],
           },
           {
-            duration,
-            easing: "cubic-bezier(0.32, 0.72, 0, 1)",
+            duration: 980,
+            easing: "cubic-bezier(0.22, 0.8, 0.2, 1)",
             pseudoElement: "::view-transition-new(root)",
           }
         );
@@ -101,11 +112,13 @@ export function useTheme() {
         transition.finished.finally(() => {
           isTransitioningRef.current = false;
           root.classList.remove("theme-transitioning");
+          revealAnimationRef.current = null;
         });
       });
   }, []);
 
   return { theme, toggle, setTheme: setThemeState };
 }
+
 
 
