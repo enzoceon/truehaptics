@@ -521,11 +521,6 @@ export default function HapticPlayground() {
 
               {/* Scrollable category list with fade edges */}
               <div className="relative flex-1 min-h-0">
-
-            
-
-              {/* Scrollable category list with fade edges */}
-              <div className="relative flex-1 min-h-0">
                 {/* Top fade */}
                 <div
                 className="absolute top-0 left-0 right-0 h-6 z-10 pointer-events-none transition-opacity duration-300"
