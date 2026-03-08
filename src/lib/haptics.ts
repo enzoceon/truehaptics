@@ -7,6 +7,7 @@ import { emojiExtraPresets } from "./haptics-emoji";
 import { colossusPresets } from "./haptics-colossus";
 import { boostPresets } from "./haptics-boost";
 import { titanPresets } from "./haptics-titan";
+import { zenithPresets } from "./haptics-zenith";
 
 export type HapticCategory =
   | "basic"
@@ -581,7 +582,7 @@ const basePresets: HapticPreset[] = [
   { type: "horror-grave", label: "Grave Dig", category: "horror", pattern: [25, 50, 20, 50, 25, 50, 20, 50, 25, 50, 20, 50, 25], description: "Digging a grave" },
 ];
 
-const presets: HapticPreset[] = [...basePresets, ...extendedPresets, ...ultraPresets, ...megaPresets, ...extraordinaryPresets, ...apexPresets, ...emojiExtraPresets, ...colossusPresets, ...boostPresets, ...titanPresets];
+const presets: HapticPreset[] = [...basePresets, ...extendedPresets, ...ultraPresets, ...megaPresets, ...extraordinaryPresets, ...apexPresets, ...emojiExtraPresets, ...colossusPresets, ...boostPresets, ...titanPresets, ...zenithPresets];
 
 // Build lookup maps
 const presetMap = new Map<string, HapticPreset>();
