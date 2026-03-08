@@ -83,7 +83,12 @@ const categoryColors: Record<HapticCategory, string> = {
   transport: "gradient-accent",
   space: "gradient-primary",
   festival: "gradient-warning",
-  mythic: "gradient-accent"
+  mythic: "gradient-accent",
+  odyssey: "gradient-primary",
+  apocalypse: "gradient-warning",
+  symphony: "gradient-accent",
+  warfare: "gradient-info",
+  dimension: "gradient-success",
 };
 
 type DurationFilter = "all" | "micro" | "short" | "medium" | "long" | "epic" | "cinematic";
