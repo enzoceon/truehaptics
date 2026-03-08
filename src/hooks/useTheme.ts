@@ -96,8 +96,8 @@ export function useTheme() {
             ],
           },
           {
-            duration: 750,
-            easing: "linear",
+            duration: animationDuration,
+            easing: animationEasing,
             pseudoElement: "::view-transition-new(root)",
           }
         );
