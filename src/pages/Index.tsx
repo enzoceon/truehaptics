@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Copy, Check, Zap, Terminal, Layers, Globe, Smartphone, Code2, Gauge, Palette, Activity } from "lucide-react";
+import { Copy, Check, Zap, Terminal, Layers, Globe, Smartphone, Code2, Gauge, Palette, Activity, Vibrate } from "lucide-react";
 import HapticPlayground from "@/components/HapticPlayground";
 import PatternBuilder from "@/components/PatternBuilder";
 import CodeExamples from "@/components/CodeExamples";
@@ -69,7 +69,7 @@ export default function Index() {
       {/* Top bar - fixed header that never moves */}
       <header className="flex items-center justify-between px-4 h-12 border-b border-border/50 glass flex-shrink-0 z-30">
         <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg gradient-primary flex items-center justify-center">
+          <div className="w-7 h-7 rounded-[8px] gradient-primary flex items-center justify-center">
             <Activity className="w-3.5 h-3.5 text-primary-foreground" />
           </div>
           <span className="font-heading font-bold text-foreground text-sm">TrueHaptics</span>
