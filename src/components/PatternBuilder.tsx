@@ -66,6 +66,9 @@ export default function PatternBuilder() {
     }
     segmentTimeoutRefs.current.forEach(clearTimeout);
     segmentTimeoutRefs.current = [];
+    // Force-cancel any active vibration multiple times to ensure it stops
+    try { navigator.vibrate(0); } catch {}
+    try { navigator.vibrate(0); } catch {}
   }, []);
 
   useEffect(() => {
