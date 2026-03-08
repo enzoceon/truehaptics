@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { flushSync } from "react-dom";
+import { trigger } from "@/lib/haptics";
 const THEME_KEY = "truehaptics_theme";
 
 type Theme = "light" | "dark";
@@ -29,12 +30,8 @@ export function useTheme() {
     if (isTransitioningRef.current) return;
 
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
 
-    // Mobile devices get the instant toggle to avoid View Transition jank/overlap artifacts.
-    const shouldUseFancyReveal = !prefersReducedMotion && !isCoarsePointer;
-
-    if (!document.startViewTransition || !shouldUseFancyReveal) {
+    if (!document.startViewTransition || prefersReducedMotion) {
       setThemeState((prev) => (prev === "light" ? "dark" : "light"));
       return;
     }
@@ -46,20 +43,20 @@ export function useTheme() {
         : null;
 
     const rect = targetElement?.getBoundingClientRect();
-    const viewportOffsetX = window.visualViewport?.offsetLeft ?? 0;
-    const viewportOffsetY = window.visualViewport?.offsetTop ?? 0;
-    const x = rect ? rect.left + rect.width / 2 + viewportOffsetX : window.innerWidth - 40;
-    const y = rect ? rect.top + rect.height / 2 + viewportOffsetY : 24 + viewportOffsetY;
+    const x = rect ? rect.left + rect.width / 2 : window.innerWidth - 40;
+    const y = rect ? rect.top + rect.height / 2 : 24;
     const endRadius = Math.hypot(
       Math.max(x, window.innerWidth - x),
       Math.max(y, window.innerHeight - y)
     );
-    const pixelsPerMs = 0.9;
-    const animationDuration = Math.min(1200, Math.max(700, Math.round(endRadius / pixelsPerMs)));
+    const animationDuration = 800;
 
     isTransitioningRef.current = true;
     const root = document.documentElement;
     root.classList.add("theme-transitioning");
+
+    // Haptic at start
+    trigger("light");
 
     const transition = document.startViewTransition(() => {
       flushSync(() => {
@@ -90,6 +87,8 @@ export function useTheme() {
         transition.finished.finally(() => {
           isTransitioningRef.current = false;
           root.classList.remove("theme-transitioning");
+          // Haptic at end
+          trigger("light");
         });
       });
   }, []);
