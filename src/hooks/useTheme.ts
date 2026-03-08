@@ -55,6 +55,9 @@ export function useTheme() {
     const root = document.documentElement;
     root.classList.add("theme-transitioning");
 
+    // Haptic at start
+    trigger("light");
+
     const transition = document.startViewTransition(() => {
       flushSync(() => {
         setThemeState((prev) => (prev === "light" ? "dark" : "light"));
@@ -84,6 +87,8 @@ export function useTheme() {
         transition.finished.finally(() => {
           isTransitioningRef.current = false;
           root.classList.remove("theme-transitioning");
+          // Haptic at end
+          trigger("light");
         });
       });
   }, []);
