@@ -75,8 +75,8 @@ export function useTheme() {
           revealAnimationRef.current = document.documentElement.animate(
             { opacity: [0, 1] },
             {
-              duration: 750,
-              easing: "linear",
+              duration: animationDuration,
+              easing: animationEasing,
               pseudoElement: "::view-transition-new(root)",
             }
           );
