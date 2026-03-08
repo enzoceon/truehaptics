@@ -238,6 +238,14 @@ export default function HapticPlayground() {
     setVisibleCount(120);
   }, [deferredSelectedCategory, deferredSearchQuery, deferredDurationFilter, deferredComplexityFilter, deferredSortOption]);
 
+  const handleSidebarScroll = useCallback(() => {
+    const el = sidebarScrollRef.current;
+    if (!el) return;
+    const atTop = el.scrollTop < 8;
+    const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 8;
+    setSidebarScrollState({ atTop, atBottom });
+  }, []);
+
   const visiblePresets = useMemo(() => filteredPresets.slice(0, visibleCount), [filteredPresets, visibleCount]);
   const columnsPerRow = gridMode;
 
