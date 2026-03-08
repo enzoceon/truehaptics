@@ -49,7 +49,9 @@ export function useTheme() {
     isTransitioningRef.current = true;
 
     const transition = document.startViewTransition(() => {
-      setThemeState((prev) => (prev === "light" ? "dark" : "light"));
+      flushSync(() => {
+        setThemeState((prev) => (prev === "light" ? "dark" : "light"));
+      });
     });
 
     transition.ready
