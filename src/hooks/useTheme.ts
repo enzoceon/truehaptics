@@ -1,5 +1,4 @@
 import { useState, useEffect, useCallback, useRef, type MouseEvent } from "react";
-import { flushSync } from "react-dom";
 
 const THEME_KEY = "truehaptics_theme";
 
@@ -16,7 +15,6 @@ const getRevealOrigin = (origin?: ThemeToggleOrigin) => {
       y: rect.top + rect.height / 2,
     };
   }
-
   if (origin instanceof HTMLElement) {
     const rect = origin.getBoundingClientRect();
     return {
@@ -24,37 +22,44 @@ const getRevealOrigin = (origin?: ThemeToggleOrigin) => {
       y: rect.top + rect.height / 2,
     };
   }
-
   return { x: window.innerWidth - 40, y: 24 };
 };
+
+function getStoredTheme(): Theme {
+  const stored = localStorage.getItem(THEME_KEY);
+  if (stored === "dark" || stored === "light") return stored;
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
+function applyThemeToDOM(theme: Theme) {
+  const root = document.documentElement;
+  if (theme === "dark") {
+    root.classList.add("dark");
+  } else {
+    root.classList.remove("dark");
+  }
+  localStorage.setItem(THEME_KEY, theme);
+}
 
 export function useTheme() {
   const isTransitioningRef = useRef(false);
   const lastToggleAtRef = useRef(0);
   const revealAnimationRef = useRef<Animation | null>(null);
 
-  const [theme, setThemeState] = useState<Theme>(() => {
-    const stored = localStorage.getItem(THEME_KEY);
-    if (stored === "dark" || stored === "light") return stored;
-    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-  });
+  const [theme, setThemeState] = useState<Theme>(getStoredTheme);
 
+  // Sync DOM on mount and when theme changes via React state
   useEffect(() => {
-    const root = document.documentElement;
-    if (theme === "dark") {
-      root.classList.add("dark");
-    } else {
-      root.classList.remove("dark");
-    }
-    localStorage.setItem(THEME_KEY, theme);
+    applyThemeToDOM(theme);
   }, [theme]);
 
   const toggle = useCallback((origin?: ThemeToggleOrigin) => {
     const now = performance.now();
-    if (now - lastToggleAtRef.current < 220) return;
+    if (now - lastToggleAtRef.current < 250) return;
     lastToggleAtRef.current = now;
-
     if (isTransitioningRef.current) return;
+
+    const nextTheme: Theme = (localStorage.getItem(THEME_KEY) === "dark" ? "light" : "dark");
 
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
@@ -65,7 +70,8 @@ export function useTheme() {
     const canUseViewTransition = Boolean(document.startViewTransition) && !prefersReducedMotion && !isVeryLowMemoryDevice;
 
     if (!canUseViewTransition) {
-      setThemeState((prev) => (prev === "light" ? "dark" : "light"));
+      applyThemeToDOM(nextTheme);
+      setThemeState(nextTheme);
       return;
     }
 
@@ -80,11 +86,13 @@ export function useTheme() {
     const root = document.documentElement;
     root.classList.add("theme-transitioning");
 
+    // Use direct DOM manipulation inside the callback to avoid React queue issues
     const transition = document.startViewTransition(() => {
-      flushSync(() => {
-        setThemeState((prev) => (prev === "light" ? "dark" : "light"));
-      });
+      applyThemeToDOM(nextTheme);
     });
+
+    // Sync React state outside the view transition callback
+    setThemeState(nextTheme);
 
     transition.ready
       .then(() => {
@@ -105,9 +113,7 @@ export function useTheme() {
           }
         );
       })
-      .catch(() => {
-        // noop
-      })
+      .catch(() => {})
       .finally(() => {
         transition.finished.finally(() => {
           isTransitioningRef.current = false;
@@ -119,6 +125,4 @@ export function useTheme() {
 
   return { theme, toggle, setTheme: setThemeState };
 }
-
-
 
