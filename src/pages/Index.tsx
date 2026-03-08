@@ -65,7 +65,7 @@ export default function Index() {
   }
 
   return (
-    <div className="bg-background" style={{ height: "100dvh", display: "flex", flexDirection: "column" }}>
+    <div className="bg-background flex h-[100dvh] min-h-[100dvh] flex-col overflow-hidden">
       {/* Top bar */}
       <header className="sticky top-0 flex items-center justify-between px-4 h-12 border-b border-border/50 glass flex-shrink-0 z-30">
         <div className="flex items-center gap-2">
@@ -83,7 +83,7 @@ export default function Index() {
       </header>
 
       {/* Tab content */}
-      <div ref={scrollRef} onScroll={handleScroll} className="flex-1 overflow-y-auto overflow-x-hidden scrollbar-hide pb-16">
+      <div ref={scrollRef} onScroll={handleScroll} className="flex-1 overflow-y-auto overflow-x-hidden overscroll-y-contain touch-pan-y scrollbar-hide pb-16">
         <AnimatePresence mode="wait">
           <motion.div
             key={activeTab}
