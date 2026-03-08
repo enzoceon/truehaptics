@@ -717,6 +717,11 @@ export function getCategoryLabel(cat: HapticCategory): string {
     space: "Space",
     festival: "Festival",
     mythic: "Mythic",
+    odyssey: "Odyssey",
+    apocalypse: "Apocalypse",
+    symphony: "Symphony",
+    warfare: "Warfare",
+    dimension: "Dimension",
   };
   return labels[cat];
 }
