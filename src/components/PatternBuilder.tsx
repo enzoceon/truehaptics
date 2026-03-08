@@ -1,7 +1,7 @@
 import { useState, useCallback, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useHaptics } from "@/hooks/useHaptics";
-import { triggerCustom, stopVibration } from "@/lib/haptics";
+import { stopVibration } from "@/lib/haptics";
 import {
   Plus, Minus, Play, Square, RotateCcw, Copy, Check, Trash2,
   Download, Upload, Shuffle, Zap, Clock, Layers, ChevronDown,
