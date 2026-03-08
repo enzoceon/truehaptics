@@ -44,12 +44,12 @@ export function useTheme() {
 
     const rect = targetElement?.getBoundingClientRect();
     const x = rect ? rect.left + rect.width / 2 : window.innerWidth - 40;
-    const y = rect ? rect.top + rect.height / 2 : 24;
+    const y = rect ? rect.top + rect.height / 2 + 6 : 24;
     const endRadius = Math.hypot(
       Math.max(x, window.innerWidth - x),
       Math.max(y, window.innerHeight - y)
     );
-    const animationDuration = 800;
+    const animationDuration = 1000;
 
     isTransitioningRef.current = true;
     const root = document.documentElement;
