@@ -141,8 +141,6 @@ export default function HapticPlayground() {
   const repeatRef = useRef<ReturnType<typeof setInterval>>();
   const sidebarScrollRef = useRef<HTMLDivElement>(null);
   const [sidebarScrollState, setSidebarScrollState] = useState<{ atTop: boolean; atBottom: boolean }>({ atTop: true, atBottom: false });
-  const timeoutRef = useRef<ReturnType<typeof setTimeout>>();
-  const repeatRef = useRef<ReturnType<typeof setInterval>>();
 
   const allPresets = getAllPresets();
   const categories = getAllCategories();
