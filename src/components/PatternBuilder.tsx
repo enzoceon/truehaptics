@@ -186,6 +186,10 @@ export default function PatternBuilder() {
   const stopPattern = useCallback(() => {
     clearPlaybackTimers();
     stopVibration();
+    // Extra insurance: force-cancel vibration again after a tick
+    setTimeout(() => {
+      try { navigator.vibrate(0); } catch {}
+    }, 0);
     setIsPlaying(false);
     setPlayingIndex(-1);
   }, [clearPlaybackTimers]);
