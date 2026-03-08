@@ -303,4 +303,10 @@
 html.theme-transitioning .glass {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
+  background: hsl(var(--card));
+  border-color: hsl(var(--border));
+}
+
+html.theme-transitioning [data-transition-layer="bottom-tabs"] {
+  opacity: 0;
 }
