@@ -545,12 +545,12 @@ export default function HapticPlayground() {
                 <div
                 ref={sidebarScrollRef}
                 onScroll={handleSidebarScroll}
-                className="h-full overflow-y-auto scrollbar-hide px-2 pt-2 pb-3 space-y-1">
+                className="h-full overflow-y-auto scrollbar-hide pb-3">
                 
                   {/* All */}
                   <button
                   onClick={() => {handleSidebarSelect("all");}}
-                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-all ${
+                  className={`w-full flex items-center gap-3 px-5 py-3 text-left transition-all ${
                   selectedCategory === "all" ?
                   "gradient-primary text-primary-foreground shadow-md shadow-primary/20" :
                   "hover:bg-secondary text-foreground"}`
