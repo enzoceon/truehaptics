@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Copy, Check, Zap, Terminal, Layers, Globe, Smartphone, Code2, Gauge, Palette, Activity } from "lucide-react";
+import { Copy, Check, Zap, Terminal, Layers, Globe, Smartphone, Code2, Gauge, Palette, Activity, Vibrate } from "lucide-react";
 import HapticPlayground from "@/components/HapticPlayground";
 import PatternBuilder from "@/components/PatternBuilder";
 import CodeExamples from "@/components/CodeExamples";
