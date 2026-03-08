@@ -523,7 +523,7 @@ export default function HapticPlayground() {
         <AnimatePresence>
           {sidebarOpen && (
             <>
-              {/* Backdrop */}
+              {/* Backdrop — blocks all scroll/touch propagation */}
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -531,6 +531,9 @@ export default function HapticPlayground() {
                 transition={{ duration: 0.25 }}
                 className="fixed inset-0 bg-background/60 backdrop-blur-[2px] z-[140]"
                 onClick={() => setSidebarOpen(false)}
+                onTouchMove={(e) => e.preventDefault()}
+                onWheel={(e) => e.preventDefault()}
+                style={{ touchAction: "none", overscrollBehavior: "none" }}
               />
 
               {/* Panel — opens from left, true fullscreen */}
