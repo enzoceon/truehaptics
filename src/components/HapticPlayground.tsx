@@ -140,6 +140,7 @@ export default function HapticPlayground() {
   const timeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const repeatRef = useRef<ReturnType<typeof setInterval>>();
   const sidebarScrollRef = useRef<HTMLDivElement>(null);
+  const categoryTabsRef = useRef<HTMLDivElement>(null);
   const [sidebarScrollState, setSidebarScrollState] = useState<{ atTop: boolean; atBottom: boolean }>({ atTop: true, atBottom: false });
 
   const allPresets = getAllPresets();
@@ -297,6 +298,23 @@ export default function HapticPlayground() {
     setSortOption("default");
     trigger("click" as any);
   };
+
+  const handleSidebarSelect = useCallback((cat: HapticCategory | "all") => {
+    setSelectedCategory(cat);
+    setSidebarOpen(false);
+    trigger("selection" as any);
+
+    // Scroll the category tabs to show the selected one
+    requestAnimationFrame(() => {
+      const container = categoryTabsRef.current;
+      if (!container) return;
+      const index = cat === "all" ? 0 : categories.indexOf(cat as HapticCategory) + 1;
+      const btn = container.children[index] as HTMLElement | undefined;
+      if (btn) {
+        btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      }
+    });
+  }, [trigger, categories]);
 
   const presetCount = filteredPresets.length;
 
@@ -490,20 +508,20 @@ export default function HapticPlayground() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
-              className="fixed inset-0 bg-background/60 backdrop-blur-sm z-50"
+              className="fixed inset-0 bg-background/40 z-50"
               onClick={() => setSidebarOpen(false)}
             />
-            {/* Panel */}
+            {/* Panel — opens from left */}
             <motion.div
-              initial={{ x: "100%" }}
+              initial={{ x: "-100%" }}
               animate={{ x: 0 }}
-              exit={{ x: "100%" }}
+              exit={{ x: "-100%" }}
               transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-              className="fixed top-0 right-0 h-full w-[280px] max-w-[85vw] bg-card border-l border-border z-50 flex flex-col shadow-2xl"
+              className="fixed top-0 left-0 h-full w-[280px] max-w-[85vw] bg-card border-r border-border z-50 flex flex-col shadow-2xl"
+              style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
             >
-              {/* Sidebar header */}
-              <div className="flex items-center justify-between px-4 h-12 border-b border-border shrink-0">
-                <span className="font-heading font-bold text-sm text-foreground">Categories</span>
+              {/* Sidebar header — just close button */}
+              <div className="flex items-center justify-end px-4 h-12 border-b border-border shrink-0">
                 <button
                   onClick={() => setSidebarOpen(false)}
                   className="w-8 h-8 rounded-lg bg-secondary flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
@@ -530,7 +548,7 @@ export default function HapticPlayground() {
                 >
                   {/* All */}
                   <button
-                    onClick={() => { setSelectedCategory("all"); setSidebarOpen(false); trigger("selection" as any); }}
+                    onClick={() => { handleSidebarSelect("all"); }}
                     className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-all ${
                       selectedCategory === "all"
                         ? "gradient-primary text-primary-foreground shadow-md shadow-primary/20"
@@ -562,7 +580,7 @@ export default function HapticPlayground() {
                     return (
                       <button
                         key={cat}
-                        onClick={() => { setSelectedCategory(cat); setSidebarOpen(false); trigger("selection" as any); }}
+                        onClick={() => { handleSidebarSelect(cat); }}
                         className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-all ${
                           isActive
                             ? "gradient-primary text-primary-foreground shadow-md shadow-primary/20"
@@ -596,13 +614,6 @@ export default function HapticPlayground() {
                     background: "linear-gradient(to top, hsl(var(--card)), transparent)",
                   }}
                 />
-              </div>
-
-              {/* Sidebar footer */}
-              <div className="px-4 py-3 border-t border-border shrink-0">
-                <p className="text-[10px] text-muted-foreground font-heading text-center">
-                  {categories.length} categories · {allPresets.length} total patterns
-                </p>
               </div>
             </motion.div>
           </>
@@ -716,7 +727,7 @@ export default function HapticPlayground() {
       </AnimatePresence>
 
       {/* Category Tabs */}
-      <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-thin -mx-1 px-1">
+      <div ref={categoryTabsRef} className="flex gap-2 overflow-x-auto pb-2 scrollbar-thin -mx-1 px-1">
         <motion.button
           whileTap={{ scale: 0.95 }}
           onClick={() => { setSelectedCategory("all"); trigger("click" as any); }}
