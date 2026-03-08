@@ -15,7 +15,7 @@ import {
   Droplets, Wind, Bird, Clock, Camera, Lock, BookOpen, ArrowLeft, ArrowRight, Menu, Home,
   Repeat, Repeat1, Play, Square, Grid2X2, Grid3X3, LayoutList,
   Film, Joystick, HeartPulse, Trophy, PartyPopper, Cloud, Smile, Rocket, Skull,
-  SlidersHorizontal,
+  SlidersHorizontal, PanelRightOpen,
 } from "lucide-react";
 
 const categoryIcons: Record<HapticCategory, typeof Zap> = {
