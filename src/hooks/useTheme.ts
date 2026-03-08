@@ -1,10 +1,31 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useRef, type MouseEvent } from "react";
 import { flushSync } from "react-dom";
 const THEME_KEY = "truehaptics_theme";
 
 type Theme = "light" | "dark";
 
 type NavigatorWithDeviceMemory = Navigator & { deviceMemory?: number };
+type ThemeToggleOrigin = MouseEvent<HTMLElement> | HTMLElement;
+
+const getRevealOrigin = (origin?: ThemeToggleOrigin) => {
+  if (origin && "currentTarget" in origin) {
+    const rect = origin.currentTarget.getBoundingClientRect();
+    return {
+      x: rect.left + rect.width / 2,
+      y: rect.top + rect.height / 2,
+    };
+  }
+
+  if (origin instanceof HTMLElement) {
+    const rect = origin.getBoundingClientRect();
+    return {
+      x: rect.left + rect.width / 2,
+      y: rect.top + rect.height / 2,
+    };
+  }
+
+  return { x: window.innerWidth - 40, y: 24 };
+};
 
 export function useTheme() {
   const isTransitioningRef = useRef(false);
@@ -25,22 +46,21 @@ export function useTheme() {
     localStorage.setItem(THEME_KEY, theme);
   }, [theme]);
 
-  const toggle = useCallback((event?: React.MouseEvent) => {
+  const toggle = useCallback((origin?: ThemeToggleOrigin) => {
     if (isTransitioningRef.current) return;
 
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
     const deviceMemory = (navigator as NavigatorWithDeviceMemory).deviceMemory;
-    const isLowMemoryDevice = typeof deviceMemory === "number" && deviceMemory <= 4;
-    const shouldUseFancyReveal = !prefersReducedMotion && !(isCoarsePointer && isLowMemoryDevice);
+    const isLowMemoryDevice = typeof deviceMemory === "number" && deviceMemory <= 6;
+    const shouldUseFancyReveal = !prefersReducedMotion && !isCoarsePointer && !isLowMemoryDevice;
 
     if (!document.startViewTransition || !shouldUseFancyReveal) {
       setThemeState((prev) => (prev === "light" ? "dark" : "light"));
       return;
     }
 
-    const x = event?.clientX ?? window.innerWidth - 40;
-    const y = event?.clientY ?? 24;
+    const { x, y } = getRevealOrigin(origin);
     const endRadius = Math.hypot(
       Math.max(x, window.innerWidth - x),
       Math.max(y, window.innerHeight - y)
@@ -66,8 +86,8 @@ export function useTheme() {
             ],
           },
           {
-            duration: 900,
-            easing: "cubic-bezier(0.65, 0, 0.35, 1)",
+            duration: 1100,
+            easing: "cubic-bezier(0.2, 0.85, 0.2, 1)",
             pseudoElement: "::view-transition-new(root)",
           }
         );
