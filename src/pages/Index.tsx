@@ -65,7 +65,7 @@ export default function Index() {
   }
 
   return (
-    <div className="bg-background" style={{ height: "100dvh", display: "flex", flexDirection: "column" }}>
+    <div className="bg-background flex h-[100dvh] min-h-[100dvh] flex-col overflow-hidden">
       {/* Top bar */}
       <header className="sticky top-0 flex items-center justify-between px-4 h-12 border-b border-border/50 glass flex-shrink-0 z-30">
         <div className="flex items-center gap-2">
