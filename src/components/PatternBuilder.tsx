@@ -390,7 +390,7 @@ export default function PatternBuilder() {
           <span className="text-[10px] text-muted-foreground font-heading">Max per segment: {MAX_DURATION}ms</span>
         </div>
 
-        <div className="relative">
+        <div className="relative mt-2 pt-2">
           <div
             className={`flex flex-wrap gap-2 items-center overflow-hidden transition-all duration-300 ${
               !segmentsExpanded && segments.length > 4 ? "max-h-[120px]" : "max-h-none"
