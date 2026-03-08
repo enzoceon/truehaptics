@@ -392,8 +392,8 @@ export default function PatternBuilder() {
 
         <div className="relative mt-2 pt-2">
           <div
-            className={`flex flex-wrap gap-2 items-center overflow-hidden transition-all duration-300 ${
-              !segmentsExpanded && segments.length > 4 ? "max-h-[120px]" : "max-h-none"
+            className={`flex flex-wrap gap-2 items-center transition-all duration-300 p-1 ${
+              !segmentsExpanded && segments.length > 4 ? "max-h-[130px] overflow-hidden" : "max-h-none"
             }`}
           >
             {segments.map((seg, i) => (
