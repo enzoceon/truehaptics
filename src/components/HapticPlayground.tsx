@@ -532,7 +532,7 @@ export default function HapticPlayground() {
           onClick={(e) => { toggleTheme(e); trigger("click" as any); }}
           className="h-10 w-10 shrink-0 rounded-xl border border-border bg-card text-muted-foreground hover:text-foreground flex items-center justify-center transition-all"
         >
-          {theme === "light" ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+          {theme === "light" ? <Moon className="w-4 h-4" /> : theme === "dark" ? <Droplets className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
         </motion.button>
         <motion.button
           whileTap={{ scale: 0.92 }}

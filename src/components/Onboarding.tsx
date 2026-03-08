@@ -127,10 +127,12 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
             }}
             className="w-12 h-12 rounded-xl border border-border flex items-center justify-center"
           >
-            {theme === "dark" ? (
-              <Sun className="w-5 h-5 text-foreground" />
-            ) : (
+            {theme === "light" ? (
               <Moon className="w-5 h-5 text-foreground" />
+            ) : theme === "dark" ? (
+              <Droplets className="w-5 h-5 text-foreground" />
+            ) : (
+              <Sun className="w-5 h-5 text-foreground" />
             )}
           </motion.button>
         ) : (
