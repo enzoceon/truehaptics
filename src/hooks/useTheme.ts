@@ -4,7 +4,7 @@ const THEME_KEY = "truehaptics_theme";
 
 type Theme = "light" | "dark";
 
-type NavigatorWithDeviceMemory = Navigator & { deviceMemory?: number };
+
 
 export function useTheme() {
   const isTransitioningRef = useRef(false);
@@ -30,9 +30,9 @@ export function useTheme() {
 
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
-    const deviceMemory = (navigator as NavigatorWithDeviceMemory).deviceMemory;
-    const isLowMemoryDevice = typeof deviceMemory === "number" && deviceMemory <= 4;
-    const shouldUseFancyReveal = !prefersReducedMotion && !(isCoarsePointer && isLowMemoryDevice);
+
+    // Mobile devices get the instant toggle to avoid View Transition jank/overlap artifacts.
+    const shouldUseFancyReveal = !prefersReducedMotion && !isCoarsePointer;
 
     if (!document.startViewTransition || !shouldUseFancyReveal) {
       setThemeState((prev) => (prev === "light" ? "dark" : "light"));
@@ -46,12 +46,16 @@ export function useTheme() {
         : null;
 
     const rect = targetElement?.getBoundingClientRect();
-    const x = rect ? rect.left + rect.width / 2 : window.innerWidth - 40;
-    const y = rect ? rect.top + rect.height / 2 : 24;
+    const viewportOffsetX = window.visualViewport?.offsetLeft ?? 0;
+    const viewportOffsetY = window.visualViewport?.offsetTop ?? 0;
+    const x = rect ? rect.left + rect.width / 2 + viewportOffsetX : window.innerWidth - 40;
+    const y = rect ? rect.top + rect.height / 2 + viewportOffsetY : 24 + viewportOffsetY;
     const endRadius = Math.hypot(
       Math.max(x, window.innerWidth - x),
       Math.max(y, window.innerHeight - y)
     );
+    const pixelsPerMs = 0.9;
+    const animationDuration = Math.min(1200, Math.max(700, Math.round(endRadius / pixelsPerMs)));
 
     isTransitioningRef.current = true;
     const root = document.documentElement;
@@ -73,7 +77,7 @@ export function useTheme() {
             ],
           },
           {
-            duration: 900,
+            duration: animationDuration,
             easing: "cubic-bezier(0.65, 0, 0.35, 1)",
             pseudoElement: "::view-transition-new(root)",
           }
