@@ -47,6 +47,8 @@ export function useTheme() {
     );
 
     isTransitioningRef.current = true;
+    const root = document.documentElement;
+    root.classList.add("theme-transitioning");
 
     const transition = document.startViewTransition(() => {
       flushSync(() => {
@@ -64,8 +66,8 @@ export function useTheme() {
             ],
           },
           {
-            duration: 700,
-            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+            duration: 900,
+            easing: "cubic-bezier(0.65, 0, 0.35, 1)",
             pseudoElement: "::view-transition-new(root)",
           }
         );
@@ -76,6 +78,7 @@ export function useTheme() {
       .finally(() => {
         transition.finished.finally(() => {
           isTransitioningRef.current = false;
+          root.classList.remove("theme-transitioning");
         });
       });
   }, []);
