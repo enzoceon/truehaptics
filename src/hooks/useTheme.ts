@@ -4,7 +4,11 @@ const THEME_KEY = "truehaptics_theme";
 
 type Theme = "light" | "dark";
 
+type NavigatorWithDeviceMemory = Navigator & { deviceMemory?: number };
+
 export function useTheme() {
+  const isTransitioningRef = useRef(false);
+
   const [theme, setThemeState] = useState<Theme>(() => {
     const stored = localStorage.getItem(THEME_KEY);
     if (stored === "dark" || stored === "light") return stored;
@@ -22,22 +26,34 @@ export function useTheme() {
   }, [theme]);
 
   const toggle = useCallback((event?: React.MouseEvent) => {
+    if (isTransitioningRef.current) return;
+
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
+    const deviceMemory = (navigator as NavigatorWithDeviceMemory).deviceMemory;
+    const isLowMemoryDevice = typeof deviceMemory === "number" && deviceMemory <= 4;
+    const shouldUseFancyReveal = !prefersReducedMotion && !(isCoarsePointer && isLowMemoryDevice);
+
+    if (!document.startViewTransition || !shouldUseFancyReveal) {
+      setThemeState((prev) => (prev === "light" ? "dark" : "light"));
+      return;
+    }
+
     const x = event?.clientX ?? window.innerWidth - 40;
     const y = event?.clientY ?? 24;
-
-    // Calculate the maximum radius needed to cover the entire screen
     const endRadius = Math.hypot(
       Math.max(x, window.innerWidth - x),
       Math.max(y, window.innerHeight - y)
     );
 
-    // Use View Transition API if available
-    if (document.startViewTransition) {
-      const transition = document.startViewTransition(() => {
-        setThemeState((prev) => (prev === "light" ? "dark" : "light"));
-      });
+    isTransitioningRef.current = true;
 
-      transition.ready.then(() => {
+    const transition = document.startViewTransition(() => {
+      setThemeState((prev) => (prev === "light" ? "dark" : "light"));
+    });
+
+    transition.ready
+      .then(() => {
         document.documentElement.animate(
           {
             clipPath: [
@@ -46,17 +62,22 @@ export function useTheme() {
             ],
           },
           {
-            duration: 2000,
-            easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+            duration: 700,
+            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
             pseudoElement: "::view-transition-new(root)",
           }
         );
+      })
+      .catch(() => {
+        // noop
+      })
+      .finally(() => {
+        transition.finished.finally(() => {
+          isTransitioningRef.current = false;
+        });
       });
-    } else {
-      // Fallback for browsers without View Transition API
-      setThemeState((prev) => (prev === "light" ? "dark" : "light"));
-    }
   }, []);
 
   return { theme, toggle, setTheme: setThemeState };
 }
+
