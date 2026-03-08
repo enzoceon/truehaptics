@@ -533,7 +533,7 @@ export default function HapticPlayground() {
                 <div
                 ref={sidebarScrollRef}
                 onScroll={handleSidebarScroll}
-                className="h-full overflow-y-auto scrollbar-hide px-3 py-3 space-y-1">
+                className="h-full overflow-y-auto scrollbar-hide px-3 pt-0 pb-3 space-y-1">
                 
                   {/* All */}
                   <button
