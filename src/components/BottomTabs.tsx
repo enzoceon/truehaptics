@@ -24,6 +24,7 @@ export default function BottomTabs({ active, onChange, visible = true, onDoubleT
   return (
     <motion.div
       className="fixed bottom-0 left-0 right-0 z-40 glass border-t border-border/50"
+      data-transition-layer="bottom-tabs"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       initial={false}
       animate={{ y: visible ? 0 : 80 }}
