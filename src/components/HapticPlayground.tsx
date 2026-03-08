@@ -528,7 +528,8 @@ export default function HapticPlayground() {
             animate={{ x: 0, opacity: 1 }}
             exit={{ x: "-100%", opacity: 0 }}
             transition={{ duration: 0.35, ease: [0.32, 0.72, 0, 1] }}
-            className="fixed inset-y-0 left-0 w-[280px] max-w-[85vw] bg-card border-r border-border z-[91] flex flex-col shadow-2xl">
+            className="fixed top-0 bottom-0 left-0 w-[280px] max-w-[85vw] bg-card border-r border-border z-[91] flex flex-col shadow-2xl rounded-none"
+            style={{ margin: 0, padding: 0 }}>
 
               {/* Scrollable category list with fade edges */}
               <div className="relative flex-1 min-h-0">
@@ -544,12 +545,12 @@ export default function HapticPlayground() {
                 <div
                 ref={sidebarScrollRef}
                 onScroll={handleSidebarScroll}
-                className="h-full overflow-y-auto scrollbar-hide px-3 pt-0 pb-3 space-y-1">
+                className="h-full overflow-y-auto scrollbar-hide pb-3">
                 
                   {/* All */}
                   <button
                   onClick={() => {handleSidebarSelect("all");}}
-                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-all ${
+                  className={`w-full flex items-center gap-3 px-5 py-3 text-left transition-all ${
                   selectedCategory === "all" ?
                   "gradient-primary text-primary-foreground shadow-md shadow-primary/20" :
                   "hover:bg-secondary text-foreground"}`
@@ -571,6 +572,7 @@ export default function HapticPlayground() {
                   }
                   </button>
 
+                  <div className="px-2 pt-1 space-y-1">
                   {categories.map((cat) => {
                   const Icon = categoryIcons[cat];
                   const count = categoryCounts[cat] ?? 0;
@@ -604,6 +606,7 @@ export default function HapticPlayground() {
                       </button>);
 
                 })}
+                  </div>
                 </div>
 
                 {/* Bottom fade */}
