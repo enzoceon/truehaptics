@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useRef, type MouseEvent } from "react";
 import { flushSync } from "react-dom";
 const THEME_KEY = "truehaptics_theme";
 
