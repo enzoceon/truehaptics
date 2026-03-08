@@ -5,6 +5,7 @@ import HapticPlayground from "@/components/HapticPlayground";
 import PatternBuilder from "@/components/PatternBuilder";
 import CodeExamples from "@/components/CodeExamples";
 import FAQSection from "@/components/FAQSection";
+import AIPromptSection from "@/components/AIPromptSection";
 import Onboarding from "@/components/Onboarding";
 import BottomTabs, { type TabId } from "@/components/BottomTabs";
 import { useHaptics } from "@/hooks/useHaptics";
@@ -242,6 +243,9 @@ navigator.vibrate([20, 30, 20, 30, 40]);`;
       {/* Code Examples */}
       <h2 className="font-heading text-lg font-bold text-foreground mb-3">Code Examples</h2>
       <CodeExamples />
+
+      {/* AI-Ready Prompt */}
+      <AIPromptSection />
 
       {/* Footer */}
       <div className="mt-10 pt-6 border-t border-border text-center">
