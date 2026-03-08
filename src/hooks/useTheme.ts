@@ -4,7 +4,6 @@ import { flushSync } from "react-dom";
 const THEME_KEY = "truehaptics_theme";
 
 type Theme = "light" | "dark";
-type NavigatorWithDeviceMemory = Navigator & { deviceMemory?: number };
 
 export function useTheme() {
   const revealAnimationRef = useRef<Animation | null>(null);
@@ -29,10 +28,11 @@ export function useTheme() {
   const toggle = useCallback((event?: React.MouseEvent<HTMLElement> | React.PointerEvent<HTMLElement> | React.KeyboardEvent<HTMLElement>) => {
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
-    const deviceMemory = (navigator as NavigatorWithDeviceMemory).deviceMemory;
-    const isLowMemoryDevice = typeof deviceMemory === "number" && deviceMemory <= 4;
+    const isSmallViewport = window.innerWidth < 768;
     const canUseViewTransition = typeof document.startViewTransition === "function";
-    const shouldUseCircularReveal = !prefersReducedMotion && !(isCoarsePointer && isLowMemoryDevice);
+    const shouldUseCircularReveal = !prefersReducedMotion && !isCoarsePointer && !isSmallViewport;
+    const animationDuration = isCoarsePointer || isSmallViewport ? 920 : 820;
+    const animationEasing = "cubic-bezier(0.22, 1, 0.36, 1)";
 
     const target = event?.currentTarget as HTMLElement | null;
     const rect = target?.getBoundingClientRect();
@@ -74,8 +74,8 @@ export function useTheme() {
           revealAnimationRef.current = document.documentElement.animate(
             { opacity: [0, 1] },
             {
-              duration: 750,
-              easing: "linear",
+              duration: animationDuration,
+              easing: animationEasing,
               pseudoElement: "::view-transition-new(root)",
             }
           );
@@ -95,8 +95,8 @@ export function useTheme() {
             ],
           },
           {
-            duration: 750,
-            easing: "linear",
+            duration: animationDuration,
+            easing: animationEasing,
             pseudoElement: "::view-transition-new(root)",
           }
         );
