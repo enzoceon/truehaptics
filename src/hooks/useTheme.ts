@@ -5,7 +5,7 @@ const THEME_KEY = "truehaptics_theme";
 type Theme = "light" | "dark";
 
 type NavigatorWithDeviceMemory = Navigator & { deviceMemory?: number };
-type ThemeToggleOrigin = React.MouseEvent<HTMLElement> | HTMLElement;
+type ThemeToggleOrigin = MouseEvent<HTMLElement> | HTMLElement;
 
 const getRevealOrigin = (origin?: ThemeToggleOrigin) => {
   if (origin && "currentTarget" in origin) {
