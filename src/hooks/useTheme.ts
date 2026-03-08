@@ -89,7 +89,7 @@ export function useTheme() {
             ],
           },
           {
-            duration: 1500,
+              duration: 1000,
             easing: "linear",
             pseudoElement: "::view-transition-new(root)",
           }
