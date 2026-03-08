@@ -727,7 +727,7 @@ export default function HapticPlayground() {
       </AnimatePresence>
 
       {/* Category Tabs */}
-      <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-thin -mx-1 px-1">
+      <div ref={categoryTabsRef} className="flex gap-2 overflow-x-auto pb-2 scrollbar-thin -mx-1 px-1">
         <motion.button
           whileTap={{ scale: 0.95 }}
           onClick={() => { setSelectedCategory("all"); trigger("click" as any); }}
