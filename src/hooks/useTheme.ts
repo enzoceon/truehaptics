@@ -52,8 +52,8 @@ export function useTheme() {
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
     const deviceMemory = (navigator as NavigatorWithDeviceMemory).deviceMemory;
-    const isLowMemoryDevice = typeof deviceMemory === "number" && deviceMemory <= 6;
-    const shouldUseFancyReveal = !prefersReducedMotion && !isCoarsePointer && !isLowMemoryDevice;
+    const isVeryLowMemoryDevice = typeof deviceMemory === "number" && deviceMemory <= 2;
+    const shouldUseFancyReveal = !prefersReducedMotion && !isVeryLowMemoryDevice;
 
     if (!document.startViewTransition || !shouldUseFancyReveal) {
       setThemeState((prev) => (prev === "light" ? "dark" : "light"));
@@ -65,6 +65,8 @@ export function useTheme() {
       Math.max(x, window.innerWidth - x),
       Math.max(y, window.innerHeight - y)
     );
+
+    const duration = isCoarsePointer ? 1000 : 1200;
 
     isTransitioningRef.current = true;
     const root = document.documentElement;
@@ -86,8 +88,8 @@ export function useTheme() {
             ],
           },
           {
-            duration: 1100,
-            easing: "cubic-bezier(0.2, 0.85, 0.2, 1)",
+            duration,
+            easing: "cubic-bezier(0.32, 0.72, 0, 1)",
             pseudoElement: "::view-transition-new(root)",
           }
         );
@@ -105,4 +107,5 @@ export function useTheme() {
 
   return { theme, toggle, setTheme: setThemeState };
 }
+
 
