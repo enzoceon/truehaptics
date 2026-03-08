@@ -4,8 +4,8 @@ import { useHaptics } from "@/hooks/useHaptics";
 import {
   getAllPresets, getAllCategories, getCategoryLabel, getPatternCode, getPatternDuration,
   stopVibration,
-  type HapticCategory,
-} from "@/lib/haptics";
+  type HapticCategory } from
+"@/lib/haptics";
 import {
   Zap, AlertTriangle, XCircle, CheckCircle, Hand, CircleDot,
   Waves, Heart, ArrowUp, ArrowDown, HelpCircle, Drum,
@@ -15,8 +15,8 @@ import {
   Droplets, Wind, Bird, Clock, Camera, Lock, BookOpen, ArrowLeft, ArrowRight, Menu, Home,
   Repeat, Repeat1, Play, Square, Grid2X2, Grid3X3, LayoutList,
   Film, Joystick, HeartPulse, Trophy, PartyPopper, Cloud, Smile, Rocket, Skull,
-  SlidersHorizontal, PanelRightOpen,
-} from "lucide-react";
+  SlidersHorizontal, PanelRightOpen } from
+"lucide-react";
 
 const categoryIcons: Record<HapticCategory, typeof Zap> = {
   basic: CircleDot,
@@ -46,7 +46,7 @@ const categoryIcons: Record<HapticCategory, typeof Zap> = {
   transport: ArrowRight,
   space: Rocket,
   festival: PartyPopper,
-  mythic: Sparkles,
+  mythic: Sparkles
 };
 
 const categoryColors: Record<HapticCategory, string> = {
@@ -77,7 +77,7 @@ const categoryColors: Record<HapticCategory, string> = {
   transport: "gradient-accent",
   space: "gradient-primary",
   festival: "gradient-warning",
-  mythic: "gradient-accent",
+  mythic: "gradient-accent"
 };
 
 type DurationFilter = "all" | "micro" | "short" | "medium" | "long" | "epic" | "cinematic";
@@ -86,40 +86,40 @@ type SortOption = "default" | "name" | "duration-asc" | "duration-desc" | "segme
 type GridMode = 2 | 3 | 1;
 
 /* ─── Improved Waveform ─── */
-function Waveform({ pattern, isActive, height = 40 }: { pattern: number[]; isActive: boolean; height?: number }) {
+function Waveform({ pattern, isActive, height = 40 }: {pattern: number[];isActive: boolean;height?: number;}) {
   const maxVal = Math.max(...pattern, 1);
   const totalDuration = pattern.reduce((s, v) => s + v, 0);
 
   return (
     <svg width="100%" height={height} viewBox={`0 0 ${totalDuration} ${height}`} preserveAspectRatio="none" className="rounded-md overflow-hidden">
       <rect width={totalDuration} height={height} fill="hsl(var(--secondary))" opacity="0.3" rx="2" />
-      {Array.from({ length: 3 }).map((_, i) => (
-        <line key={`g${i}`} x1={0} y1={(height / 4) * (i + 1)} x2={totalDuration} y2={(height / 4) * (i + 1)} stroke="hsl(var(--border))" strokeWidth={0.3} opacity={0.3} />
-      ))}
+      {Array.from({ length: 3 }).map((_, i) =>
+      <line key={`g${i}`} x1={0} y1={height / 4 * (i + 1)} x2={totalDuration} y2={height / 4 * (i + 1)} stroke="hsl(var(--border))" strokeWidth={0.3} opacity={0.3} />
+      )}
       {(() => {
         let x = 0;
         return pattern.map((val, i) => {
           const isVib = i % 2 === 0;
-          const barH = isVib ? Math.max(3, (val / maxVal) * (height - 6)) : 0;
-          const rect = isVib ? (
-            <rect
-              key={i}
-              x={x}
-              y={height - barH - 2}
-              width={Math.max(val, 1)}
-              height={barH}
-              rx={2}
-              fill="hsl(var(--primary))"
-              opacity={isActive ? 0.9 : 0.5}
-            />
-          ) : null;
+          const barH = isVib ? Math.max(3, val / maxVal * (height - 6)) : 0;
+          const rect = isVib ?
+          <rect
+            key={i}
+            x={x}
+            y={height - barH - 2}
+            width={Math.max(val, 1)}
+            height={barH}
+            rx={2}
+            fill="hsl(var(--primary))"
+            opacity={isActive ? 0.9 : 0.5} /> :
+
+          null;
           x += val;
           return rect;
         });
       })()}
       <line x1={0} y1={height - 1} x2={totalDuration} y2={height - 1} stroke="hsl(var(--border))" strokeWidth={0.5} opacity={0.4} />
-    </svg>
-  );
+    </svg>);
+
 }
 
 export default function HapticPlayground() {
@@ -141,7 +141,7 @@ export default function HapticPlayground() {
   const repeatRef = useRef<ReturnType<typeof setInterval>>();
   const sidebarScrollRef = useRef<HTMLDivElement>(null);
   const categoryTabsRef = useRef<HTMLDivElement>(null);
-  const [sidebarScrollState, setSidebarScrollState] = useState<{ atTop: boolean; atBottom: boolean }>({ atTop: true, atBottom: false });
+  const [sidebarScrollState, setSidebarScrollState] = useState<{atTop: boolean;atBottom: boolean;}>({ atTop: true, atBottom: false });
 
   const allPresets = getAllPresets();
   const categories = getAllCategories();
@@ -156,7 +156,7 @@ export default function HapticPlayground() {
         duration,
         segments: patternArray.length,
         code: typeof preset.pattern === "number" ? `navigator.vibrate(${preset.pattern})` : `navigator.vibrate([${preset.pattern.join(", ")}])`,
-        searchableText: `${preset.label} ${preset.description} ${preset.type}`.toLowerCase(),
+        searchableText: `${preset.label} ${preset.description} ${preset.type}`.toLowerCase()
       };
     });
   }, [allPresets]);
@@ -288,7 +288,7 @@ export default function HapticPlayground() {
   }, [trigger]);
 
   const toggleExpand = useCallback((type: string) => {
-    setExpandedPreset(prev => prev === type ? null : type);
+    setExpandedPreset((prev) => prev === type ? null : type);
     trigger("click" as any);
   }, [trigger]);
 
@@ -341,18 +341,18 @@ export default function HapticPlayground() {
                 <div
                   key={preset.type}
                   className={`relative rounded-xl border overflow-hidden transition-all duration-200 ${
-                    isActive
-                      ? "border-primary/50 shadow-lg shadow-primary/10"
-                      : "border-border/50 hover:border-primary/20"
-                  } bg-card`}
-                >
+                  isActive ?
+                  "border-primary/50 shadow-lg shadow-primary/10" :
+                  "border-border/50 hover:border-primary/20"} bg-card`
+                  }>
+                  
                   <button
                     onClick={() => handleTrigger(preset.type)}
-                    className="w-full p-3 pb-2 flex flex-col items-center gap-2 text-center active:scale-[0.98] transition-transform"
-                  >
-                    {isActive && (
-                      <div className={`absolute inset-0 m-auto w-8 h-8 rounded-full ${gradientClass} animate-ping`} />
-                    )}
+                    className="w-full p-3 pb-2 flex flex-col items-center gap-2 text-center active:scale-[0.98] transition-transform">
+                    
+                    {isActive &&
+                    <div className={`absolute inset-0 m-auto w-8 h-8 rounded-full ${gradientClass} animate-ping`} />
+                    }
                     <div className={`relative w-10 h-10 rounded-xl ${gradientClass} flex items-center justify-center ${isActive ? "vibrate-visual" : ""}`}>
                       <CatIcon className="w-5 h-5 text-primary-foreground" />
                     </div>
@@ -367,50 +367,50 @@ export default function HapticPlayground() {
                   <div className="flex items-center border-t border-border/30">
                     <button
                       onClick={() => toggleExpand(preset.type)}
-                      className="flex-1 flex items-center justify-center gap-1 py-2 text-[10px] text-muted-foreground hover:text-foreground transition-colors font-heading"
-                    >
+                      className="flex-1 flex items-center justify-center gap-1 py-2 text-[10px] text-muted-foreground hover:text-foreground transition-colors font-heading">
+                      
                       <Code2 className="w-3 h-3" />
                       Code
                       <ChevronDown className={`w-3 h-3 transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`} />
                     </button>
-                    {columnsPerRow !== 3 && (
-                      <>
+                    {columnsPerRow !== 3 &&
+                    <>
                         <div className="w-px h-4 bg-border/30" />
                         <button
-                          onClick={() => handleCopy(preset.type)}
-                          className="flex-1 flex items-center justify-center gap-1 py-2 text-[10px] text-muted-foreground hover:text-foreground transition-colors font-heading"
-                        >
+                        onClick={() => handleCopy(preset.type)}
+                        className="flex-1 flex items-center justify-center gap-1 py-2 text-[10px] text-muted-foreground hover:text-foreground transition-colors font-heading">
+                        
                           {copiedType === preset.type ? <Check className="w-3 h-3 text-success" /> : <Copy className="w-3 h-3" />}
                           {copiedType === preset.type ? "Copied" : "Copy"}
                         </button>
                       </>
-                    )}
+                    }
                   </div>
 
-                  {isActive && (
-                    <div
-                      className="absolute bottom-0 left-0 h-0.5 gradient-primary rounded-full"
-                      style={{
-                        width: repeatMode ? "100%" : "0%",
-                        transition: repeatMode ? "none" : "width 1.5s linear",
-                      }}
-                    />
-                  )}
-                </div>
-              );
+                  {isActive &&
+                  <div
+                    className="absolute bottom-0 left-0 h-0.5 gradient-primary rounded-full"
+                    style={{
+                      width: repeatMode ? "100%" : "0%",
+                      transition: repeatMode ? "none" : "width 1.5s linear"
+                    }} />
+
+                  }
+                </div>);
+
             })}
           </div>
 
           <AnimatePresence>
-            {expandedInRow && (
-              <motion.div
-                key={expandedInRow.type}
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: "auto", opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-                className="overflow-hidden mt-2 mb-1 rounded-xl border border-border bg-card"
-              >
+            {expandedInRow &&
+            <motion.div
+              key={expandedInRow.type}
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+              className="overflow-hidden mt-2 mb-1 rounded-xl border border-border bg-card">
+              
                 <div className="p-3 bg-foreground/[0.02]">
                   <div className="flex items-center justify-between gap-2 mb-2">
                     <div className="flex items-center gap-2">
@@ -418,9 +418,9 @@ export default function HapticPlayground() {
                       <span className="font-heading font-semibold text-xs text-foreground">{expandedInRow.label}</span>
                     </div>
                     <button
-                      onClick={() => handleCopy(expandedInRow.type)}
-                      className="flex items-center gap-1 h-6 px-2.5 rounded-md bg-secondary text-[10px] font-heading text-muted-foreground hover:text-foreground transition-colors"
-                    >
+                    onClick={() => handleCopy(expandedInRow.type)}
+                    className="flex items-center gap-1 h-6 px-2.5 rounded-md bg-secondary text-[10px] font-heading text-muted-foreground hover:text-foreground transition-colors">
+                    
                       {copiedType === expandedInRow.type ? <Check className="w-3 h-3 text-success" /> : <Copy className="w-3 h-3" />}
                       {copiedType === expandedInRow.type ? "Copied" : "Copy"}
                     </button>
@@ -433,28 +433,28 @@ export default function HapticPlayground() {
                   </div>
                 </div>
               </motion.div>
-            )}
+            }
           </AnimatePresence>
-        </div>
-      );
+        </div>);
+
     });
   }, [visiblePresets, columnsPerRow, activePattern, expandedPreset, copiedType, repeatMode, handleTrigger, toggleExpand, handleCopy]);
 
   return (
     <div className="w-full space-y-4">
-      {!isSupported && (
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="rounded-xl border border-warning/30 bg-warning/5 p-4 flex items-start gap-3"
-        >
+      {!isSupported &&
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        className="rounded-xl border border-warning/30 bg-warning/5 p-4 flex items-start gap-3">
+        
           <AlertTriangle className="w-5 h-5 text-warning shrink-0 mt-0.5" />
           <div>
             <p className="font-heading font-semibold text-foreground text-sm">Haptics not supported on this device</p>
             <p className="text-muted-foreground text-xs mt-1">Open on mobile to feel vibrations. Visual feedback is shown here.</p>
           </div>
         </motion.div>
-      )}
+      }
 
       {/* Search + Filter + Sidebar */}
       <div className="flex gap-2">
@@ -465,99 +465,99 @@ export default function HapticPlayground() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search patterns..."
-            className="w-full h-10 pl-10 pr-10 rounded-xl border border-border bg-card text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 font-body"
-          />
-          {searchQuery && (
-            <button onClick={() => setSearchQuery("")} className="absolute right-3 top-1/2 -translate-y-1/2">
+            className="w-full h-10 pl-10 pr-10 rounded-xl border border-border bg-card text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 font-body" />
+          
+          {searchQuery &&
+          <button onClick={() => setSearchQuery("")} className="absolute right-3 top-1/2 -translate-y-1/2">
               <X className="w-4 h-4 text-muted-foreground" />
             </button>
-          )}
+          }
         </div>
         <motion.button
           whileTap={{ scale: 0.92 }}
-          onClick={() => { setShowFilters(!showFilters); trigger("click" as any); }}
+          onClick={() => {setShowFilters(!showFilters);trigger("click" as any);}}
           className={`relative h-10 w-10 shrink-0 rounded-xl border flex items-center justify-center transition-all ${
-            showFilters || activeFilterCount > 0
-              ? "gradient-primary text-primary-foreground border-transparent shadow-md shadow-primary/20"
-              : "border-border bg-card text-muted-foreground hover:text-foreground"
-          }`}
-        >
+          showFilters || activeFilterCount > 0 ?
+          "gradient-primary text-primary-foreground border-transparent shadow-md shadow-primary/20" :
+          "border-border bg-card text-muted-foreground hover:text-foreground"}`
+          }>
+          
           <SlidersHorizontal className="w-4 h-4" />
-          {activeFilterCount > 0 && (
-            <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-info text-info-foreground text-[9px] font-bold flex items-center justify-center">
+          {activeFilterCount > 0 &&
+          <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-info text-info-foreground text-[9px] font-bold flex items-center justify-center">
               {activeFilterCount}
             </span>
-          )}
+          }
         </motion.button>
         <motion.button
           whileTap={{ scale: 0.92 }}
-          onClick={() => { setSidebarOpen(true); trigger("click" as any); }}
-          className="h-10 w-10 shrink-0 rounded-xl border border-border bg-card text-muted-foreground hover:text-foreground flex items-center justify-center transition-all"
-        >
+          onClick={() => {setSidebarOpen(true);trigger("click" as any);}}
+          className="h-10 w-10 shrink-0 rounded-xl border border-border bg-card text-muted-foreground hover:text-foreground flex items-center justify-center transition-all">
+          
           <PanelRightOpen className="w-4 h-4" />
         </motion.button>
       </div>
 
       {/* Category Sidebar Panel */}
       <AnimatePresence>
-        {sidebarOpen && (
-          <>
+        {sidebarOpen &&
+        <>
             {/* Backdrop */}
             <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="fixed inset-0 bg-background/40 z-50"
-              onClick={() => setSidebarOpen(false)}
-            />
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 bg-background/40 z-50"
+            onClick={() => setSidebarOpen(false)} />
+          
             {/* Panel — opens from left */}
             <motion.div
-              initial={{ x: "-100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "-100%" }}
-              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-              className="fixed top-0 left-0 h-full w-[280px] max-w-[85vw] bg-card border-r border-border z-50 flex flex-col shadow-2xl"
-              style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
-            >
+            initial={{ x: "-100%" }}
+            animate={{ x: 0 }}
+            exit={{ x: "-100%" }}
+            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+            className="fixed top-0 left-0 h-full w-[280px] max-w-[85vw] bg-card border-r border-border z-50 flex flex-col shadow-2xl"
+            style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}>
+            
               {/* Sidebar header — just close button */}
-              <div className="flex items-center justify-end px-4 h-12 border-b border-border shrink-0">
-                <button
-                  onClick={() => setSidebarOpen(false)}
-                  className="w-8 h-8 rounded-lg bg-secondary flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
+              
+
+
+
+
+
+
+            
 
               {/* Scrollable category list with fade edges */}
               <div className="relative flex-1 min-h-0">
                 {/* Top fade */}
                 <div
-                  className="absolute top-0 left-0 right-0 h-6 z-10 pointer-events-none transition-opacity duration-300"
-                  style={{
-                    opacity: sidebarScrollState.atTop ? 0 : 1,
-                    background: "linear-gradient(to bottom, hsl(var(--card)), transparent)",
-                  }}
-                />
+                className="absolute top-0 left-0 right-0 h-6 z-10 pointer-events-none transition-opacity duration-300"
+                style={{
+                  opacity: sidebarScrollState.atTop ? 0 : 1,
+                  background: "linear-gradient(to bottom, hsl(var(--card)), transparent)"
+                }} />
+              
 
                 <div
-                  ref={sidebarScrollRef}
-                  onScroll={handleSidebarScroll}
-                  className="h-full overflow-y-auto scrollbar-hide px-3 py-3 space-y-1"
-                >
+                ref={sidebarScrollRef}
+                onScroll={handleSidebarScroll}
+                className="h-full overflow-y-auto scrollbar-hide px-3 py-3 space-y-1">
+                
                   {/* All */}
                   <button
-                    onClick={() => { handleSidebarSelect("all"); }}
-                    className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-all ${
-                      selectedCategory === "all"
-                        ? "gradient-primary text-primary-foreground shadow-md shadow-primary/20"
-                        : "hover:bg-secondary text-foreground"
-                    }`}
-                  >
+                  onClick={() => {handleSidebarSelect("all");}}
+                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-all ${
+                  selectedCategory === "all" ?
+                  "gradient-primary text-primary-foreground shadow-md shadow-primary/20" :
+                  "hover:bg-secondary text-foreground"}`
+                  }>
+                  
                     <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
-                      selectedCategory === "all" ? "bg-primary-foreground/20" : "bg-secondary"
-                    }`}>
+                  selectedCategory === "all" ? "bg-primary-foreground/20" : "bg-secondary"}`
+                  }>
                       <Layers className="w-4 h-4" />
                     </div>
                     <div className="flex-1 min-w-0">
@@ -566,30 +566,30 @@ export default function HapticPlayground() {
                         {allPresets.length} patterns
                       </span>
                     </div>
-                    {selectedCategory === "all" && (
-                      <div className="w-2 h-2 rounded-full bg-primary-foreground shrink-0" />
-                    )}
+                    {selectedCategory === "all" &&
+                  <div className="w-2 h-2 rounded-full bg-primary-foreground shrink-0" />
+                  }
                   </button>
 
-                  {categories.map(cat => {
-                    const Icon = categoryIcons[cat];
-                    const count = categoryCounts[cat] ?? 0;
-                    const isActive = selectedCategory === cat;
-                    const gradientClass = categoryColors[cat];
+                  {categories.map((cat) => {
+                  const Icon = categoryIcons[cat];
+                  const count = categoryCounts[cat] ?? 0;
+                  const isActive = selectedCategory === cat;
+                  const gradientClass = categoryColors[cat];
 
-                    return (
-                      <button
-                        key={cat}
-                        onClick={() => { handleSidebarSelect(cat); }}
-                        className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-all ${
-                          isActive
-                            ? "gradient-primary text-primary-foreground shadow-md shadow-primary/20"
-                            : "hover:bg-secondary text-foreground"
-                        }`}
-                      >
+                  return (
+                    <button
+                      key={cat}
+                      onClick={() => {handleSidebarSelect(cat);}}
+                      className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-all ${
+                      isActive ?
+                      "gradient-primary text-primary-foreground shadow-md shadow-primary/20" :
+                      "hover:bg-secondary text-foreground"}`
+                      }>
+                      
                         <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
-                          isActive ? "bg-primary-foreground/20" : gradientClass
-                        }`}>
+                      isActive ? "bg-primary-foreground/20" : gradientClass}`
+                      }>
                           <Icon className={`w-4 h-4 ${isActive ? "" : "text-primary-foreground"}`} />
                         </div>
                         <div className="flex-1 min-w-0">
@@ -598,51 +598,51 @@ export default function HapticPlayground() {
                             {count} pattern{count !== 1 ? "s" : ""}
                           </span>
                         </div>
-                        {isActive && (
-                          <div className="w-2 h-2 rounded-full bg-primary-foreground shrink-0" />
-                        )}
-                      </button>
-                    );
-                  })}
+                        {isActive &&
+                      <div className="w-2 h-2 rounded-full bg-primary-foreground shrink-0" />
+                      }
+                      </button>);
+
+                })}
                 </div>
 
                 {/* Bottom fade */}
                 <div
-                  className="absolute bottom-0 left-0 right-0 h-6 z-10 pointer-events-none transition-opacity duration-300"
-                  style={{
-                    opacity: sidebarScrollState.atBottom ? 0 : 1,
-                    background: "linear-gradient(to top, hsl(var(--card)), transparent)",
-                  }}
-                />
+                className="absolute bottom-0 left-0 right-0 h-6 z-10 pointer-events-none transition-opacity duration-300"
+                style={{
+                  opacity: sidebarScrollState.atBottom ? 0 : 1,
+                  background: "linear-gradient(to top, hsl(var(--card)), transparent)"
+                }} />
+              
               </div>
             </motion.div>
           </>
-        )}
+        }
       </AnimatePresence>
 
       {/* Filter Panel */}
       <AnimatePresence>
-      {showFilters && (
+      {showFilters &&
         <motion.div
           initial={{ height: 0, opacity: 0 }}
           animate={{ height: "auto", opacity: 1 }}
           exit={{ height: 0, opacity: 0 }}
           transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-          className="overflow-hidden"
-        >
+          className="overflow-hidden">
+          
         <div className="rounded-xl border border-border bg-card p-4 space-y-4">
           {/* Duration */}
           <div>
             <div className="flex items-center justify-between gap-2">
               <span className="text-[10px] font-heading font-semibold text-muted-foreground uppercase tracking-wider">Duration</span>
-              {activeFilterCount > 0 && (
+              {activeFilterCount > 0 &&
                 <button
                   onClick={clearFilters}
-                  className="text-[10px] font-heading font-semibold text-destructive hover:underline"
-                >
+                  className="text-[10px] font-heading font-semibold text-destructive hover:underline">
+                  
                   Clear all filters
                 </button>
-              )}
+                }
             </div>
             <div className="flex flex-wrap gap-1.5 mt-2">
               {([
@@ -652,20 +652,20 @@ export default function HapticPlayground() {
                 { value: "medium", label: "Medium (300-700ms)" },
                 { value: "long", label: "Long (0.7-1.5s)" },
                 { value: "epic", label: "Epic (1.5-4s)" },
-                { value: "cinematic", label: "Cinematic (4s+)" },
-              ] as { value: DurationFilter; label: string }[]).map(opt => (
+                { value: "cinematic", label: "Cinematic (4s+)" }] as
+                {value: DurationFilter;label: string;}[]).map((opt) =>
                 <button
                   key={opt.value}
-                  onClick={() => { setDurationFilter(opt.value); trigger("click" as any); }}
+                  onClick={() => {setDurationFilter(opt.value);trigger("click" as any);}}
                   className={`h-7 px-3 rounded-lg text-[10px] font-heading font-semibold transition-all ${
-                    durationFilter === opt.value
-                      ? "gradient-primary text-primary-foreground shadow-sm"
-                      : "bg-secondary text-muted-foreground hover:text-foreground"
-                  }`}
-                >
+                  durationFilter === opt.value ?
+                  "gradient-primary text-primary-foreground shadow-sm" :
+                  "bg-secondary text-muted-foreground hover:text-foreground"}`
+                  }>
+                  
                   {opt.label}
                 </button>
-              ))}
+                )}
             </div>
           </div>
 
@@ -679,20 +679,20 @@ export default function HapticPlayground() {
                 { value: "moderate", label: "Moderate (4-8)" },
                 { value: "complex", label: "Complex (9-15)" },
                 { value: "ultra", label: "Ultra (16-28)" },
-                { value: "extreme", label: "Extreme (29+)" },
-              ] as { value: ComplexityFilter; label: string }[]).map(opt => (
+                { value: "extreme", label: "Extreme (29+)" }] as
+                {value: ComplexityFilter;label: string;}[]).map((opt) =>
                 <button
                   key={opt.value}
-                  onClick={() => { setComplexityFilter(opt.value); trigger("click" as any); }}
+                  onClick={() => {setComplexityFilter(opt.value);trigger("click" as any);}}
                   className={`h-7 px-3 rounded-lg text-[10px] font-heading font-semibold transition-all ${
-                    complexityFilter === opt.value
-                      ? "gradient-primary text-primary-foreground shadow-sm"
-                      : "bg-secondary text-muted-foreground hover:text-foreground"
-                  }`}
-                >
+                  complexityFilter === opt.value ?
+                  "gradient-primary text-primary-foreground shadow-sm" :
+                  "bg-secondary text-muted-foreground hover:text-foreground"}`
+                  }>
+                  
                   {opt.label}
                 </button>
-              ))}
+                )}
             </div>
           </div>
 
@@ -705,58 +705,58 @@ export default function HapticPlayground() {
                 { value: "name", label: "Name (A-Z)" },
                 { value: "duration-asc", label: "Duration ↑" },
                 { value: "duration-desc", label: "Duration ↓" },
-                { value: "segments", label: "Most Segments" },
-              ] as { value: SortOption; label: string }[]).map(opt => (
+                { value: "segments", label: "Most Segments" }] as
+                {value: SortOption;label: string;}[]).map((opt) =>
                 <button
                   key={opt.value}
-                  onClick={() => { setSortOption(opt.value); trigger("click" as any); }}
+                  onClick={() => {setSortOption(opt.value);trigger("click" as any);}}
                   className={`h-7 px-3 rounded-lg text-[10px] font-heading font-semibold transition-all ${
-                    sortOption === opt.value
-                      ? "gradient-primary text-primary-foreground shadow-sm"
-                      : "bg-secondary text-muted-foreground hover:text-foreground"
-                  }`}
-                >
+                  sortOption === opt.value ?
+                  "gradient-primary text-primary-foreground shadow-sm" :
+                  "bg-secondary text-muted-foreground hover:text-foreground"}`
+                  }>
+                  
                   {opt.label}
                 </button>
-              ))}
+                )}
             </div>
           </div>
         </div>
         </motion.div>
-      )}
+        }
       </AnimatePresence>
 
       {/* Category Tabs */}
       <div ref={categoryTabsRef} className="flex gap-2 overflow-x-auto pb-2 scrollbar-thin -mx-1 px-1">
         <motion.button
           whileTap={{ scale: 0.95 }}
-          onClick={() => { setSelectedCategory("all"); trigger("click" as any); }}
+          onClick={() => {setSelectedCategory("all");trigger("click" as any);}}
           className={`shrink-0 h-9 px-4 rounded-xl font-heading font-semibold text-xs transition-all ${
-            selectedCategory === "all"
-              ? "gradient-primary text-primary-foreground shadow-md shadow-primary/20"
-              : "bg-secondary text-muted-foreground hover:text-foreground"
-          }`}
-        >
+          selectedCategory === "all" ?
+          "gradient-primary text-primary-foreground shadow-md shadow-primary/20" :
+          "bg-secondary text-muted-foreground hover:text-foreground"}`
+          }>
+          
           All ({allPresets.length})
         </motion.button>
-        {categories.map(cat => {
+        {categories.map((cat) => {
           const Icon = categoryIcons[cat];
           const count = categoryCounts[cat] ?? 0;
           return (
             <motion.button
               key={cat}
               whileTap={{ scale: 0.95 }}
-              onClick={() => { setSelectedCategory(cat); trigger("click" as any); }}
+              onClick={() => {setSelectedCategory(cat);trigger("click" as any);}}
               className={`shrink-0 h-9 px-3 rounded-xl font-heading font-semibold text-xs transition-all flex items-center gap-1.5 ${
-                selectedCategory === cat
-                  ? "gradient-primary text-primary-foreground shadow-md shadow-primary/20"
-                  : "bg-secondary text-muted-foreground hover:text-foreground"
-              }`}
-            >
+              selectedCategory === cat ?
+              "gradient-primary text-primary-foreground shadow-md shadow-primary/20" :
+              "bg-secondary text-muted-foreground hover:text-foreground"}`
+              }>
+              
               <Icon className="w-3.5 h-3.5" />
               {getCategoryLabel(cat)} ({count})
-            </motion.button>
-          );
+            </motion.button>);
+
         })}
       </div>
 
@@ -776,11 +776,11 @@ export default function HapticPlayground() {
               trigger("toggle-on" as any);
             }}
             className={`flex items-center gap-1.5 h-8 px-3 rounded-lg text-[10px] font-heading font-semibold transition-all ${
-              repeatMode
-                ? "gradient-primary text-primary-foreground shadow-sm"
-                : "bg-secondary text-muted-foreground hover:text-foreground"
-            }`}
-          >
+            repeatMode ?
+            "gradient-primary text-primary-foreground shadow-sm" :
+            "bg-secondary text-muted-foreground hover:text-foreground"}`
+            }>
+            
             <Repeat className="w-3.5 h-3.5" />
             {repeatMode ? "Repeat ON" : "Repeat"}
           </button>
@@ -791,26 +791,26 @@ export default function HapticPlayground() {
               trigger("click" as any);
             }}
             className={`flex items-center justify-center w-8 h-8 rounded-lg transition-all ${
-              gridMode !== 2
-                ? "gradient-primary text-primary-foreground shadow-sm"
-                : "bg-secondary text-muted-foreground hover:text-foreground"
-            }`}
-          >
+            gridMode !== 2 ?
+            "gradient-primary text-primary-foreground shadow-sm" :
+            "bg-secondary text-muted-foreground hover:text-foreground"}`
+            }>
+            
             {gridMode === 2 ? <Grid2X2 className="w-4 h-4" /> : gridMode === 3 ? <Grid3X3 className="w-4 h-4" /> : <LayoutList className="w-4 h-4" />}
           </button>
 
-          {activePattern && repeatMode && (
-            <motion.button
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              whileTap={{ scale: 0.9 }}
-              onClick={stopRepeat}
-              className="flex items-center gap-1.5 h-8 px-3 rounded-lg bg-destructive text-destructive-foreground text-[10px] font-heading font-semibold"
-            >
+          {activePattern && repeatMode &&
+          <motion.button
+            initial={{ scale: 0 }}
+            animate={{ scale: 1 }}
+            whileTap={{ scale: 0.9 }}
+            onClick={stopRepeat}
+            className="flex items-center gap-1.5 h-8 px-3 rounded-lg bg-destructive text-destructive-foreground text-[10px] font-heading font-semibold">
+            
               <Square className="w-3 h-3" />
               Stop
             </motion.button>
-          )}
+          }
         </div>
       </div>
 
@@ -819,29 +819,29 @@ export default function HapticPlayground() {
         {renderedPresetRows}
       </div>
 
-      {presetCount > visibleCount && (
-        <div className="flex justify-center pt-1">
+      {presetCount > visibleCount &&
+      <div className="flex justify-center pt-1">
           <button
-            onClick={() => setVisibleCount((prev) => prev + 120)}
-            className="h-9 px-4 rounded-xl bg-secondary text-foreground text-xs font-heading font-semibold hover:bg-secondary/80 transition-colors"
-          >
+          onClick={() => setVisibleCount((prev) => prev + 120)}
+          className="h-9 px-4 rounded-xl bg-secondary text-foreground text-xs font-heading font-semibold hover:bg-secondary/80 transition-colors">
+          
             Show 120 More
           </button>
         </div>
-      )}
+      }
 
-      {filteredPresets.length === 0 && (
-        <div className="text-center py-12">
+      {filteredPresets.length === 0 &&
+      <div className="text-center py-12">
           <Search className="w-8 h-8 text-muted-foreground/30 mx-auto mb-3" />
           <p className="font-heading font-semibold text-muted-foreground text-sm">No patterns found</p>
           <p className="text-xs text-muted-foreground/60 mt-1">Try a different search, category, or filter</p>
-          {activeFilterCount > 0 && (
-            <button onClick={clearFilters} className="mt-3 text-xs font-heading font-semibold text-primary hover:underline">
+          {activeFilterCount > 0 &&
+        <button onClick={clearFilters} className="mt-3 text-xs font-heading font-semibold text-primary hover:underline">
               Clear all filters
             </button>
-          )}
+        }
         </div>
-      )}
-    </div>
-  );
+      }
+    </div>);
+
 }
