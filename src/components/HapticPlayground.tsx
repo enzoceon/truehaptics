@@ -519,7 +519,7 @@ export default function HapticPlayground() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="fixed inset-0 bg-black/50 backdrop-blur-[2px] z-[60]"
+            className="fixed inset-0 bg-black/50 backdrop-blur-[2px] z-[90]"
             onClick={() => setSidebarOpen(false)} />
           
             {/* Panel — opens from left, true fullscreen */}
