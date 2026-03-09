@@ -8,6 +8,12 @@ import { colossusPresets } from "./haptics-colossus";
 import { boostPresets } from "./haptics-boost";
 import { titanPresets } from "./haptics-titan";
 import { zenithPresets } from "./haptics-zenith";
+import { phantomPresets } from "./haptics-phantom";
+import { novaPresets } from "./haptics-nova";
+import { vortexPresets } from "./haptics-vortex";
+import { eclipsePresets } from "./haptics-eclipse";
+import { genesisPresets } from "./haptics-genesis";
+import { astralPresets } from "./haptics-astral";
 
 export type HapticCategory =
   | "basic"
