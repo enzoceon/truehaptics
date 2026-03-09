@@ -8,6 +8,12 @@ import { colossusPresets } from "./haptics-colossus";
 import { boostPresets } from "./haptics-boost";
 import { titanPresets } from "./haptics-titan";
 import { zenithPresets } from "./haptics-zenith";
+import { phantomPresets } from "./haptics-phantom";
+import { novaPresets } from "./haptics-nova";
+import { vortexPresets } from "./haptics-vortex";
+import { eclipsePresets } from "./haptics-eclipse";
+import { genesisPresets } from "./haptics-genesis";
+import { astralPresets } from "./haptics-astral";
 
 export type HapticCategory =
   | "basic"
@@ -42,7 +48,35 @@ export type HapticCategory =
   | "apocalypse"
   | "symphony"
   | "warfare"
-  | "dimension";
+  | "dimension"
+  | "aurora"
+  | "crystal"
+  | "ocean_deep"
+  | "volcanic"
+  | "quantum"
+  | "tribal"
+  | "arctic"
+  | "jungle"
+  | "steampunk"
+  | "underwater"
+  | "cyberpunk"
+  | "desert"
+  | "gravity"
+  | "elemental"
+  | "clockwork"
+  | "primal"
+  | "samurai"
+  | "alchemy"
+  | "noir"
+  | "carnival"
+  | "ancient"
+  | "dream"
+  | "forge"
+  | "tempest"
+  | "neon"
+  | "tectonic"
+  | "orchestral"
+  | "martial";
 
 export type HapticType = string;
 
@@ -582,7 +616,7 @@ const basePresets: HapticPreset[] = [
   { type: "horror-grave", label: "Grave Dig", category: "horror", pattern: [25, 50, 20, 50, 25, 50, 20, 50, 25, 50, 20, 50, 25], description: "Digging a grave" },
 ];
 
-const presets: HapticPreset[] = [...basePresets, ...extendedPresets, ...ultraPresets, ...megaPresets, ...extraordinaryPresets, ...apexPresets, ...emojiExtraPresets, ...colossusPresets, ...boostPresets, ...titanPresets, ...zenithPresets];
+const presets: HapticPreset[] = [...basePresets, ...extendedPresets, ...ultraPresets, ...megaPresets, ...extraordinaryPresets, ...apexPresets, ...emojiExtraPresets, ...colossusPresets, ...boostPresets, ...titanPresets, ...zenithPresets, ...phantomPresets, ...novaPresets, ...vortexPresets, ...eclipsePresets, ...genesisPresets, ...astralPresets];
 
 // Build lookup maps
 const presetMap = new Map<string, HapticPreset>();
@@ -654,39 +688,17 @@ export function getPresetsByCategory(category: HapticCategory): HapticPreset[] {
 
 export function getAllCategories(): HapticCategory[] {
   return [
-    "basic",
-    "ui",
-    "alerts",
-    "gestures",
-    "rhythms",
-    "effects",
-    "music",
-    "games",
-    "communication",
-    "nature",
-    "mechanical",
-    "navigation",
-    "songs",
-    "cinematic",
-    "retro",
-    "wellness",
-    "sports",
-    "dance",
-    "weather",
-    "emoji",
-    "sci_fi",
-    "horror",
-    "biometric",
-    "productivity",
-    "transport",
-    "space",
-    "festival",
-    "mythic",
-    "odyssey",
-    "apocalypse",
-    "symphony",
-    "warfare",
-    "dimension",
+    "basic", "ui", "alerts", "gestures", "rhythms", "effects", "music", "games",
+    "communication", "nature", "mechanical", "navigation", "songs", "cinematic",
+    "retro", "wellness", "sports", "dance", "weather", "emoji", "sci_fi", "horror",
+    "biometric", "productivity", "transport", "space", "festival", "mythic",
+    "odyssey", "apocalypse", "symphony", "warfare", "dimension",
+    "aurora", "crystal", "ocean_deep", "volcanic", "quantum", "tribal", "arctic", "jungle",
+    "steampunk", "underwater", "cyberpunk", "desert",
+    "gravity", "elemental", "clockwork", "primal",
+    "samurai", "alchemy", "noir", "carnival",
+    "ancient", "dream", "forge", "tempest",
+    "neon", "tectonic", "orchestral", "martial",
   ];
 }
 
@@ -725,6 +737,34 @@ export function getCategoryLabel(cat: HapticCategory): string {
     symphony: "Symphony",
     warfare: "Warfare",
     dimension: "Dimension",
+    aurora: "Aurora",
+    crystal: "Crystal",
+    ocean_deep: "Ocean Deep",
+    volcanic: "Volcanic",
+    quantum: "Quantum",
+    tribal: "Tribal",
+    arctic: "Arctic",
+    jungle: "Jungle",
+    steampunk: "Steampunk",
+    underwater: "Underwater",
+    cyberpunk: "Cyberpunk",
+    desert: "Desert",
+    gravity: "Gravity",
+    elemental: "Elemental",
+    clockwork: "Clockwork",
+    primal: "Primal",
+    samurai: "Samurai",
+    alchemy: "Alchemy",
+    noir: "Noir",
+    carnival: "Carnival",
+    ancient: "Ancient",
+    dream: "Dream",
+    forge: "Forge",
+    tempest: "Tempest",
+    neon: "Neon",
+    tectonic: "Tectonic",
+    orchestral: "Orchestral",
+    martial: "Martial Arts",
   };
   return labels[cat];
 }
