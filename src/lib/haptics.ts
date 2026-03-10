@@ -14,6 +14,10 @@ import { vortexPresets } from "./haptics-vortex";
 import { eclipsePresets } from "./haptics-eclipse";
 import { genesisPresets } from "./haptics-genesis";
 import { astralPresets } from "./haptics-astral";
+import { celestialPresets } from "./haptics-celestial";
+import { infernoPresets } from "./haptics-inferno";
+import { mythicalPresets } from "./haptics-mythical";
+import { prismPresets } from "./haptics-prism";
 
 export type HapticCategory =
   | "basic"
@@ -76,7 +80,35 @@ export type HapticCategory =
   | "neon"
   | "tectonic"
   | "orchestral"
-  | "martial";
+  | "martial"
+  | "ritual"
+  | "solar"
+  | "lunar"
+  | "zen"
+  | "gothic"
+  | "viking"
+  | "pixel"
+  | "synthwave"
+  | "monsoon"
+  | "avalanche"
+  | "nebula_core"
+  | "cosmos"
+  | "hologram"
+  | "meridian"
+  | "chrome"
+  | "ember"
+  | "silk"
+  | "dragon"
+  | "pirate"
+  | "typhoon"
+  | "cipher"
+  | "wraith"
+  | "origami"
+  | "magnet"
+  | "safari_wild"
+  | "spectrum_vis"
+  | "matrix_dig"
+  | "blueprint";
 
 export type HapticType = string;
 
