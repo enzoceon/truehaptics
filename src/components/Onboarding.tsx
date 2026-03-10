@@ -91,7 +91,7 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
             transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
             className="flex flex-col items-center text-center max-w-sm"
           >
-            <div className={`w-24 h-24 rounded-3xl ${slide.gradient} flex items-center justify-center mb-8 shadow-lg`}>
+            <div className={`w-24 h-24 rounded-xl ${slide.gradient} flex items-center justify-center mb-8 shadow-lg`}>
               <slide.icon className="w-12 h-12 text-primary-foreground" />
             </div>
             <h2 className="font-heading text-2xl sm:text-3xl font-bold text-foreground leading-tight">
