@@ -731,6 +731,11 @@ export function getAllCategories(): HapticCategory[] {
     "samurai", "alchemy", "noir", "carnival",
     "ancient", "dream", "forge", "tempest",
     "neon", "tectonic", "orchestral", "martial",
+    "ritual", "solar", "lunar", "zen", "gothic", "viking",
+    "pixel", "synthwave", "monsoon", "avalanche", "nebula_core", "cosmos",
+    "hologram", "meridian", "chrome", "ember", "silk", "dragon",
+    "pirate", "typhoon", "cipher", "wraith", "origami", "magnet",
+    "safari_wild", "spectrum_vis", "matrix_dig", "blueprint",
   ];
 }
 
