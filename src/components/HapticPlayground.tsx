@@ -1007,7 +1007,7 @@ export default function HapticPlayground() {
           onClick={() => setVisibleCount((prev) => prev + 120)}
           className="h-9 px-4 rounded-xl bg-secondary text-foreground text-xs font-heading font-semibold hover:bg-secondary/80 transition-colors">
           
-            Show 120 More
+            Show {Math.min(120, presetCount - visibleCount)} More
           </button>
         </div>
       }
