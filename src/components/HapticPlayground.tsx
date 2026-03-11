@@ -746,7 +746,7 @@ export default function HapticPlayground() {
                         {selectedCategory === "all" && <div className="w-2 h-2 rounded-full bg-primary-foreground shrink-0" />}
                       </button>
 
-                      {categories.map((cat) => {
+                      {categories.map((cat, catIdx) => {
                         const Icon = categoryIcons[cat];
                         const count = categoryCounts[cat] ?? 0;
                         const isActive = selectedCategory === cat;
@@ -764,6 +764,7 @@ export default function HapticPlayground() {
                                 : "hover:bg-secondary text-foreground"
                             }`}
                           >
+                            <span className={`text-[10px] font-heading font-bold w-5 text-center shrink-0 ${isActive ? "text-primary-foreground/70" : "text-muted-foreground/50"}`}>{catIdx + 1}</span>
                             <div
                               className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
                                 isActive
