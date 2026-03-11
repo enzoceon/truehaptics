@@ -67,8 +67,8 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
       {/* Top bar with logo and skip */}
       <div className="flex items-center justify-between px-5 pt-5">
         <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg gradient-primary flex items-center justify-center">
-            <Vibrate className="w-3.5 h-3.5 text-primary-foreground" />
+          <div className="w-7 h-7 rounded-[8px] gradient-primary flex items-center justify-center">
+            <Activity className="w-3.5 h-3.5 text-primary-foreground" />
           </div>
           <span className="font-heading font-bold text-foreground text-sm">TrueHaptics</span>
         </div>
