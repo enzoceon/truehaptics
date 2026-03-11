@@ -631,7 +631,7 @@ export default function HapticPlayground() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search patterns..."
-            className="w-full h-10 pl-10 pr-10 rounded-xl border border-border bg-card text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 font-body" />
+            className="w-full h-10 pl-10 pr-10 rounded-xl border border-border bg-card text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 font-body truncate" />
           
           {searchQuery &&
           <button onClick={() => setSearchQuery("")} className="absolute right-3 top-1/2 -translate-y-1/2">
