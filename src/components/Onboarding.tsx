@@ -6,7 +6,7 @@ import { useTheme } from "@/hooks/useTheme";
 
 const slides = [
   {
-    icon: Vibrate,
+    icon: Activity,
     gradient: "gradient-primary",
     title: "Welcome to TrueHaptics",
     desc: "The ultimate haptic feedback playground for the mobile web. Feel every pattern, build your own, ship it to production.",
