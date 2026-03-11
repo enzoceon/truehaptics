@@ -631,7 +631,7 @@ export default function HapticPlayground() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search patterns..."
-            className="w-full h-10 pl-10 pr-10 rounded-xl border border-border bg-card text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 font-body" />
+            className="w-full h-10 pl-10 pr-10 rounded-xl border border-border bg-card text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 font-body truncate" />
           
           {searchQuery &&
           <button onClick={() => setSearchQuery("")} className="absolute right-3 top-1/2 -translate-y-1/2">
@@ -746,7 +746,7 @@ export default function HapticPlayground() {
                         {selectedCategory === "all" && <div className="w-2 h-2 rounded-full bg-primary-foreground shrink-0" />}
                       </button>
 
-                      {categories.map((cat) => {
+                      {categories.map((cat, catIdx) => {
                         const Icon = categoryIcons[cat];
                         const count = categoryCounts[cat] ?? 0;
                         const isActive = selectedCategory === cat;
@@ -764,6 +764,7 @@ export default function HapticPlayground() {
                                 : "hover:bg-secondary text-foreground"
                             }`}
                           >
+                            <span className={`text-[10px] font-heading font-bold w-5 text-center shrink-0 ${isActive ? "text-primary-foreground/70" : "text-muted-foreground/50"}`}>{catIdx + 1}</span>
                             <div
                               className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
                                 isActive
@@ -1007,7 +1008,7 @@ export default function HapticPlayground() {
           onClick={() => setVisibleCount((prev) => prev + 120)}
           className="h-9 px-4 rounded-xl bg-secondary text-foreground text-xs font-heading font-semibold hover:bg-secondary/80 transition-colors">
           
-            Show 120 More
+            Show {Math.min(120, presetCount - visibleCount)} More
           </button>
         </div>
       }
