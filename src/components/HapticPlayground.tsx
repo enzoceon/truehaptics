@@ -110,6 +110,19 @@ const categoryIcons: Record<HapticCategory, typeof Zap> = {
   spectrum_vis: Sparkles,
   matrix_dig: Grid3X3,
   blueprint: BookOpen,
+  voltage: Zap,
+  velocity: ArrowRight,
+  aurora_wave: Sparkles,
+  mercury: Droplets,
+  glacier: Cloud,
+  labyrinth: Compass,
+  kinetic: Cog,
+  fractal: Grid3X3,
+  textile: Layers,
+  sonar: Waves,
+  calligraphy: BookOpen,
+  mosaic: Grid2X2,
+  pendulum: Clock,
 };
 
 const categoryColors: Record<HapticCategory, string> = {
