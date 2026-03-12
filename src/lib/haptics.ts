@@ -863,6 +863,8 @@ export function getCategoryLabel(cat: HapticCategory): string {
     textile: "Textile",
     sonar: "Sonar",
     calligraphy: "Calligraphy",
+    mosaic: "Mosaic",
+    pendulum: "Pendulum",
   };
   return labels[cat];
 }
