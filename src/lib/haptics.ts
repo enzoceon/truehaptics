@@ -751,6 +751,10 @@ export function getAllCategories(): HapticCategory[] {
     "hologram", "meridian", "chrome", "ember", "silk", "dragon",
     "pirate", "typhoon", "cipher", "wraith", "origami", "magnet",
     "safari_wild", "spectrum_vis", "matrix_dig", "blueprint",
+    "voltage", "velocity", "aurora_wave",
+    "mercury", "glacier", "labyrinth",
+    "kinetic", "fractal",
+    "textile", "sonar", "calligraphy",
   ];
 }
 
