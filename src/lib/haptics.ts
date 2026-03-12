@@ -757,6 +757,7 @@ export function getAllCategories(): HapticCategory[] {
     "mercury", "glacier", "labyrinth",
     "kinetic", "fractal",
     "textile", "sonar", "calligraphy",
+    "mosaic", "pendulum",
   ];
 }
 
