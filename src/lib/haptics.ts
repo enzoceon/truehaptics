@@ -18,6 +18,10 @@ import { celestialPresets } from "./haptics-celestial";
 import { infernoPresets } from "./haptics-inferno";
 import { mythicalPresets } from "./haptics-mythical";
 import { prismPresets } from "./haptics-prism";
+import { omegaPresets } from "./haptics-omega";
+import { apex2Presets } from "./haptics-apex2";
+import { horizonPresets } from "./haptics-horizon";
+import { nexusPresets } from "./haptics-nexus";
 
 export type HapticCategory =
   | "basic"
@@ -108,7 +112,18 @@ export type HapticCategory =
   | "safari_wild"
   | "spectrum_vis"
   | "matrix_dig"
-  | "blueprint";
+  | "blueprint"
+  | "voltage"
+  | "velocity"
+  | "aurora_wave"
+  | "mercury"
+  | "glacier"
+  | "labyrinth"
+  | "kinetic"
+  | "fractal"
+  | "textile"
+  | "sonar"
+  | "calligraphy";
 
 export type HapticType = string;
 
