@@ -110,6 +110,19 @@ const categoryIcons: Record<HapticCategory, typeof Zap> = {
   spectrum_vis: Sparkles,
   matrix_dig: Grid3X3,
   blueprint: BookOpen,
+  voltage: Zap,
+  velocity: ArrowRight,
+  aurora_wave: Sparkles,
+  mercury: Droplets,
+  glacier: Cloud,
+  labyrinth: Compass,
+  kinetic: Cog,
+  fractal: Grid3X3,
+  textile: Layers,
+  sonar: Waves,
+  calligraphy: BookOpen,
+  mosaic: Grid2X2,
+  pendulum: Clock,
 };
 
 const categoryColors: Record<HapticCategory, string> = {
@@ -202,6 +215,19 @@ const categoryColors: Record<HapticCategory, string> = {
   spectrum_vis: "gradient-accent",
   matrix_dig: "gradient-primary",
   blueprint: "gradient-info",
+  voltage: "gradient-warning",
+  velocity: "gradient-accent",
+  aurora_wave: "gradient-success",
+  mercury: "gradient-primary",
+  glacier: "gradient-info",
+  labyrinth: "gradient-accent",
+  kinetic: "gradient-warning",
+  fractal: "gradient-primary",
+  textile: "gradient-success",
+  sonar: "gradient-info",
+  calligraphy: "gradient-accent",
+  mosaic: "gradient-warning",
+  pendulum: "gradient-primary",
 };
 
 type DurationFilter = "all" | "micro" | "short" | "medium" | "long" | "epic" | "cinematic";

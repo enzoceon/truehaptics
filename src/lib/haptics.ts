@@ -18,6 +18,10 @@ import { celestialPresets } from "./haptics-celestial";
 import { infernoPresets } from "./haptics-inferno";
 import { mythicalPresets } from "./haptics-mythical";
 import { prismPresets } from "./haptics-prism";
+import { omegaPresets } from "./haptics-omega";
+import { apex2Presets } from "./haptics-apex2";
+import { horizonPresets } from "./haptics-horizon";
+import { nexusPresets } from "./haptics-nexus";
 
 export type HapticCategory =
   | "basic"
@@ -108,7 +112,20 @@ export type HapticCategory =
   | "safari_wild"
   | "spectrum_vis"
   | "matrix_dig"
-  | "blueprint";
+  | "blueprint"
+  | "voltage"
+  | "velocity"
+  | "aurora_wave"
+  | "mercury"
+  | "glacier"
+  | "labyrinth"
+  | "kinetic"
+  | "fractal"
+  | "textile"
+  | "sonar"
+  | "calligraphy"
+  | "mosaic"
+  | "pendulum";
 
 export type HapticType = string;
 
@@ -648,7 +665,7 @@ const basePresets: HapticPreset[] = [
   { type: "horror-grave", label: "Grave Dig", category: "horror", pattern: [25, 50, 20, 50, 25, 50, 20, 50, 25, 50, 20, 50, 25], description: "Digging a grave" },
 ];
 
-const presets: HapticPreset[] = [...basePresets, ...extendedPresets, ...ultraPresets, ...megaPresets, ...extraordinaryPresets, ...apexPresets, ...emojiExtraPresets, ...colossusPresets, ...boostPresets, ...titanPresets, ...zenithPresets, ...phantomPresets, ...novaPresets, ...vortexPresets, ...eclipsePresets, ...genesisPresets, ...astralPresets, ...celestialPresets, ...infernoPresets, ...mythicalPresets, ...prismPresets];
+const presets: HapticPreset[] = [...basePresets, ...extendedPresets, ...ultraPresets, ...megaPresets, ...extraordinaryPresets, ...apexPresets, ...emojiExtraPresets, ...colossusPresets, ...boostPresets, ...titanPresets, ...zenithPresets, ...phantomPresets, ...novaPresets, ...vortexPresets, ...eclipsePresets, ...genesisPresets, ...astralPresets, ...celestialPresets, ...infernoPresets, ...mythicalPresets, ...prismPresets, ...omegaPresets, ...apex2Presets, ...horizonPresets, ...nexusPresets];
 
 // Build lookup maps
 const presetMap = new Map<string, HapticPreset>();
@@ -736,6 +753,11 @@ export function getAllCategories(): HapticCategory[] {
     "hologram", "meridian", "chrome", "ember", "silk", "dragon",
     "pirate", "typhoon", "cipher", "wraith", "origami", "magnet",
     "safari_wild", "spectrum_vis", "matrix_dig", "blueprint",
+    "voltage", "velocity", "aurora_wave",
+    "mercury", "glacier", "labyrinth",
+    "kinetic", "fractal",
+    "textile", "sonar", "calligraphy",
+    "mosaic", "pendulum",
   ];
 }
 
@@ -830,6 +852,19 @@ export function getCategoryLabel(cat: HapticCategory): string {
     spectrum_vis: "Spectrum",
     matrix_dig: "Matrix",
     blueprint: "Blueprint",
+    voltage: "Voltage",
+    velocity: "Velocity",
+    aurora_wave: "Aurora Wave",
+    mercury: "Mercury",
+    glacier: "Glacier",
+    labyrinth: "Labyrinth",
+    kinetic: "Kinetic",
+    fractal: "Fractal",
+    textile: "Textile",
+    sonar: "Sonar",
+    calligraphy: "Calligraphy",
+    mosaic: "Mosaic",
+    pendulum: "Pendulum",
   };
   return labels[cat];
 }
