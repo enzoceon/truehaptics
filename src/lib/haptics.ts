@@ -849,6 +849,17 @@ export function getCategoryLabel(cat: HapticCategory): string {
     spectrum_vis: "Spectrum",
     matrix_dig: "Matrix",
     blueprint: "Blueprint",
+    voltage: "Voltage",
+    velocity: "Velocity",
+    aurora_wave: "Aurora Wave",
+    mercury: "Mercury",
+    glacier: "Glacier",
+    labyrinth: "Labyrinth",
+    kinetic: "Kinetic",
+    fractal: "Fractal",
+    textile: "Textile",
+    sonar: "Sonar",
+    calligraphy: "Calligraphy",
   };
   return labels[cat];
 }
