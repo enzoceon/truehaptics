@@ -123,7 +123,9 @@ export type HapticCategory =
   | "fractal"
   | "textile"
   | "sonar"
-  | "calligraphy";
+  | "calligraphy"
+  | "mosaic"
+  | "pendulum";
 
 export type HapticType = string;
 
