@@ -22,6 +22,16 @@ import { omegaPresets } from "./haptics-omega";
 import { apex2Presets } from "./haptics-apex2";
 import { horizonPresets } from "./haptics-horizon";
 import { nexusPresets } from "./haptics-nexus";
+import { tempest2Presets } from "./haptics-tempest2";
+import { sanctuaryPresets } from "./haptics-sanctuary";
+import { cascadePresets } from "./haptics-cascade";
+import { miragePresets } from "./haptics-mirage";
+import { obsidianPresets } from "./haptics-obsidian";
+import { etherealPresets } from "./haptics-ethereal";
+import { dynamoPresets } from "./haptics-dynamo";
+import { reveriePresets } from "./haptics-reverie";
+import { seraphPresets } from "./haptics-seraph";
+import { atlasPresets } from "./haptics-atlas";
 
 export type HapticCategory =
   | "basic"
@@ -125,7 +135,57 @@ export type HapticCategory =
   | "sonar"
   | "calligraphy"
   | "mosaic"
-  | "pendulum";
+  | "pendulum"
+  | "storm_surge"
+  | "hurricane"
+  | "tornado_fury"
+  | "blizzard_core"
+  | "hailstorm"
+  | "temple"
+  | "shrine"
+  | "monastery"
+  | "chapel"
+  | "sanctuary_core"
+  | "waterfall"
+  | "rapids"
+  | "stream_flow"
+  | "delta_water"
+  | "fjord"
+  | "illusion"
+  | "shimmer_vis"
+  | "haze_atmo"
+  | "phantom_heat"
+  | "fata_morgana"
+  | "basalt"
+  | "pumice"
+  | "geothermal"
+  | "lava_rock"
+  | "obsidian_glass"
+  | "specter"
+  | "apparition"
+  | "ectoplasm"
+  | "poltergeist"
+  | "wraith_light"
+  | "tesla_coil"
+  | "alternator"
+  | "turbine"
+  | "piston_mech"
+  | "flywheel"
+  | "lucid_dream"
+  | "nightmare_realm"
+  | "sleepwalk"
+  | "hypnosis"
+  | "trance_state"
+  | "angelic"
+  | "cherubim"
+  | "archangel"
+  | "halo_glow"
+  | "divine_force"
+  | "cartography"
+  | "topology"
+  | "meridian_map"
+  | "latitude_zone"
+  | "longitude_zone";
 
 export type HapticType = string;
 
@@ -665,7 +725,7 @@ const basePresets: HapticPreset[] = [
   { type: "horror-grave", label: "Grave Dig", category: "horror", pattern: [25, 50, 20, 50, 25, 50, 20, 50, 25, 50, 20, 50, 25], description: "Digging a grave" },
 ];
 
-const presets: HapticPreset[] = [...basePresets, ...extendedPresets, ...ultraPresets, ...megaPresets, ...extraordinaryPresets, ...apexPresets, ...emojiExtraPresets, ...colossusPresets, ...boostPresets, ...titanPresets, ...zenithPresets, ...phantomPresets, ...novaPresets, ...vortexPresets, ...eclipsePresets, ...genesisPresets, ...astralPresets, ...celestialPresets, ...infernoPresets, ...mythicalPresets, ...prismPresets, ...omegaPresets, ...apex2Presets, ...horizonPresets, ...nexusPresets];
+const presets: HapticPreset[] = [...basePresets, ...extendedPresets, ...ultraPresets, ...megaPresets, ...extraordinaryPresets, ...apexPresets, ...emojiExtraPresets, ...colossusPresets, ...boostPresets, ...titanPresets, ...zenithPresets, ...phantomPresets, ...novaPresets, ...vortexPresets, ...eclipsePresets, ...genesisPresets, ...astralPresets, ...celestialPresets, ...infernoPresets, ...mythicalPresets, ...prismPresets, ...omegaPresets, ...apex2Presets, ...horizonPresets, ...nexusPresets, ...tempest2Presets, ...sanctuaryPresets, ...cascadePresets, ...miragePresets, ...obsidianPresets, ...etherealPresets, ...dynamoPresets, ...reveriePresets, ...seraphPresets, ...atlasPresets];
 
 // Build lookup maps
 const presetMap = new Map<string, HapticPreset>();
@@ -758,6 +818,16 @@ export function getAllCategories(): HapticCategory[] {
     "kinetic", "fractal",
     "textile", "sonar", "calligraphy",
     "mosaic", "pendulum",
+    "storm_surge", "hurricane", "tornado_fury", "blizzard_core", "hailstorm",
+    "temple", "shrine", "monastery", "chapel", "sanctuary_core",
+    "waterfall", "rapids", "stream_flow", "delta_water", "fjord",
+    "illusion", "shimmer_vis", "haze_atmo", "phantom_heat", "fata_morgana",
+    "basalt", "pumice", "geothermal", "lava_rock", "obsidian_glass",
+    "specter", "apparition", "ectoplasm", "poltergeist", "wraith_light",
+    "tesla_coil", "alternator", "turbine", "piston_mech", "flywheel",
+    "lucid_dream", "nightmare_realm", "sleepwalk", "hypnosis", "trance_state",
+    "angelic", "cherubim", "archangel", "halo_glow", "divine_force",
+    "cartography", "topology", "meridian_map", "latitude_zone", "longitude_zone",
   ];
 }
 
@@ -865,6 +935,56 @@ export function getCategoryLabel(cat: HapticCategory): string {
     calligraphy: "Calligraphy",
     mosaic: "Mosaic",
     pendulum: "Pendulum",
+    storm_surge: "Storm Surge",
+    hurricane: "Hurricane",
+    tornado_fury: "Tornado Fury",
+    blizzard_core: "Blizzard Core",
+    hailstorm: "Hailstorm",
+    temple: "Temple",
+    shrine: "Shrine",
+    monastery: "Monastery",
+    chapel: "Chapel",
+    sanctuary_core: "Sanctuary",
+    waterfall: "Waterfall",
+    rapids: "Rapids",
+    stream_flow: "Stream Flow",
+    delta_water: "Delta",
+    fjord: "Fjord",
+    illusion: "Illusion",
+    shimmer_vis: "Shimmer",
+    haze_atmo: "Haze",
+    phantom_heat: "Phantom Heat",
+    fata_morgana: "Fata Morgana",
+    basalt: "Basalt",
+    pumice: "Pumice",
+    geothermal: "Geothermal",
+    lava_rock: "Lava Rock",
+    obsidian_glass: "Obsidian Glass",
+    specter: "Specter",
+    apparition: "Apparition",
+    ectoplasm: "Ectoplasm",
+    poltergeist: "Poltergeist",
+    wraith_light: "Wraith Light",
+    tesla_coil: "Tesla Coil",
+    alternator: "Alternator",
+    turbine: "Turbine",
+    piston_mech: "Piston",
+    flywheel: "Flywheel",
+    lucid_dream: "Lucid Dream",
+    nightmare_realm: "Nightmare",
+    sleepwalk: "Sleepwalk",
+    hypnosis: "Hypnosis",
+    trance_state: "Trance",
+    angelic: "Angelic",
+    cherubim: "Cherubim",
+    archangel: "Archangel",
+    halo_glow: "Halo Glow",
+    divine_force: "Divine Force",
+    cartography: "Cartography",
+    topology: "Topology",
+    meridian_map: "Meridian Map",
+    latitude_zone: "Latitude",
+    longitude_zone: "Longitude",
   };
   return labels[cat];
 }
