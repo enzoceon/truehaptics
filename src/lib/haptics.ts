@@ -22,6 +22,16 @@ import { omegaPresets } from "./haptics-omega";
 import { apex2Presets } from "./haptics-apex2";
 import { horizonPresets } from "./haptics-horizon";
 import { nexusPresets } from "./haptics-nexus";
+import { tempest2Presets } from "./haptics-tempest2";
+import { sanctuaryPresets } from "./haptics-sanctuary";
+import { cascadePresets } from "./haptics-cascade";
+import { miragePresets } from "./haptics-mirage";
+import { obsidianPresets } from "./haptics-obsidian";
+import { etherealPresets } from "./haptics-ethereal";
+import { dynamoPresets } from "./haptics-dynamo";
+import { reveriePresets } from "./haptics-reverie";
+import { seraphPresets } from "./haptics-seraph";
+import { atlasPresets } from "./haptics-atlas";
 
 export type HapticCategory =
   | "basic"
