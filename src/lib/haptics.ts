@@ -818,6 +818,16 @@ export function getAllCategories(): HapticCategory[] {
     "kinetic", "fractal",
     "textile", "sonar", "calligraphy",
     "mosaic", "pendulum",
+    "storm_surge", "hurricane", "tornado_fury", "blizzard_core", "hailstorm",
+    "temple", "shrine", "monastery", "chapel", "sanctuary_core",
+    "waterfall", "rapids", "stream_flow", "delta_water", "fjord",
+    "illusion", "shimmer_vis", "haze_atmo", "phantom_heat", "fata_morgana",
+    "basalt", "pumice", "geothermal", "lava_rock", "obsidian_glass",
+    "specter", "apparition", "ectoplasm", "poltergeist", "wraith_light",
+    "tesla_coil", "alternator", "turbine", "piston_mech", "flywheel",
+    "lucid_dream", "nightmare_realm", "sleepwalk", "hypnosis", "trance_state",
+    "angelic", "cherubim", "archangel", "halo_glow", "divine_force",
+    "cartography", "topology", "meridian_map", "latitude_zone", "longitude_zone",
   ];
 }
 
