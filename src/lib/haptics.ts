@@ -864,6 +864,12 @@ export function getAllCategories(): HapticCategory[] {
     "lucid_dream", "nightmare_realm", "sleepwalk", "hypnosis", "trance_state",
     "angelic", "cherubim", "archangel", "halo_glow", "divine_force",
     "cartography", "topology", "meridian_map", "latitude_zone", "longitude_zone",
+    "abyssal", "kraken", "deep_trench", "coral_reef", "bioluminescent",
+    "medieval_siege", "roman_arena", "pyramid_build", "silk_road", "viking_saga",
+    "black_hole", "pulsar", "solar_flare", "asteroid_belt", "warp_drive",
+    "gladiator_pit", "chariot_arena", "legion_march", "arena_beast", "coliseum_crowd",
+    "enchantment", "golem", "phoenix_rise", "shadow_realm", "arcane_rift",
+    "contagion", "quarantine_zone", "mutation", "outbreak", "antidote",
   ];
 }
 
