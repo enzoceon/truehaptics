@@ -32,6 +32,12 @@ import { dynamoPresets } from "./haptics-dynamo";
 import { reveriePresets } from "./haptics-reverie";
 import { seraphPresets } from "./haptics-seraph";
 import { atlasPresets } from "./haptics-atlas";
+import { leviathanPresets } from "./haptics-leviathan";
+import { chroniclePresets } from "./haptics-chronicle";
+import { supernovaPresets } from "./haptics-supernova";
+import { coliseumPresets } from "./haptics-coliseum";
+import { mythforgePresets } from "./haptics-mythforge";
+import { pandemicPresets } from "./haptics-pandemic";
 
 export type HapticCategory =
   | "basic"
@@ -185,7 +191,37 @@ export type HapticCategory =
   | "topology"
   | "meridian_map"
   | "latitude_zone"
-  | "longitude_zone";
+  | "longitude_zone"
+  | "abyssal"
+  | "kraken"
+  | "deep_trench"
+  | "coral_reef"
+  | "bioluminescent"
+  | "medieval_siege"
+  | "roman_arena"
+  | "pyramid_build"
+  | "silk_road"
+  | "viking_saga"
+  | "black_hole"
+  | "pulsar"
+  | "solar_flare"
+  | "asteroid_belt"
+  | "warp_drive"
+  | "gladiator_pit"
+  | "chariot_arena"
+  | "legion_march"
+  | "arena_beast"
+  | "coliseum_crowd"
+  | "enchantment"
+  | "golem"
+  | "phoenix_rise"
+  | "shadow_realm"
+  | "arcane_rift"
+  | "contagion"
+  | "quarantine_zone"
+  | "mutation"
+  | "outbreak"
+  | "antidote";
 
 export type HapticType = string;
 
@@ -725,7 +761,7 @@ const basePresets: HapticPreset[] = [
   { type: "horror-grave", label: "Grave Dig", category: "horror", pattern: [25, 50, 20, 50, 25, 50, 20, 50, 25, 50, 20, 50, 25], description: "Digging a grave" },
 ];
 
-const presets: HapticPreset[] = [...basePresets, ...extendedPresets, ...ultraPresets, ...megaPresets, ...extraordinaryPresets, ...apexPresets, ...emojiExtraPresets, ...colossusPresets, ...boostPresets, ...titanPresets, ...zenithPresets, ...phantomPresets, ...novaPresets, ...vortexPresets, ...eclipsePresets, ...genesisPresets, ...astralPresets, ...celestialPresets, ...infernoPresets, ...mythicalPresets, ...prismPresets, ...omegaPresets, ...apex2Presets, ...horizonPresets, ...nexusPresets, ...tempest2Presets, ...sanctuaryPresets, ...cascadePresets, ...miragePresets, ...obsidianPresets, ...etherealPresets, ...dynamoPresets, ...reveriePresets, ...seraphPresets, ...atlasPresets];
+const presets: HapticPreset[] = [...basePresets, ...extendedPresets, ...ultraPresets, ...megaPresets, ...extraordinaryPresets, ...apexPresets, ...emojiExtraPresets, ...colossusPresets, ...boostPresets, ...titanPresets, ...zenithPresets, ...phantomPresets, ...novaPresets, ...vortexPresets, ...eclipsePresets, ...genesisPresets, ...astralPresets, ...celestialPresets, ...infernoPresets, ...mythicalPresets, ...prismPresets, ...omegaPresets, ...apex2Presets, ...horizonPresets, ...nexusPresets, ...tempest2Presets, ...sanctuaryPresets, ...cascadePresets, ...miragePresets, ...obsidianPresets, ...etherealPresets, ...dynamoPresets, ...reveriePresets, ...seraphPresets, ...atlasPresets, ...leviathanPresets, ...chroniclePresets, ...supernovaPresets, ...coliseumPresets, ...mythforgePresets, ...pandemicPresets];
 
 // Build lookup maps
 const presetMap = new Map<string, HapticPreset>();
@@ -828,6 +864,12 @@ export function getAllCategories(): HapticCategory[] {
     "lucid_dream", "nightmare_realm", "sleepwalk", "hypnosis", "trance_state",
     "angelic", "cherubim", "archangel", "halo_glow", "divine_force",
     "cartography", "topology", "meridian_map", "latitude_zone", "longitude_zone",
+    "abyssal", "kraken", "deep_trench", "coral_reef", "bioluminescent",
+    "medieval_siege", "roman_arena", "pyramid_build", "silk_road", "viking_saga",
+    "black_hole", "pulsar", "solar_flare", "asteroid_belt", "warp_drive",
+    "gladiator_pit", "chariot_arena", "legion_march", "arena_beast", "coliseum_crowd",
+    "enchantment", "golem", "phoenix_rise", "shadow_realm", "arcane_rift",
+    "contagion", "quarantine_zone", "mutation", "outbreak", "antidote",
   ];
 }
 
@@ -985,6 +1027,36 @@ export function getCategoryLabel(cat: HapticCategory): string {
     meridian_map: "Meridian Map",
     latitude_zone: "Latitude",
     longitude_zone: "Longitude",
+    abyssal: "Abyssal",
+    kraken: "Kraken",
+    deep_trench: "Deep Trench",
+    coral_reef: "Coral Reef",
+    bioluminescent: "Bioluminescent",
+    medieval_siege: "Medieval Siege",
+    roman_arena: "Roman Arena",
+    pyramid_build: "Pyramid Build",
+    silk_road: "Silk Road",
+    viking_saga: "Viking Saga",
+    black_hole: "Black Hole",
+    pulsar: "Pulsar",
+    solar_flare: "Solar Flare",
+    asteroid_belt: "Asteroid Belt",
+    warp_drive: "Warp Drive",
+    gladiator_pit: "Gladiator Pit",
+    chariot_arena: "Chariot Arena",
+    legion_march: "Legion March",
+    arena_beast: "Arena Beast",
+    coliseum_crowd: "Coliseum Crowd",
+    enchantment: "Enchantment",
+    golem: "Golem",
+    phoenix_rise: "Phoenix Rise",
+    shadow_realm: "Shadow Realm",
+    arcane_rift: "Arcane Rift",
+    contagion: "Contagion",
+    quarantine_zone: "Quarantine",
+    mutation: "Mutation",
+    outbreak: "Outbreak",
+    antidote: "Antidote",
   };
   return labels[cat];
 }
