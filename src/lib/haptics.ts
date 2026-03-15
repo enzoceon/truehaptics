@@ -32,6 +32,12 @@ import { dynamoPresets } from "./haptics-dynamo";
 import { reveriePresets } from "./haptics-reverie";
 import { seraphPresets } from "./haptics-seraph";
 import { atlasPresets } from "./haptics-atlas";
+import { leviathanPresets } from "./haptics-leviathan";
+import { chroniclePresets } from "./haptics-chronicle";
+import { supernovaPresets } from "./haptics-supernova";
+import { coliseumPresets } from "./haptics-coliseum";
+import { mythforgePresets } from "./haptics-mythforge";
+import { pandemicPresets } from "./haptics-pandemic";
 
 export type HapticCategory =
   | "basic"
@@ -185,7 +191,37 @@ export type HapticCategory =
   | "topology"
   | "meridian_map"
   | "latitude_zone"
-  | "longitude_zone";
+  | "longitude_zone"
+  | "abyssal"
+  | "kraken"
+  | "deep_trench"
+  | "coral_reef"
+  | "bioluminescent"
+  | "medieval_siege"
+  | "roman_arena"
+  | "pyramid_build"
+  | "silk_road"
+  | "viking_saga"
+  | "black_hole"
+  | "pulsar"
+  | "solar_flare"
+  | "asteroid_belt"
+  | "warp_drive"
+  | "gladiator_pit"
+  | "chariot_arena"
+  | "legion_march"
+  | "arena_beast"
+  | "coliseum_crowd"
+  | "enchantment"
+  | "golem"
+  | "phoenix_rise"
+  | "shadow_realm"
+  | "arcane_rift"
+  | "contagion"
+  | "quarantine_zone"
+  | "mutation"
+  | "outbreak"
+  | "antidote";
 
 export type HapticType = string;
 
