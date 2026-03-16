@@ -224,7 +224,25 @@ export type HapticCategory =
   | "quarantine_zone"
   | "mutation"
   | "outbreak"
-  | "antidote";
+  | "antidote"
+  | "vapor_trail"
+  | "quicksilver"
+  | "antimatter"
+  | "singularity"
+  | "wormhole"
+  | "dark_matter"
+  | "thundergod"
+  | "earthshaker"
+  | "skyforge"
+  | "ironclad"
+  | "stormcaller"
+  | "frostbite"
+  | "starweaver"
+  | "moonrise"
+  | "sunburst"
+  | "dawnbreak"
+  | "twilight_zone"
+  | "cosmic_dust";
 
 export type HapticType = string;
 
