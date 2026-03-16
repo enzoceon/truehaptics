@@ -891,6 +891,9 @@ export function getAllCategories(): HapticCategory[] {
     "gladiator_pit", "chariot_arena", "legion_march", "arena_beast", "coliseum_crowd",
     "enchantment", "golem", "phoenix_rise", "shadow_realm", "arcane_rift",
     "contagion", "quarantine_zone", "mutation", "outbreak", "antidote",
+    "vapor_trail", "quicksilver", "antimatter", "singularity", "wormhole", "dark_matter",
+    "thundergod", "earthshaker", "skyforge", "ironclad", "stormcaller", "frostbite",
+    "starweaver", "moonrise", "sunburst", "dawnbreak", "twilight_zone", "cosmic_dust",
   ];
 }
 
