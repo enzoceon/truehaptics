@@ -38,6 +38,9 @@ import { supernovaPresets } from "./haptics-supernova";
 import { coliseumPresets } from "./haptics-coliseum";
 import { mythforgePresets } from "./haptics-mythforge";
 import { pandemicPresets } from "./haptics-pandemic";
+import { phantom2Presets } from "./haptics-phantom2";
+import { titan2Presets } from "./haptics-titan2";
+import { nova2Presets } from "./haptics-nova2";
 
 export type HapticCategory =
   | "basic"
@@ -221,7 +224,25 @@ export type HapticCategory =
   | "quarantine_zone"
   | "mutation"
   | "outbreak"
-  | "antidote";
+  | "antidote"
+  | "vapor_trail"
+  | "quicksilver"
+  | "antimatter"
+  | "singularity"
+  | "wormhole"
+  | "dark_matter"
+  | "thundergod"
+  | "earthshaker"
+  | "skyforge"
+  | "ironclad"
+  | "stormcaller"
+  | "frostbite"
+  | "starweaver"
+  | "moonrise"
+  | "sunburst"
+  | "dawnbreak"
+  | "twilight_zone"
+  | "cosmic_dust";
 
 export type HapticType = string;
 
@@ -761,7 +782,7 @@ const basePresets: HapticPreset[] = [
   { type: "horror-grave", label: "Grave Dig", category: "horror", pattern: [25, 50, 20, 50, 25, 50, 20, 50, 25, 50, 20, 50, 25], description: "Digging a grave" },
 ];
 
-const presets: HapticPreset[] = [...basePresets, ...extendedPresets, ...ultraPresets, ...megaPresets, ...extraordinaryPresets, ...apexPresets, ...emojiExtraPresets, ...colossusPresets, ...boostPresets, ...titanPresets, ...zenithPresets, ...phantomPresets, ...novaPresets, ...vortexPresets, ...eclipsePresets, ...genesisPresets, ...astralPresets, ...celestialPresets, ...infernoPresets, ...mythicalPresets, ...prismPresets, ...omegaPresets, ...apex2Presets, ...horizonPresets, ...nexusPresets, ...tempest2Presets, ...sanctuaryPresets, ...cascadePresets, ...miragePresets, ...obsidianPresets, ...etherealPresets, ...dynamoPresets, ...reveriePresets, ...seraphPresets, ...atlasPresets, ...leviathanPresets, ...chroniclePresets, ...supernovaPresets, ...coliseumPresets, ...mythforgePresets, ...pandemicPresets];
+const presets: HapticPreset[] = [...basePresets, ...extendedPresets, ...ultraPresets, ...megaPresets, ...extraordinaryPresets, ...apexPresets, ...emojiExtraPresets, ...colossusPresets, ...boostPresets, ...titanPresets, ...zenithPresets, ...phantomPresets, ...novaPresets, ...vortexPresets, ...eclipsePresets, ...genesisPresets, ...astralPresets, ...celestialPresets, ...infernoPresets, ...mythicalPresets, ...prismPresets, ...omegaPresets, ...apex2Presets, ...horizonPresets, ...nexusPresets, ...tempest2Presets, ...sanctuaryPresets, ...cascadePresets, ...miragePresets, ...obsidianPresets, ...etherealPresets, ...dynamoPresets, ...reveriePresets, ...seraphPresets, ...atlasPresets, ...leviathanPresets, ...chroniclePresets, ...supernovaPresets, ...coliseumPresets, ...mythforgePresets, ...pandemicPresets, ...phantom2Presets, ...titan2Presets, ...nova2Presets];
 
 // Build lookup maps
 const presetMap = new Map<string, HapticPreset>();
@@ -870,6 +891,9 @@ export function getAllCategories(): HapticCategory[] {
     "gladiator_pit", "chariot_arena", "legion_march", "arena_beast", "coliseum_crowd",
     "enchantment", "golem", "phoenix_rise", "shadow_realm", "arcane_rift",
     "contagion", "quarantine_zone", "mutation", "outbreak", "antidote",
+    "vapor_trail", "quicksilver", "antimatter", "singularity", "wormhole", "dark_matter",
+    "thundergod", "earthshaker", "skyforge", "ironclad", "stormcaller", "frostbite",
+    "starweaver", "moonrise", "sunburst", "dawnbreak", "twilight_zone", "cosmic_dust",
   ];
 }
 
@@ -1057,6 +1081,24 @@ export function getCategoryLabel(cat: HapticCategory): string {
     mutation: "Mutation",
     outbreak: "Outbreak",
     antidote: "Antidote",
+    vapor_trail: "Vapor Trail",
+    quicksilver: "Quicksilver",
+    antimatter: "Antimatter",
+    singularity: "Singularity",
+    wormhole: "Wormhole",
+    dark_matter: "Dark Matter",
+    thundergod: "Thundergod",
+    earthshaker: "Earthshaker",
+    skyforge: "Skyforge",
+    ironclad: "Ironclad",
+    stormcaller: "Stormcaller",
+    frostbite: "Frostbite",
+    starweaver: "Starweaver",
+    moonrise: "Moonrise",
+    sunburst: "Sunburst",
+    dawnbreak: "Dawnbreak",
+    twilight_zone: "Twilight Zone",
+    cosmic_dust: "Cosmic Dust",
   };
   return labels[cat];
 }

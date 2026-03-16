@@ -109,7 +109,7 @@ export default function AIPromptSection() {
             className="flex items-center gap-1.5 h-7 px-3 rounded-lg bg-secondary text-[11px] font-heading font-semibold text-muted-foreground"
           >
             {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-            {copied ? "Copied!" : "Copy Prompt"}
+            {copied ? "Copied!" : "Copy"}
           </motion.button>
         </div>
         <pre className="p-4 overflow-x-auto text-[11px] leading-relaxed max-h-72 scrollbar-hide">
