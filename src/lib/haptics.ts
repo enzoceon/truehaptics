@@ -38,6 +38,9 @@ import { supernovaPresets } from "./haptics-supernova";
 import { coliseumPresets } from "./haptics-coliseum";
 import { mythforgePresets } from "./haptics-mythforge";
 import { pandemicPresets } from "./haptics-pandemic";
+import { phantom2Presets } from "./haptics-phantom2";
+import { titan2Presets } from "./haptics-titan2";
+import { nova2Presets } from "./haptics-nova2";
 
 export type HapticCategory =
   | "basic"
