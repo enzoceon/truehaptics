@@ -41,6 +41,10 @@ import { pandemicPresets } from "./haptics-pandemic";
 import { phantom2Presets } from "./haptics-phantom2";
 import { titan2Presets } from "./haptics-titan2";
 import { nova2Presets } from "./haptics-nova2";
+import { omega2Presets } from "./haptics-omega2";
+import { genesis2Presets } from "./haptics-genesis2";
+import { eclipse2Presets } from "./haptics-eclipse2";
+import { astral2Presets } from "./haptics-astral2";
 
 export type HapticCategory =
   | "basic"
