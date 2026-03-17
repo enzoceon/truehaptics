@@ -163,6 +163,7 @@ export default function PatternBuilder() {
   const playPattern = useCallback(() => {
     if (segments.length === 0) return;
 
+    stoppedRef.current = false;
     clearPlaybackTimers();
     stopVibration();
     setIsPlaying(true);
