@@ -187,6 +187,7 @@ export default function PatternBuilder() {
   }, [segments, repeatMode, clearPlaybackTimers, playSegmentBySegment]);
 
   const stopPattern = useCallback(() => {
+    stoppedRef.current = true;
     clearPlaybackTimers();
     stopVibration();
     // Extra insurance: force-cancel vibration again after a tick
