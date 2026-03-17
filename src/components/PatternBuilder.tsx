@@ -198,6 +198,20 @@ export default function PatternBuilder() {
     setPlayingIndex(-1);
   }, [clearPlaybackTimers]);
 
+  // Listen for patterns sent from AI Builder
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      if (detail?.pattern && Array.isArray(detail.pattern)) {
+        stopPattern();
+        const clamped = detail.pattern.map((n: number) => Math.max(1, Math.min(MAX_DURATION, Math.round(n))));
+        setSegments(createSegments(clamped));
+      }
+    };
+    window.addEventListener("load-pattern-to-editor", handler);
+    return () => window.removeEventListener("load-pattern-to-editor", handler);
+  }, [stopPattern]);
+
   // Re-trigger playback if segments or repeat mode change while playing
   useEffect(() => {
     if (!isPlaying) return;

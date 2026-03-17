@@ -905,7 +905,7 @@ export default function HapticPlayground() {
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.25 }}
                 className="fixed left-0 top-0 w-screen h-[100dvh] bg-background/60 backdrop-blur-[2px] z-[140]"
-                onClick={() => setSidebarOpen(false)}
+                onClick={() => { setSidebarOpen(false); trigger("click" as any); }}
                 onTouchMove={(e) => e.preventDefault()}
                 onWheel={(e) => e.preventDefault()}
                 style={{ touchAction: "none", overscrollBehavior: "none" }}
