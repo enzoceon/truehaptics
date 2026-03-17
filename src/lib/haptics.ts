@@ -41,6 +41,10 @@ import { pandemicPresets } from "./haptics-pandemic";
 import { phantom2Presets } from "./haptics-phantom2";
 import { titan2Presets } from "./haptics-titan2";
 import { nova2Presets } from "./haptics-nova2";
+import { omega2Presets } from "./haptics-omega2";
+import { genesis2Presets } from "./haptics-genesis2";
+import { eclipse2Presets } from "./haptics-eclipse2";
+import { astral2Presets } from "./haptics-astral2";
 
 export type HapticCategory =
   | "basic"
@@ -242,7 +246,27 @@ export type HapticCategory =
   | "sunburst"
   | "dawnbreak"
   | "twilight_zone"
-  | "cosmic_dust";
+  | "cosmic_dust"
+  | "ragnarok"
+  | "olympus"
+  | "shogun"
+  | "atlantis"
+  | "pharaoh"
+  | "banshee"
+  | "chimera"
+  | "oracle_vis"
+  | "valkyrie"
+  | "minotaur"
+  | "sphinx_riddle"
+  | "poseidon"
+  | "hydra"
+  | "griffin"
+  | "cerberus"
+  | "medusa"
+  | "titan_fall"
+  | "wyrm"
+  | "djinn"
+  | "fenrir";
 
 export type HapticType = string;
 
@@ -782,7 +806,7 @@ const basePresets: HapticPreset[] = [
   { type: "horror-grave", label: "Grave Dig", category: "horror", pattern: [25, 50, 20, 50, 25, 50, 20, 50, 25, 50, 20, 50, 25], description: "Digging a grave" },
 ];
 
-const presets: HapticPreset[] = [...basePresets, ...extendedPresets, ...ultraPresets, ...megaPresets, ...extraordinaryPresets, ...apexPresets, ...emojiExtraPresets, ...colossusPresets, ...boostPresets, ...titanPresets, ...zenithPresets, ...phantomPresets, ...novaPresets, ...vortexPresets, ...eclipsePresets, ...genesisPresets, ...astralPresets, ...celestialPresets, ...infernoPresets, ...mythicalPresets, ...prismPresets, ...omegaPresets, ...apex2Presets, ...horizonPresets, ...nexusPresets, ...tempest2Presets, ...sanctuaryPresets, ...cascadePresets, ...miragePresets, ...obsidianPresets, ...etherealPresets, ...dynamoPresets, ...reveriePresets, ...seraphPresets, ...atlasPresets, ...leviathanPresets, ...chroniclePresets, ...supernovaPresets, ...coliseumPresets, ...mythforgePresets, ...pandemicPresets, ...phantom2Presets, ...titan2Presets, ...nova2Presets];
+const presets: HapticPreset[] = [...basePresets, ...extendedPresets, ...ultraPresets, ...megaPresets, ...extraordinaryPresets, ...apexPresets, ...emojiExtraPresets, ...colossusPresets, ...boostPresets, ...titanPresets, ...zenithPresets, ...phantomPresets, ...novaPresets, ...vortexPresets, ...eclipsePresets, ...genesisPresets, ...astralPresets, ...celestialPresets, ...infernoPresets, ...mythicalPresets, ...prismPresets, ...omegaPresets, ...apex2Presets, ...horizonPresets, ...nexusPresets, ...tempest2Presets, ...sanctuaryPresets, ...cascadePresets, ...miragePresets, ...obsidianPresets, ...etherealPresets, ...dynamoPresets, ...reveriePresets, ...seraphPresets, ...atlasPresets, ...leviathanPresets, ...chroniclePresets, ...supernovaPresets, ...coliseumPresets, ...mythforgePresets, ...pandemicPresets, ...phantom2Presets, ...titan2Presets, ...nova2Presets, ...omega2Presets, ...genesis2Presets, ...eclipse2Presets, ...astral2Presets];
 
 // Build lookup maps
 const presetMap = new Map<string, HapticPreset>();
@@ -894,6 +918,10 @@ export function getAllCategories(): HapticCategory[] {
     "vapor_trail", "quicksilver", "antimatter", "singularity", "wormhole", "dark_matter",
     "thundergod", "earthshaker", "skyforge", "ironclad", "stormcaller", "frostbite",
     "starweaver", "moonrise", "sunburst", "dawnbreak", "twilight_zone", "cosmic_dust",
+    "ragnarok", "olympus", "shogun", "atlantis", "pharaoh",
+    "banshee", "chimera", "oracle_vis", "valkyrie", "minotaur",
+    "sphinx_riddle", "poseidon", "hydra", "griffin", "cerberus",
+    "medusa", "titan_fall", "wyrm", "djinn", "fenrir",
   ];
 }
 
@@ -1099,6 +1127,26 @@ export function getCategoryLabel(cat: HapticCategory): string {
     dawnbreak: "Dawnbreak",
     twilight_zone: "Twilight Zone",
     cosmic_dust: "Cosmic Dust",
+    ragnarok: "Ragnarok",
+    olympus: "Olympus",
+    shogun: "Shogun",
+    atlantis: "Atlantis",
+    pharaoh: "Pharaoh",
+    banshee: "Banshee",
+    chimera: "Chimera",
+    oracle_vis: "Oracle",
+    valkyrie: "Valkyrie",
+    minotaur: "Minotaur",
+    sphinx_riddle: "Sphinx",
+    poseidon: "Poseidon",
+    hydra: "Hydra",
+    griffin: "Griffin",
+    cerberus: "Cerberus",
+    medusa: "Medusa",
+    titan_fall: "Titan Fall",
+    wyrm: "Wyrm",
+    djinn: "Djinn",
+    fenrir: "Fenrir",
   };
   return labels[cat];
 }

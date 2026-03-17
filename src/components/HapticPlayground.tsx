@@ -221,6 +221,26 @@ const categoryIcons: Record<HapticCategory, typeof Zap> = {
   dawnbreak: Sun,
   twilight_zone: Moon,
   cosmic_dust: Rocket,
+  ragnarok: Skull,
+  olympus: Zap,
+  shogun: Hand,
+  atlantis: Waves,
+  pharaoh: Sun,
+  banshee: Skull,
+  chimera: Sparkles,
+  oracle_vis: CircleDot,
+  valkyrie: Wind,
+  minotaur: Drum,
+  sphinx_riddle: Lock,
+  poseidon: Waves,
+  hydra: Layers,
+  griffin: Wind,
+  cerberus: Skull,
+  medusa: CircleDot,
+  titan_fall: ArrowDown,
+  wyrm: Zap,
+  djinn: Cloud,
+  fenrir: Skull,
 };
 
 const categoryColors: Record<HapticCategory, string> = {
@@ -424,6 +444,26 @@ const categoryColors: Record<HapticCategory, string> = {
   dawnbreak: "gradient-success",
   twilight_zone: "gradient-accent",
   cosmic_dust: "gradient-primary",
+  ragnarok: "gradient-warning",
+  olympus: "gradient-primary",
+  shogun: "gradient-accent",
+  atlantis: "gradient-info",
+  pharaoh: "gradient-warning",
+  banshee: "gradient-accent",
+  chimera: "gradient-primary",
+  oracle_vis: "gradient-info",
+  valkyrie: "gradient-accent",
+  minotaur: "gradient-warning",
+  sphinx_riddle: "gradient-primary",
+  poseidon: "gradient-info",
+  hydra: "gradient-accent",
+  griffin: "gradient-success",
+  cerberus: "gradient-warning",
+  medusa: "gradient-accent",
+  titan_fall: "gradient-primary",
+  wyrm: "gradient-warning",
+  djinn: "gradient-accent",
+  fenrir: "gradient-primary",
 };
 
 type DurationFilter = "all" | "micro" | "short" | "medium" | "long" | "epic" | "cinematic";
@@ -905,7 +945,7 @@ export default function HapticPlayground() {
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.25 }}
                 className="fixed left-0 top-0 w-screen h-[100dvh] bg-background/60 backdrop-blur-[2px] z-[140]"
-                onClick={() => setSidebarOpen(false)}
+                onClick={() => { setSidebarOpen(false); trigger("click" as any); }}
                 onTouchMove={(e) => e.preventDefault()}
                 onWheel={(e) => e.preventDefault()}
                 style={{ touchAction: "none", overscrollBehavior: "none" }}

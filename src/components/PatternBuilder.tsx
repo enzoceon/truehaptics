@@ -53,6 +53,7 @@ export default function PatternBuilder() {
   const playTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const repeatIntervalRef = useRef<ReturnType<typeof setInterval>>();
   const segmentTimeoutRefs = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const stoppedRef = useRef(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const clearPlaybackTimers = useCallback(() => {
@@ -143,6 +144,7 @@ export default function PatternBuilder() {
     let elapsed = 0;
     timeline.forEach((seg, i) => {
       const timer = setTimeout(() => {
+        if (stoppedRef.current) return;
         setPlayingIndex(i);
         if (seg.isVibration) {
           try { navigator.vibrate(seg.duration); } catch {}
@@ -161,6 +163,7 @@ export default function PatternBuilder() {
   const playPattern = useCallback(() => {
     if (segments.length === 0) return;
 
+    stoppedRef.current = false;
     clearPlaybackTimers();
     stopVibration();
     setIsPlaying(true);
@@ -184,6 +187,7 @@ export default function PatternBuilder() {
   }, [segments, repeatMode, clearPlaybackTimers, playSegmentBySegment]);
 
   const stopPattern = useCallback(() => {
+    stoppedRef.current = true;
     clearPlaybackTimers();
     stopVibration();
     // Extra insurance: force-cancel vibration again after a tick
@@ -193,6 +197,20 @@ export default function PatternBuilder() {
     setIsPlaying(false);
     setPlayingIndex(-1);
   }, [clearPlaybackTimers]);
+
+  // Listen for patterns sent from AI Builder
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      if (detail?.pattern && Array.isArray(detail.pattern)) {
+        stopPattern();
+        const clamped = detail.pattern.map((n: number) => Math.max(1, Math.min(MAX_DURATION, Math.round(n))));
+        setSegments(createSegments(clamped));
+      }
+    };
+    window.addEventListener("load-pattern-to-editor", handler);
+    return () => window.removeEventListener("load-pattern-to-editor", handler);
+  }, [stopPattern]);
 
   // Re-trigger playback if segments or repeat mode change while playing
   useEffect(() => {

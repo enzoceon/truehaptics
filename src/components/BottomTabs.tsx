@@ -1,14 +1,14 @@
-import { motion, useAnimationControls } from "framer-motion";
-import { Vibrate, Wrench, BookOpen, HelpCircle } from "lucide-react";
+import { motion } from "framer-motion";
+import { Vibrate, Wrench, BookOpen, Sparkles } from "lucide-react";
 import { useHaptics } from "@/hooks/useHaptics";
 
-export type TabId = "playground" | "builder" | "docs" | "faq";
+export type TabId = "playground" | "builder" | "docs" | "ai";
 
 const tabs: { id: TabId; label: string; icon: typeof Vibrate }[] = [
   { id: "playground", label: "Playground", icon: Vibrate },
   { id: "builder", label: "Editor", icon: Wrench },
   { id: "docs", label: "Docs", icon: BookOpen },
-  { id: "faq", label: "FAQ", icon: HelpCircle },
+  { id: "ai", label: "AI Builder", icon: Sparkles },
 ];
 
 interface BottomTabsProps {
