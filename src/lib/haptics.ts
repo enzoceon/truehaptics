@@ -246,7 +246,27 @@ export type HapticCategory =
   | "sunburst"
   | "dawnbreak"
   | "twilight_zone"
-  | "cosmic_dust";
+  | "cosmic_dust"
+  | "ragnarok"
+  | "olympus"
+  | "shogun"
+  | "atlantis"
+  | "pharaoh"
+  | "banshee"
+  | "chimera"
+  | "oracle_vis"
+  | "valkyrie"
+  | "minotaur"
+  | "sphinx_riddle"
+  | "poseidon"
+  | "hydra"
+  | "griffin"
+  | "cerberus"
+  | "medusa"
+  | "titan_fall"
+  | "wyrm"
+  | "djinn"
+  | "fenrir";
 
 export type HapticType = string;
 
