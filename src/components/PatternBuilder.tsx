@@ -144,6 +144,7 @@ export default function PatternBuilder() {
     let elapsed = 0;
     timeline.forEach((seg, i) => {
       const timer = setTimeout(() => {
+        if (stoppedRef.current) return;
         setPlayingIndex(i);
         if (seg.isVibration) {
           try { navigator.vibrate(seg.duration); } catch {}
