@@ -53,6 +53,7 @@ export default function PatternBuilder() {
   const playTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const repeatIntervalRef = useRef<ReturnType<typeof setInterval>>();
   const segmentTimeoutRefs = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const stoppedRef = useRef(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const clearPlaybackTimers = useCallback(() => {
