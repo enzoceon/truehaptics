@@ -918,6 +918,10 @@ export function getAllCategories(): HapticCategory[] {
     "vapor_trail", "quicksilver", "antimatter", "singularity", "wormhole", "dark_matter",
     "thundergod", "earthshaker", "skyforge", "ironclad", "stormcaller", "frostbite",
     "starweaver", "moonrise", "sunburst", "dawnbreak", "twilight_zone", "cosmic_dust",
+    "ragnarok", "olympus", "shogun", "atlantis", "pharaoh",
+    "banshee", "chimera", "oracle_vis", "valkyrie", "minotaur",
+    "sphinx_riddle", "poseidon", "hydra", "griffin", "cerberus",
+    "medusa", "titan_fall", "wyrm", "djinn", "fenrir",
   ];
 }
 
