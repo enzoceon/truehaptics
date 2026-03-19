@@ -110,26 +110,26 @@ export default function Index() {
           <EditorTab />
         </div>
 
+        {/* AI Builder */}
+        <div
+          style={{ display: activeTab === "ai" ? "flex" : "none" }}
+          className="h-full flex-col pb-16"
+        >
+          <div className="px-4 pt-4 pb-1 flex-shrink-0">
+            <h1 className="font-heading text-lg font-bold text-foreground inline">AI Builder</h1>
+            <span className="text-sm text-muted-foreground ml-1.5">— describe what you need</span>
+          </div>
+          <div className="flex-1 min-h-0">
+            <AIBuilder />
+          </div>
+        </div>
+
         {/* Docs */}
         <div
           style={{ display: activeTab === "docs" ? "block" : "none" }}
           className="h-full overflow-y-auto overflow-x-hidden overscroll-y-contain touch-pan-y scrollbar-hide pb-16"
         >
           <DocsTab />
-        </div>
-
-        {/* AI Builder */}
-        <div
-          style={{ display: activeTab === "ai" ? "flex" : "none" }}
-          className="h-full flex-col pb-16"
-        >
-          <div className="px-4 pt-5 pb-2 flex-shrink-0">
-            <h1 className="font-heading text-2xl font-bold text-foreground">AI Builder</h1>
-            <p className="mt-1 text-sm text-muted-foreground">Describe what you need. Get instant haptic patterns.</p>
-          </div>
-          <div className="flex-1 min-h-0">
-            <AIBuilder />
-          </div>
         </div>
       </div>
 
