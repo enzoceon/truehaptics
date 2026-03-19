@@ -47,37 +47,11 @@ import { eclipse2Presets } from "./haptics-eclipse2";
 import { astral2Presets } from "./haptics-astral2";
 import { serpentPresets } from "./haptics-serpent";
 import { krakenDepthsPresets } from "./haptics-krakendepths";
-import { voidWalkerPresets } from "./haptics-voidwalker";
 import { bloodMoonPresets } from "./haptics-bloodmoon";
-import { sandstormPresets } from "./haptics-sandstorm";
-import { tidalWavePresets } from "./haptics-tidalwave";
-import { magmaFlowPresets } from "./haptics-magmaflow";
-import { frostGiantPresets } from "./haptics-frostgiant";
 import { shadowDancePresets } from "./haptics-shadowdance";
-import { ironForgePresets } from "./haptics-ironforge";
-import { wildHuntPresets } from "./haptics-wildhunt";
-import { runeMagicPresets } from "./haptics-runemagic";
-import { plagueWindPresets } from "./haptics-plaguewind";
-import { crystalCavePresets } from "./haptics-crystalcave";
-import { boneRattlePresets } from "./haptics-bonerattle";
-import { spiritRealmPresets } from "./haptics-spiritrealm";
-import { warDrumPresets } from "./haptics-wardrum";
-import { silkWindPresets } from "./haptics-silkwind";
 import { thunderForgePresets } from "./haptics-thunderforge";
-import { astralTidePresets } from "./haptics-astraltide";
-import { emberDancePresets } from "./haptics-emberdance";
-import { glacierCrackPresets } from "./haptics-glaciercrack";
-import { venomStrikePresets } from "./haptics-venomstrike";
-import { prismLightPresets } from "./haptics-prismlight";
-import { moltenCorePresets } from "./haptics-moltencore";
-import { windChimePresets } from "./haptics-windchime";
-import { quakeFaultPresets } from "./haptics-quakefault";
-import { starBirthPresets } from "./haptics-starbirth";
-import { coralSongPresets } from "./haptics-coralsong";
 import { obsidianEdgePresets } from "./haptics-obsidianedge";
 import { phantomStepsPresets } from "./haptics-phantomsteps";
-import { dynamoCorePresets } from "./haptics-dynamocore";
-import { auroraVeilPresets } from "./haptics-auroraveil";
 
 export type HapticCategory =
   | "basic"
@@ -302,37 +276,11 @@ export type HapticCategory =
   | "fenrir"
   | "serpent"
   | "kraken_depths"
-  | "void_walker"
   | "blood_moon"
-  | "sandstorm"
-  | "tidal_wave"
-  | "magma_flow"
-  | "frost_giant"
   | "shadow_dance"
-  | "iron_forge"
-  | "wild_hunt"
-  | "rune_magic"
-  | "plague_wind"
-  | "crystal_cave"
-  | "bone_rattle"
-  | "spirit_realm"
-  | "war_drum"
-  | "silk_wind"
   | "thunder_forge"
-  | "astral_tide"
-  | "ember_dance"
-  | "glacier_crack"
-  | "venom_strike"
-  | "prism_light"
-  | "molten_core"
-  | "wind_chime"
-  | "quake_fault"
-  | "star_birth"
-  | "coral_song"
   | "obsidian_edge"
-  | "phantom_steps"
-  | "dynamo_core"
-  | "aurora_veil";
+  | "phantom_steps";
 
 export type HapticType = string;
 
@@ -872,7 +820,7 @@ const basePresets: HapticPreset[] = [
   { type: "horror-grave", label: "Grave Dig", category: "horror", pattern: [25, 50, 20, 50, 25, 50, 20, 50, 25, 50, 20, 50, 25], description: "Digging a grave" },
 ];
 
-const presets: HapticPreset[] = [...basePresets, ...extendedPresets, ...ultraPresets, ...megaPresets, ...extraordinaryPresets, ...apexPresets, ...emojiExtraPresets, ...colossusPresets, ...boostPresets, ...titanPresets, ...zenithPresets, ...phantomPresets, ...novaPresets, ...vortexPresets, ...eclipsePresets, ...genesisPresets, ...astralPresets, ...celestialPresets, ...infernoPresets, ...mythicalPresets, ...prismPresets, ...omegaPresets, ...apex2Presets, ...horizonPresets, ...nexusPresets, ...tempest2Presets, ...sanctuaryPresets, ...cascadePresets, ...miragePresets, ...obsidianPresets, ...etherealPresets, ...dynamoPresets, ...reveriePresets, ...seraphPresets, ...atlasPresets, ...leviathanPresets, ...chroniclePresets, ...supernovaPresets, ...coliseumPresets, ...mythforgePresets, ...pandemicPresets, ...phantom2Presets, ...titan2Presets, ...nova2Presets, ...omega2Presets, ...genesis2Presets, ...eclipse2Presets, ...astral2Presets, ...serpentPresets, ...krakenDepthsPresets, ...voidWalkerPresets, ...bloodMoonPresets, ...sandstormPresets, ...tidalWavePresets, ...magmaFlowPresets, ...frostGiantPresets, ...shadowDancePresets, ...ironForgePresets, ...wildHuntPresets, ...runeMagicPresets, ...plagueWindPresets, ...crystalCavePresets, ...boneRattlePresets, ...spiritRealmPresets, ...warDrumPresets, ...silkWindPresets, ...thunderForgePresets, ...astralTidePresets, ...emberDancePresets, ...glacierCrackPresets, ...venomStrikePresets, ...prismLightPresets, ...moltenCorePresets, ...windChimePresets, ...quakeFaultPresets, ...starBirthPresets, ...coralSongPresets, ...obsidianEdgePresets, ...phantomStepsPresets, ...dynamoCorePresets, ...auroraVeilPresets];
+const presets: HapticPreset[] = [...basePresets, ...extendedPresets, ...ultraPresets, ...megaPresets, ...extraordinaryPresets, ...apexPresets, ...emojiExtraPresets, ...colossusPresets, ...boostPresets, ...titanPresets, ...zenithPresets, ...phantomPresets, ...novaPresets, ...vortexPresets, ...eclipsePresets, ...genesisPresets, ...astralPresets, ...celestialPresets, ...infernoPresets, ...mythicalPresets, ...prismPresets, ...omegaPresets, ...apex2Presets, ...horizonPresets, ...nexusPresets, ...tempest2Presets, ...sanctuaryPresets, ...cascadePresets, ...miragePresets, ...obsidianPresets, ...etherealPresets, ...dynamoPresets, ...reveriePresets, ...seraphPresets, ...atlasPresets, ...leviathanPresets, ...chroniclePresets, ...supernovaPresets, ...coliseumPresets, ...mythforgePresets, ...pandemicPresets, ...phantom2Presets, ...titan2Presets, ...nova2Presets, ...omega2Presets, ...genesis2Presets, ...eclipse2Presets, ...astral2Presets, ...serpentPresets, ...krakenDepthsPresets, ...bloodMoonPresets, ...shadowDancePresets, ...thunderForgePresets, ...obsidianEdgePresets, ...phantomStepsPresets];
 
 // Build lookup maps
 const presetMap = new Map<string, HapticPreset>();
@@ -988,13 +936,8 @@ export function getAllCategories(): HapticCategory[] {
     "banshee", "chimera", "oracle_vis", "valkyrie", "minotaur",
     "sphinx_riddle", "poseidon", "hydra", "griffin", "cerberus",
     "medusa", "titan_fall", "wyrm", "djinn", "fenrir",
-    "serpent", "kraken_depths", "void_walker", "blood_moon", "sandstorm",
-    "tidal_wave", "magma_flow", "frost_giant", "shadow_dance", "iron_forge",
-    "wild_hunt", "rune_magic", "plague_wind", "crystal_cave", "bone_rattle",
-    "spirit_realm", "war_drum", "silk_wind", "thunder_forge", "astral_tide",
-    "ember_dance", "glacier_crack", "venom_strike", "prism_light", "molten_core",
-    "wind_chime", "quake_fault", "star_birth", "coral_song", "obsidian_edge",
-    "phantom_steps", "dynamo_core", "aurora_veil",
+    "serpent", "kraken_depths", "blood_moon", "shadow_dance",
+    "thunder_forge", "obsidian_edge", "phantom_steps",
   ];
 }
 
@@ -1222,37 +1165,11 @@ export function getCategoryLabel(cat: HapticCategory): string {
     fenrir: "Fenrir",
     serpent: "Serpent",
     kraken_depths: "Kraken Depths",
-    void_walker: "Void Walker",
     blood_moon: "Blood Moon",
-    sandstorm: "Sandstorm",
-    tidal_wave: "Tidal Wave",
-    magma_flow: "Magma Flow",
-    frost_giant: "Frost Giant",
     shadow_dance: "Shadow Dance",
-    iron_forge: "Iron Forge",
-    wild_hunt: "Wild Hunt",
-    rune_magic: "Rune Magic",
-    plague_wind: "Plague Wind",
-    crystal_cave: "Crystal Cave",
-    bone_rattle: "Bone Rattle",
-    spirit_realm: "Spirit Realm",
-    war_drum: "War Drum",
-    silk_wind: "Silk Wind",
     thunder_forge: "Thunder Forge",
-    astral_tide: "Astral Tide",
-    ember_dance: "Ember Dance",
-    glacier_crack: "Glacier Crack",
-    venom_strike: "Venom Strike",
-    prism_light: "Prism Light",
-    molten_core: "Molten Core",
-    wind_chime: "Wind Chime",
-    quake_fault: "Quake Fault",
-    star_birth: "Star Birth",
-    coral_song: "Coral Song",
     obsidian_edge: "Obsidian Edge",
     phantom_steps: "Phantom Steps",
-    dynamo_core: "Dynamo Core",
-    aurora_veil: "Aurora Veil",
   };
   return labels[cat];
 }
