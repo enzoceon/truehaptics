@@ -1,8 +1,9 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Send, Sparkles, Play, Square, Copy, Check, ArrowRight, Wand2 } from "lucide-react";
+import { Send, Sparkles, Play, Square, Copy, Check, ArrowRight, Wand2, Loader2 } from "lucide-react";
+import ReactMarkdown from "react-markdown";
 import { useHaptics } from "@/hooks/useHaptics";
-import { getAllPresets, triggerCustom, stopVibration } from "@/lib/haptics";
+import { triggerCustom, stopVibration } from "@/lib/haptics";
 
 interface PatternResult {
   name: string;
@@ -15,6 +16,7 @@ interface Message {
   role: "user" | "assistant";
   content: string;
   patterns?: PatternResult[];
+  isStreaming?: boolean;
 }
 
 const SUGGESTIONS = [
@@ -26,159 +28,30 @@ const SUGGESTIONS = [
   "Create a gentle wave pattern",
 ];
 
-function generateWavePattern(targetDuration: number): number[] {
-  const segments = Math.max(3, Math.min(15, Math.floor(targetDuration / 40)));
-  const pattern: number[] = [];
-  for (let i = 0; i < segments; i++) {
-    const mid = segments / 2;
-    const distFromMid = Math.abs(i - mid) / mid;
-    const base = targetDuration / segments;
-    const val = Math.round(i % 2 === 0 ? base * (1 - distFromMid * 0.6) : base * 0.4);
-    pattern.push(Math.max(2, val));
+const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/chat`;
+
+function extractPatterns(text: string): PatternResult[] {
+  const patterns: PatternResult[] = [];
+  // Match JSON code blocks with pattern arrays
+  const jsonBlockRegex = /```(?:json)?\s*\n?\s*(\{[\s\S]*?\})\s*\n?\s*```/g;
+  let match;
+  while ((match = jsonBlockRegex.exec(text)) !== null) {
+    try {
+      const parsed = JSON.parse(match[1]);
+      if (parsed.pattern && Array.isArray(parsed.pattern)) {
+        patterns.push({
+          name: parsed.name || "Custom Pattern",
+          description: parsed.description || "AI-generated pattern",
+          pattern: parsed.pattern.map((n: number) => Math.max(1, Math.min(10000, Math.round(n)))),
+        });
+      }
+    } catch {}
   }
-  return pattern;
+  return patterns;
 }
 
-function generateRandomPattern(name: string): PatternResult {
-  const count = 3 + Math.floor(Math.random() * 10);
-  const pattern = Array.from({ length: count }, () => 5 + Math.floor(Math.random() * 80));
-  return { name, description: `${count} segments, ${pattern.reduce((a, b) => a + b, 0)}ms total`, pattern };
-}
-
-function generatePatterns(query: string): { text: string; patterns: PatternResult[] } {
-  const q = query.toLowerCase();
-  const allPresets = getAllPresets();
-
-  const words = q.split(/\s+/).filter(w => w.length > 2);
-  const matched = allPresets
-    .map(p => {
-      const searchText = `${p.label} ${p.description} ${p.type} ${p.category}`.toLowerCase();
-      const score = words.reduce((s, w) => s + (searchText.includes(w) ? 1 : 0), 0);
-      return { preset: p, score };
-    })
-    .filter(m => m.score > 0)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, 4)
-    .map(m => ({
-      name: m.preset.label,
-      description: m.preset.description,
-      pattern: typeof m.preset.pattern === "number" ? [m.preset.pattern] : [...m.preset.pattern],
-    }));
-
-  const custom: PatternResult[] = [];
-
-  if (q.match(/button|click|tap|press/)) {
-    custom.push(
-      { name: "Crisp Click", description: "Sharp responsive button tap", pattern: [8] },
-      { name: "Soft Press", description: "Gentle confirmation touch", pattern: [4, 20, 6] },
-      { name: "Double Confirm", description: "Two-tap confirmation feel", pattern: [6, 40, 10] },
-    );
-  }
-  if (q.match(/success|confirm|done|complete|approve|check/)) {
-    custom.push(
-      { name: "Quick Win", description: "Fast celebration burst", pattern: [10, 20, 15, 20, 25] },
-      { name: "Triumph Rise", description: "Rising confirmation arc", pattern: [5, 15, 8, 15, 12, 15, 20, 30, 35] },
-    );
-  }
-  if (q.match(/error|fail|wrong|invalid|reject/)) {
-    custom.push(
-      { name: "Error Buzz", description: "Attention-grabbing alert buzz", pattern: [60, 40, 60] },
-      { name: "Reject Shake", description: "Wrong input shake feel", pattern: [30, 20, 30, 20, 30] },
-    );
-  }
-  if (q.match(/heart|beat|pulse|life|health/)) {
-    custom.push(
-      { name: "Heartbeat", description: "Realistic heart pulse rhythm", pattern: [40, 100, 60, 300, 40, 100, 60] },
-      { name: "Quick Pulse", description: "Fast rhythmic pulse beat", pattern: [20, 60, 30, 180, 20, 60, 30] },
-    );
-  }
-  if (q.match(/explo|blast|boom|bang|impact|crash/)) {
-    custom.push(
-      { name: "Explosion", description: "Blast and debris scatter", pattern: [100, 20, 60, 20, 40, 20, 20, 20, 10] },
-      { name: "Shockwave", description: "Expanding impact ring", pattern: [80, 10, 50, 15, 30, 20, 15, 25, 8] },
-    );
-  }
-  if (q.match(/notif|alert|ring|alarm|warn|attention/)) {
-    custom.push(
-      { name: "Ping Alert", description: "Attention notification ping", pattern: [20, 50, 20, 50, 20] },
-      { name: "Urgent Buzz", description: "Can't-miss urgent alert", pattern: [60, 30, 60, 30, 60, 30, 60] },
-    );
-  }
-  if (q.match(/wave|ocean|water|flow|gentle|smooth|calm/)) {
-    custom.push(
-      { name: "Ocean Wave", description: "Rising and falling tide", pattern: [5, 10, 10, 10, 20, 10, 30, 10, 40, 10, 30, 10, 20, 10, 10] },
-      { name: "Gentle Flow", description: "Smooth continuous feel", pattern: [8, 20, 12, 20, 16, 20, 12, 20, 8] },
-    );
-  }
-  if (q.match(/game|level|power|coin|collect|pickup/)) {
-    custom.push(
-      { name: "Coin Collect", description: "Pickup reward sparkle", pattern: [5, 20, 8, 15, 12] },
-      { name: "Level Up", description: "Achievement unlocked feel", pattern: [10, 30, 15, 30, 20, 30, 30, 100, 50] },
-    );
-  }
-  if (q.match(/drag|swipe|scroll|slide|pan/)) {
-    custom.push(
-      { name: "Smooth Drag", description: "Drag feedback ramp", pattern: [5, 10, 8, 10, 12, 10, 15] },
-      { name: "Snap Point", description: "Scroll snap landing", pattern: [10, 5, 15] },
-    );
-  }
-  if (q.match(/toggle|switch|on|off|flip/)) {
-    custom.push(
-      { name: "Toggle On", description: "Switch enabled feel", pattern: [8, 40, 15] },
-      { name: "Toggle Off", description: "Switch disabled feel", pattern: [15, 40, 8] },
-    );
-  }
-  if (q.match(/long|epic|cinema|dramatic|intense|big/)) {
-    custom.push(
-      { name: "Epic Crescendo", description: "Building dramatic intensity", pattern: [5, 30, 10, 25, 15, 20, 25, 15, 35, 10, 50, 8, 70, 5, 90] },
-      { name: "Dramatic Arc", description: "Full narrative progression", pattern: [10, 20, 15, 20, 25, 15, 40, 10, 60, 20, 40, 30, 20, 40, 10] },
-    );
-  }
-  if (q.match(/music|rhythm|beat|drum|song|melody/)) {
-    custom.push(
-      { name: "Drum Beat", description: "4/4 time beat pattern", pattern: [30, 70, 15, 70, 30, 70, 15, 70] },
-      { name: "Funk Groove", description: "Syncopated funky rhythm", pattern: [30, 20, 10, 20, 30, 20, 10, 60] },
-    );
-  }
-  if (q.match(/vibr|buzz|motor|haptic|feedback/)) {
-    custom.push(
-      { name: "Clean Buzz", description: "Pure motor vibration", pattern: [30] },
-      { name: "Rhythmic Buzz", description: "Patterned motor buzz", pattern: [15, 30, 15, 30, 15] },
-    );
-  }
-  if (q.match(/thunder|lightning|storm|electric/)) {
-    custom.push(
-      { name: "Thunder Crack", description: "Lightning then thunder", pattern: [5, 200, 80, 30, 40, 40, 20] },
-      { name: "Electric Bolt", description: "Sharp electric discharge", pattern: [3, 5, 8, 3, 20, 2, 5, 8, 40, 3, 10] },
-    );
-  }
-
-  const durationMatch = q.match(/(\d+)\s*ms/);
-  if (durationMatch) {
-    const dur = Math.min(10000, Math.max(5, parseInt(durationMatch[1])));
-    custom.push(
-      { name: `${dur}ms Pulse`, description: `Single ${dur}ms vibration`, pattern: [dur] },
-      { name: `${dur}ms Wave`, description: `Wave pattern ~${dur}ms`, pattern: generateWavePattern(dur) },
-    );
-  }
-
-  if (q.match(/random|surprise|anything|whatever|idk|idea/)) {
-    custom.push(generateRandomPattern("Random Alpha"), generateRandomPattern("Random Beta"), generateRandomPattern("Random Gamma"));
-  }
-
-  const results = [...custom, ...matched].slice(0, 6);
-
-  if (results.length > 0) {
-    return {
-      text: `Here are ${results.length} haptic patterns for you! Tap Play to preview, or send any pattern to the Editor for fine-tuning.`,
-      patterns: results,
-    };
-  }
-
-  return {
-    text: "I couldn't find an exact match. Try describing:\n• The **feeling** (sharp, gentle, dramatic, smooth)\n• The **use case** (button click, notification, game effect)\n• A **duration** (e.g., \"200ms pulse\")\n• Or say \"random\" for surprises!",
-    patterns: [],
-  };
+function removeJsonBlocks(text: string): string {
+  return text.replace(/```(?:json)?\s*\n?\s*\{[\s\S]*?\}\s*\n?\s*```/g, "").trim();
 }
 
 let msgId = 0;
@@ -192,6 +65,7 @@ export default function AIBuilder() {
   const [copiedPattern, setCopiedPattern] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const playTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
+  const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -201,25 +75,156 @@ export default function AIBuilder() {
     return () => {
       if (playTimeoutRef.current) clearTimeout(playTimeoutRef.current);
       stopVibration();
+      abortRef.current?.abort();
     };
   }, []);
 
-  const handleSend = useCallback(() => {
+  const streamChat = useCallback(async (allMessages: { role: string; content: string }[]) => {
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    const resp = await fetch(CHAT_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+      },
+      body: JSON.stringify({ messages: allMessages }),
+      signal: controller.signal,
+    });
+
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({ error: "Network error" }));
+      throw new Error(err.error || `Error ${resp.status}`);
+    }
+
+    if (!resp.body) throw new Error("No response body");
+
+    const reader = resp.body.getReader();
+    const decoder = new TextDecoder();
+    let textBuffer = "";
+    let fullContent = "";
+    let streamDone = false;
+
+    while (!streamDone) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      textBuffer += decoder.decode(value, { stream: true });
+
+      let newlineIndex: number;
+      while ((newlineIndex = textBuffer.indexOf("\n")) !== -1) {
+        let line = textBuffer.slice(0, newlineIndex);
+        textBuffer = textBuffer.slice(newlineIndex + 1);
+
+        if (line.endsWith("\r")) line = line.slice(0, -1);
+        if (line.startsWith(":") || line.trim() === "") continue;
+        if (!line.startsWith("data: ")) continue;
+
+        const jsonStr = line.slice(6).trim();
+        if (jsonStr === "[DONE]") {
+          streamDone = true;
+          break;
+        }
+
+        try {
+          const parsed = JSON.parse(jsonStr);
+          const content = parsed.choices?.[0]?.delta?.content as string | undefined;
+          if (content) {
+            fullContent += content;
+            // Update the last assistant message
+            setMessages(prev => {
+              const last = prev[prev.length - 1];
+              if (last?.role === "assistant") {
+                return prev.map((m, i) =>
+                  i === prev.length - 1 ? { ...m, content: fullContent, isStreaming: true } : m
+                );
+              }
+              return [...prev, {
+                id: `msg-${++msgId}`,
+                role: "assistant",
+                content: fullContent,
+                isStreaming: true,
+              }];
+            });
+          }
+        } catch {
+          textBuffer = line + "\n" + textBuffer;
+          break;
+        }
+      }
+    }
+
+    // Final flush
+    if (textBuffer.trim()) {
+      for (let raw of textBuffer.split("\n")) {
+        if (!raw) continue;
+        if (raw.endsWith("\r")) raw = raw.slice(0, -1);
+        if (raw.startsWith(":") || raw.trim() === "") continue;
+        if (!raw.startsWith("data: ")) continue;
+        const jsonStr = raw.slice(6).trim();
+        if (jsonStr === "[DONE]") continue;
+        try {
+          const parsed = JSON.parse(jsonStr);
+          const content = parsed.choices?.[0]?.delta?.content as string | undefined;
+          if (content) fullContent += content;
+        } catch {}
+      }
+    }
+
+    return fullContent;
+  }, []);
+
+  const handleSend = useCallback(async () => {
     const text = input.trim();
     if (!text || isLoading) return;
     trigger("click" as any);
+
     const userMsg: Message = { id: `msg-${++msgId}`, role: "user", content: text };
     setMessages(prev => [...prev, userMsg]);
     setInput("");
     setIsLoading(true);
-    setTimeout(() => {
-      const result = generatePatterns(text);
-      const aiMsg: Message = { id: `msg-${++msgId}`, role: "assistant", content: result.text, patterns: result.patterns };
-      setMessages(prev => [...prev, aiMsg]);
-      setIsLoading(false);
+
+    const conversationHistory = [
+      ...messages.filter(m => !m.isStreaming || m.content).map(m => ({
+        role: m.role,
+        content: m.content,
+      })),
+      { role: "user", content: text },
+    ];
+
+    try {
+      const finalContent = await streamChat(conversationHistory);
+
+      // Finalize: extract patterns and mark as not streaming
+      const patterns = extractPatterns(finalContent);
+      setMessages(prev => {
+        const last = prev[prev.length - 1];
+        if (last?.role === "assistant") {
+          return prev.map((m, i) =>
+            i === prev.length - 1
+              ? { ...m, content: finalContent, patterns, isStreaming: false }
+              : m
+          );
+        }
+        return prev;
+      });
+
       trigger("success" as any);
-    }, 500 + Math.random() * 500);
-  }, [input, isLoading, trigger]);
+    } catch (e: any) {
+      if (e.name === "AbortError") return;
+      setMessages(prev => [
+        ...prev,
+        {
+          id: `msg-${++msgId}`,
+          role: "assistant",
+          content: `⚠️ ${e.message || "Something went wrong. Please try again."}`,
+          isStreaming: false,
+        },
+      ]);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [input, isLoading, trigger, messages, streamChat]);
 
   const handlePlay = useCallback((patternKey: string, pattern: number[]) => {
     if (playingPattern === patternKey) {
@@ -249,18 +254,72 @@ export default function AIBuilder() {
     trigger("success" as any);
   }, [trigger]);
 
+  const renderPatternCard = (p: PatternResult, msgId: string, pi: number) => {
+    const patKey = `${msgId}-${pi}`;
+    const isPlaying = playingPattern === patKey;
+    const isCopied = copiedPattern === patKey;
+    const duration = p.pattern.reduce((a, b) => a + b, 0);
+    const maxVal = Math.max(...p.pattern, 1);
+
+    return (
+      <div key={pi} className="rounded-xl border border-border bg-card overflow-hidden">
+        <div className="p-3">
+          <div className="flex items-center justify-between mb-1">
+            <span className="font-heading font-semibold text-xs text-foreground">{p.name}</span>
+            <span className="text-[9px] text-muted-foreground font-heading">{duration}ms · {p.pattern.length} seg</span>
+          </div>
+          <p className="text-[10px] text-muted-foreground mb-2">{p.description}</p>
+          <svg width="100%" height={20} viewBox={`0 0 ${Math.max(duration, 1)} 20`} preserveAspectRatio="none" className="rounded overflow-hidden">
+            <rect width={Math.max(duration, 1)} height={20} fill="hsl(var(--secondary))" opacity="0.3" rx="2" />
+            {(() => {
+              let x = 0;
+              return p.pattern.map((val, i) => {
+                const isVib = i % 2 === 0;
+                const barH = isVib ? Math.max(2, (val / maxVal) * 16) : 0;
+                const rect = isVib ? (
+                  <rect key={i} x={x} y={20 - barH - 1} width={Math.max(val, 1)} height={barH} rx={1}
+                    fill="hsl(var(--primary))" opacity={isPlaying ? 0.9 : 0.5} />
+                ) : null;
+                x += val;
+                return rect;
+              });
+            })()}
+          </svg>
+        </div>
+        <div className="flex border-t border-border/30">
+          <button onClick={() => handlePlay(patKey, p.pattern)}
+            className="flex-1 flex items-center justify-center gap-1 py-2 text-[10px] font-heading font-semibold text-muted-foreground hover:text-foreground transition-colors">
+            {isPlaying ? <Square className="w-3 h-3 text-primary" /> : <Play className="w-3 h-3" />}
+            {isPlaying ? "Stop" : "Play"}
+          </button>
+          <div className="w-px bg-border/30" />
+          <button onClick={() => handleCopy(patKey, p.pattern)}
+            className="flex-1 flex items-center justify-center gap-1 py-2 text-[10px] font-heading font-semibold text-muted-foreground hover:text-foreground transition-colors">
+            {isCopied ? <Check className="w-3 h-3 text-success" /> : <Copy className="w-3 h-3" />}
+            {isCopied ? "Copied" : "Copy"}
+          </button>
+          <div className="w-px bg-border/30" />
+          <button onClick={() => handleSendToEditor(p.pattern)}
+            className="flex-1 flex items-center justify-center gap-1 py-2 text-[10px] font-heading font-semibold text-primary hover:text-primary/80 transition-colors">
+            <ArrowRight className="w-3 h-3" />
+            Editor
+          </button>
+        </div>
+      </div>
+    );
+  };
+
   return (
     <div className="flex flex-col h-full">
       {/* Messages */}
       <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4 scrollbar-hide">
         {messages.length === 0 && (
-          <div className="flex flex-col items-center justify-center py-8 text-center">
-            <div className="w-16 h-16 rounded-2xl gradient-accent flex items-center justify-center mb-4 shadow-lg shadow-accent/20">
-              <Wand2 className="w-8 h-8 text-accent-foreground" />
+          <div className="flex flex-col items-center justify-center py-6 text-center">
+            <div className="w-14 h-14 rounded-2xl gradient-accent flex items-center justify-center mb-3 shadow-lg shadow-accent/20">
+              <Wand2 className="w-7 h-7 text-accent-foreground" />
             </div>
-            <h2 className="font-heading text-xl font-bold text-foreground mb-2">AI Pattern Builder</h2>
-            <p className="text-sm text-muted-foreground mb-6 max-w-xs">
-              Describe the haptic feeling you need and I'll generate patterns instantly.
+            <p className="text-xs text-muted-foreground mb-5 max-w-[260px]">
+              Ask me to create any haptic pattern. I'll design it, explain it, and let you play it instantly.
             </p>
             <div className="grid grid-cols-2 gap-2 w-full max-w-sm">
               {SUGGESTIONS.map((s, i) => (
@@ -268,9 +327,9 @@ export default function AIBuilder() {
                   key={i}
                   whileTap={{ scale: 0.95 }}
                   onClick={() => { setInput(s); trigger("click" as any); }}
-                  className="text-left p-3 rounded-xl border border-border bg-card hover:border-primary/30 transition-colors"
+                  className="text-left p-2.5 rounded-xl border border-border bg-card hover:border-primary/30 transition-colors"
                 >
-                  <span className="text-xs font-heading text-foreground leading-snug">{s}</span>
+                  <span className="text-[11px] font-heading text-foreground leading-snug">{s}</span>
                 </motion.button>
               ))}
             </div>
@@ -284,83 +343,46 @@ export default function AIBuilder() {
             animate={{ opacity: 1, y: 0 }}
             className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}
           >
-            <div className={`max-w-[88%] ${msg.role === "user" ? "gradient-primary text-primary-foreground rounded-2xl rounded-br-md px-4 py-3" : ""}`}>
+            <div className={`max-w-[88%] ${msg.role === "user" ? "gradient-primary text-primary-foreground rounded-2xl rounded-br-md px-4 py-2.5" : ""}`}>
               {msg.role === "assistant" && (
-                <div className="flex items-center gap-2 mb-2">
-                  <div className="w-6 h-6 rounded-lg gradient-accent flex items-center justify-center">
-                    <Sparkles className="w-3.5 h-3.5 text-accent-foreground" />
+                <div className="flex items-center gap-2 mb-1.5">
+                  <div className="w-5 h-5 rounded-md gradient-accent flex items-center justify-center">
+                    <Sparkles className="w-3 h-3 text-accent-foreground" />
                   </div>
-                  <span className="text-[10px] font-heading font-semibold text-muted-foreground uppercase tracking-wider">AI Builder</span>
+                  <span className="text-[10px] font-heading font-semibold text-muted-foreground uppercase tracking-wider">
+                    {msg.isStreaming ? "Thinking..." : "AI Builder"}
+                  </span>
+                  {msg.isStreaming && (
+                    <Loader2 className="w-3 h-3 text-primary animate-spin" />
+                  )}
                 </div>
               )}
-              <p className={`text-sm leading-relaxed whitespace-pre-wrap ${msg.role === "user" ? "" : "text-foreground"}`}>{msg.content}</p>
 
-              {msg.patterns && msg.patterns.length > 0 && (
+              {msg.role === "assistant" ? (
+                <div className="text-sm leading-relaxed text-foreground prose prose-sm prose-neutral dark:prose-invert max-w-none [&_p]:my-1 [&_ul]:my-1 [&_ol]:my-1 [&_li]:my-0.5 [&_code]:text-xs [&_code]:bg-secondary [&_code]:px-1 [&_code]:rounded [&_pre]:hidden">
+                  <ReactMarkdown>{removeJsonBlocks(msg.content)}</ReactMarkdown>
+                </div>
+              ) : (
+                <p className="text-sm leading-relaxed whitespace-pre-wrap">{msg.content}</p>
+              )}
+
+              {msg.patterns && msg.patterns.length > 0 && !msg.isStreaming && (
                 <div className="mt-3 space-y-2">
-                  {msg.patterns.map((p, pi) => {
-                    const patKey = `${msg.id}-${pi}`;
-                    const isPlaying = playingPattern === patKey;
-                    const isCopied = copiedPattern === patKey;
-                    const duration = p.pattern.reduce((a, b) => a + b, 0);
-                    const maxVal = Math.max(...p.pattern, 1);
-
-                    return (
-                      <div key={pi} className="rounded-xl border border-border bg-card overflow-hidden">
-                        <div className="p-3">
-                          <div className="flex items-center justify-between mb-1">
-                            <span className="font-heading font-semibold text-xs text-foreground">{p.name}</span>
-                            <span className="text-[9px] text-muted-foreground font-heading">{duration}ms · {p.pattern.length} seg</span>
-                          </div>
-                          <p className="text-[10px] text-muted-foreground mb-2">{p.description}</p>
-                          {/* Mini waveform */}
-                          <svg width="100%" height={20} viewBox={`0 0 ${Math.max(duration, 1)} 20`} preserveAspectRatio="none" className="rounded overflow-hidden">
-                            <rect width={Math.max(duration, 1)} height={20} fill="hsl(var(--secondary))" opacity="0.3" rx="2" />
-                            {(() => {
-                              let x = 0;
-                              return p.pattern.map((val, i) => {
-                                const isVib = i % 2 === 0;
-                                const barH = isVib ? Math.max(2, (val / maxVal) * 16) : 0;
-                                const rect = isVib ? <rect key={i} x={x} y={20 - barH - 1} width={Math.max(val, 1)} height={barH} rx={1} fill="hsl(var(--primary))" opacity={isPlaying ? 0.9 : 0.5} /> : null;
-                                x += val;
-                                return rect;
-                              });
-                            })()}
-                          </svg>
-                        </div>
-                        <div className="flex border-t border-border/30">
-                          <button onClick={() => handlePlay(patKey, p.pattern)} className="flex-1 flex items-center justify-center gap-1 py-2 text-[10px] font-heading font-semibold text-muted-foreground hover:text-foreground transition-colors">
-                            {isPlaying ? <Square className="w-3 h-3 text-primary" /> : <Play className="w-3 h-3" />}
-                            {isPlaying ? "Stop" : "Play"}
-                          </button>
-                          <div className="w-px bg-border/30" />
-                          <button onClick={() => handleCopy(patKey, p.pattern)} className="flex-1 flex items-center justify-center gap-1 py-2 text-[10px] font-heading font-semibold text-muted-foreground hover:text-foreground transition-colors">
-                            {isCopied ? <Check className="w-3 h-3 text-success" /> : <Copy className="w-3 h-3" />}
-                            {isCopied ? "Copied" : "Copy"}
-                          </button>
-                          <div className="w-px bg-border/30" />
-                          <button onClick={() => handleSendToEditor(p.pattern)} className="flex-1 flex items-center justify-center gap-1 py-2 text-[10px] font-heading font-semibold text-primary hover:text-primary/80 transition-colors">
-                            <ArrowRight className="w-3 h-3" />
-                            Editor
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })}
+                  {msg.patterns.map((p, pi) => renderPatternCard(p, msg.id, pi))}
                 </div>
               )}
             </div>
           </motion.div>
         ))}
 
-        {isLoading && (
+        {isLoading && messages[messages.length - 1]?.role === "user" && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex items-center gap-2 px-1">
-            <div className="w-6 h-6 rounded-lg gradient-accent flex items-center justify-center">
-              <Sparkles className="w-3.5 h-3.5 text-accent-foreground animate-pulse" />
+            <div className="w-5 h-5 rounded-md gradient-accent flex items-center justify-center">
+              <Sparkles className="w-3 h-3 text-accent-foreground" />
             </div>
-            <div className="flex gap-1">
-              {[0, 1, 2].map(i => (
-                <motion.div key={i} className="w-2 h-2 rounded-full bg-muted-foreground/40" animate={{ opacity: [0.3, 1, 0.3] }} transition={{ duration: 0.8, delay: i * 0.2, repeat: Infinity }} />
-              ))}
+            <div className="flex items-center gap-1.5">
+              <Loader2 className="w-3.5 h-3.5 text-primary animate-spin" />
+              <span className="text-xs text-muted-foreground font-heading">Analyzing your request...</span>
             </div>
           </motion.div>
         )}
