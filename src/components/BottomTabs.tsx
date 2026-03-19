@@ -7,8 +7,8 @@ export type TabId = "playground" | "builder" | "docs" | "ai";
 const tabs: { id: TabId; label: string; icon: typeof Vibrate }[] = [
   { id: "playground", label: "Playground", icon: Vibrate },
   { id: "builder", label: "Editor", icon: Wrench },
-  { id: "docs", label: "Docs", icon: BookOpen },
   { id: "ai", label: "AI Builder", icon: Sparkles },
+  { id: "docs", label: "Docs", icon: BookOpen },
 ];
 
 interface BottomTabsProps {
