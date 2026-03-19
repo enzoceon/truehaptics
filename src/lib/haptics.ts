@@ -936,13 +936,8 @@ export function getAllCategories(): HapticCategory[] {
     "banshee", "chimera", "oracle_vis", "valkyrie", "minotaur",
     "sphinx_riddle", "poseidon", "hydra", "griffin", "cerberus",
     "medusa", "titan_fall", "wyrm", "djinn", "fenrir",
-    "serpent", "kraken_depths", "void_walker", "blood_moon", "sandstorm",
-    "tidal_wave", "magma_flow", "frost_giant", "shadow_dance", "iron_forge",
-    "wild_hunt", "rune_magic", "plague_wind", "crystal_cave", "bone_rattle",
-    "spirit_realm", "war_drum", "silk_wind", "thunder_forge", "astral_tide",
-    "ember_dance", "glacier_crack", "venom_strike", "prism_light", "molten_core",
-    "wind_chime", "quake_fault", "star_birth", "coral_song", "obsidian_edge",
-    "phantom_steps", "dynamo_core", "aurora_veil",
+    "serpent", "kraken_depths", "blood_moon", "shadow_dance",
+    "thunder_forge", "obsidian_edge", "phantom_steps",
   ];
 }
 
