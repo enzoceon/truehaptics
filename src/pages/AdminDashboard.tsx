@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Activity, LogOut, Users, Bot, Shield, Settings, ChevronRight,
-  Plus, Trash2, Check, X, Loader2, Eye, EyeOff, ToggleLeft, ToggleRight,
+  Plus, Trash2, Check, X, Loader2, Eye, EyeOff, ToggleLeft, ToggleRight, Layers,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,8 +13,9 @@ import { useAdmin } from "@/hooks/useAdmin";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { trigger as haptic } from "@/lib/haptics";
+import AdminPresets from "@/components/AdminPresets";
 
-type Tab = "overview" | "admins" | "ai";
+type Tab = "overview" | "admins" | "ai" | "presets";
 
 interface AIProvider {
   id: string;
