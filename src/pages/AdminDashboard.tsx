@@ -101,6 +101,7 @@ export default function AdminDashboard() {
       {/* Content */}
       <div className="flex-1 overflow-y-auto px-4 py-5 scrollbar-hide">
         {tab === "overview" && <OverviewTab user={user} />}
+        {tab === "presets" && <AdminPresets />}
         {tab === "admins" && <AdminsTab currentUserId={user.id} />}
         {tab === "ai" && <AIConfigTab />}
       </div>
