@@ -1000,6 +1000,12 @@ export function getAllCategories(): HapticCategory[] {
     "medusa", "titan_fall", "wyrm", "djinn", "fenrir",
     "serpent", "kraken_depths", "blood_moon", "shadow_dance",
     "thunder_forge", "obsidian_edge", "phantom_steps",
+    "magnetar", "tidal_lock", "plasma_arc", "venom_fang", "iron_pulse",
+    "frost_weave", "ember_drift", "stone_echo", "wind_shard", "soul_flare",
+    "void_step", "flame_crest", "ice_vein", "dust_storm", "coral_bloom",
+    "hawk_dive", "steel_wave", "ghost_wire", "ruby_pulse", "storm_anvil",
+    "ash_fall", "tide_crush", "spark_bloom", "lunar_tide", "cave_drip",
+    "sun_forge", "mist_veil", "bone_rattle", "echo_chamber", "crystal_hum", "dark_pulse",
   ];
 }
 
