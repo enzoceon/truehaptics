@@ -608,8 +608,14 @@ export default function HapticPlayground() {
   const categoryTabsRef = useRef<HTMLDivElement>(null);
   const [sidebarScrollState, setSidebarScrollState] = useState<{atTop: boolean;atBottom: boolean;}>({ atTop: true, atBottom: false });
 
-  const allPresets = getAllPresets();
-  const categories = getAllCategories();
+  const { categories: customCategories, hapticPresets: customPresets } = useCustomPresets();
+
+  const allPresets = useMemo(() => [...getAllPresets(), ...customPresets], [customPresets]);
+  const categories = useMemo(() => {
+    const base = getAllCategories();
+    const customSlugs = customCategories.map(c => c.slug as HapticCategory);
+    return [...base, ...customSlugs];
+  }, [customCategories]);
 
   const presetsWithMeta = useMemo(() => {
     return allPresets.map((preset) => {
