@@ -5,8 +5,9 @@ import { useHaptics } from "@/hooks/useHaptics";
 import {
   getAllPresets, getAllCategories, getCategoryLabel, getPatternCode, getPatternDuration,
   stopVibration,
-  type HapticCategory } from
+  type HapticCategory, type HapticPreset } from
 "@/lib/haptics";
+import { useCustomPresets } from "@/hooks/useCustomPresets";
 import {
   Zap, AlertTriangle, XCircle, CheckCircle, Hand, CircleDot,
   Waves, Heart, ArrowUp, ArrowDown, HelpCircle, Drum,
@@ -607,8 +608,33 @@ export default function HapticPlayground() {
   const categoryTabsRef = useRef<HTMLDivElement>(null);
   const [sidebarScrollState, setSidebarScrollState] = useState<{atTop: boolean;atBottom: boolean;}>({ atTop: true, atBottom: false });
 
-  const allPresets = getAllPresets();
-  const categories = getAllCategories();
+  const { categories: customCategories, hapticPresets: customPresets } = useCustomPresets();
+
+  const allPresets = useMemo(() => [...getAllPresets(), ...customPresets], [customPresets]);
+  const categories = useMemo(() => {
+    const base = getAllCategories();
+    const customSlugs = customCategories.map(c => c.slug as HapticCategory);
+    return [...base, ...customSlugs];
+  }, [customCategories]);
+
+  // Resolve labels/icons/colors for custom categories
+  const getLabel = useCallback((cat: HapticCategory): string => {
+    const custom = customCategories.find(c => c.slug === cat);
+    if (custom) return custom.label;
+    return getCategoryLabel(cat);
+  }, [customCategories]);
+
+  const getIcon = useCallback((cat: HapticCategory) => {
+    const custom = customCategories.find(c => c.slug === cat);
+    if (custom) return categoryIcons[cat as keyof typeof categoryIcons] || Zap;
+    return categoryIcons[cat] || Zap;
+  }, [customCategories]);
+
+  const getColor = useCallback((cat: HapticCategory) => {
+    const custom = customCategories.find(c => c.slug === cat);
+    if (custom) return custom.gradient || "gradient-primary";
+    return categoryColors[cat] || "gradient-primary";
+  }, [customCategories]);
 
   const presetsWithMeta = useMemo(() => {
     return allPresets.map((preset) => {
@@ -1113,7 +1139,7 @@ export default function HapticPlayground() {
                               <Icon className={`w-4 h-4 ${isActive ? "" : "text-foreground/60"}`} />
                             </div>
                             <div className="flex-1 min-w-0">
-                              <span className="font-heading font-semibold text-xs block truncate">{getCategoryLabel(cat)}</span>
+                              <span className="font-heading font-semibold text-xs block truncate">{getLabel(cat)}</span>
                               <span className={`text-[10px] ${isActive ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
                                 {count} pattern{count !== 1 ? "s" : ""}
                               </span>
@@ -1275,7 +1301,7 @@ export default function HapticPlayground() {
               }>
               
               <Icon className="w-3.5 h-3.5" />
-              {getCategoryLabel(cat)} ({count})
+              {getLabel(cat)} ({count})
             </motion.button>);
 
         })}

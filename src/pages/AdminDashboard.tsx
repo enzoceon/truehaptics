@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Activity, LogOut, Users, Bot, Shield, Settings, ChevronRight,
-  Plus, Trash2, Check, X, Loader2, Eye, EyeOff, ToggleLeft, ToggleRight,
+  Plus, Trash2, Check, X, Loader2, Eye, EyeOff, ToggleLeft, ToggleRight, Layers,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,8 +13,9 @@ import { useAdmin } from "@/hooks/useAdmin";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { trigger as haptic } from "@/lib/haptics";
+import AdminPresets from "@/components/AdminPresets";
 
-type Tab = "overview" | "admins" | "ai";
+type Tab = "overview" | "admins" | "ai" | "presets";
 
 interface AIProvider {
   id: string;
@@ -77,16 +78,17 @@ export default function AdminDashboard() {
       </header>
 
       {/* Tab navigation */}
-      <div className="flex items-center gap-1 px-4 py-2 border-b border-border/30 flex-shrink-0">
+      <div className="flex items-center gap-1 px-4 py-2 border-b border-border/30 flex-shrink-0 overflow-x-auto scrollbar-hide">
         {([
           { id: "overview" as Tab, label: "Overview", icon: Settings },
+          { id: "presets" as Tab, label: "Presets", icon: Layers },
           { id: "admins" as Tab, label: "Admins", icon: Users },
           { id: "ai" as Tab, label: "AI Config", icon: Bot },
         ]).map((t) => (
           <button
             key={t.id}
             onClick={() => { setTab(t.id); haptic("selection"); }}
-            className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-heading font-semibold transition-colors ${
+            className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-heading font-semibold transition-colors whitespace-nowrap ${
               tab === t.id ? "bg-primary/10 text-primary" : "text-muted-foreground hover:text-foreground"
             }`}
           >
@@ -99,6 +101,7 @@ export default function AdminDashboard() {
       {/* Content */}
       <div className="flex-1 overflow-y-auto px-4 py-5 scrollbar-hide">
         {tab === "overview" && <OverviewTab user={user} />}
+        {tab === "presets" && <AdminPresets />}
         {tab === "admins" && <AdminsTab currentUserId={user.id} />}
         {tab === "ai" && <AIConfigTab />}
       </div>
