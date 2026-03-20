@@ -44,6 +44,92 @@ export type Database = {
         }
         Relationships: []
       }
+      custom_categories: {
+        Row: {
+          created_at: string | null
+          created_by: string | null
+          description: string | null
+          gradient: string | null
+          icon: string | null
+          id: string
+          label: string
+          slug: string
+          sort_order: number | null
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          gradient?: string | null
+          icon?: string | null
+          id?: string
+          label: string
+          slug: string
+          sort_order?: number | null
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          gradient?: string | null
+          icon?: string | null
+          id?: string
+          label?: string
+          slug?: string
+          sort_order?: number | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      custom_presets: {
+        Row: {
+          category_id: string
+          created_at: string | null
+          created_by: string | null
+          description: string | null
+          id: string
+          label: string
+          pattern: number[]
+          sort_order: number | null
+          type: string
+          updated_at: string | null
+        }
+        Insert: {
+          category_id: string
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          label: string
+          pattern?: number[]
+          sort_order?: number | null
+          type: string
+          updated_at?: string | null
+        }
+        Update: {
+          category_id?: string
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          label?: string
+          pattern?: number[]
+          sort_order?: number | null
+          type?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "custom_presets_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "custom_categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           created_at: string
