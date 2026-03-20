@@ -617,6 +617,25 @@ export default function HapticPlayground() {
     return [...base, ...customSlugs];
   }, [customCategories]);
 
+  // Resolve labels/icons/colors for custom categories
+  const getLabel = useCallback((cat: HapticCategory): string => {
+    const custom = customCategories.find(c => c.slug === cat);
+    if (custom) return custom.label;
+    return getCategoryLabel(cat);
+  }, [customCategories]);
+
+  const getIcon = useCallback((cat: HapticCategory) => {
+    const custom = customCategories.find(c => c.slug === cat);
+    if (custom) return categoryIcons[cat as keyof typeof categoryIcons] || Zap;
+    return categoryIcons[cat] || Zap;
+  }, [customCategories]);
+
+  const getColor = useCallback((cat: HapticCategory) => {
+    const custom = customCategories.find(c => c.slug === cat);
+    if (custom) return custom.gradient || "gradient-primary";
+    return categoryColors[cat] || "gradient-primary";
+  }, [customCategories]);
+
   const presetsWithMeta = useMemo(() => {
     return allPresets.map((preset) => {
       const patternArray = typeof preset.pattern === "number" ? [preset.pattern] : preset.pattern;
