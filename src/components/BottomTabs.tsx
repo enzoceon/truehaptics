@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Vibrate, Wrench, BookOpen, Sparkles } from "lucide-react";
+import { Vibrate, Wrench, BookOpen, Bot } from "lucide-react";
 import { useHaptics } from "@/hooks/useHaptics";
 
 export type TabId = "playground" | "builder" | "docs" | "ai";
