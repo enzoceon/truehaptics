@@ -1139,7 +1139,7 @@ export default function HapticPlayground() {
                               <Icon className={`w-4 h-4 ${isActive ? "" : "text-foreground/60"}`} />
                             </div>
                             <div className="flex-1 min-w-0">
-                              <span className="font-heading font-semibold text-xs block truncate">{getCategoryLabel(cat)}</span>
+                              <span className="font-heading font-semibold text-xs block truncate">{getLabel(cat)}</span>
                               <span className={`text-[10px] ${isActive ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
                                 {count} pattern{count !== 1 ? "s" : ""}
                               </span>
