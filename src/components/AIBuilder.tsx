@@ -345,12 +345,12 @@ export default function AIBuilder() {
           >
             <div className={`max-w-[88%] ${msg.role === "user" ? "gradient-primary text-primary-foreground rounded-2xl rounded-br-md px-4 py-2.5" : ""}`}>
               {msg.role === "assistant" && (
-                <div className="flex items-center gap-2 mb-1.5">
+              <div className="flex items-center gap-2 mb-1.5">
                   <div className="w-5 h-5 rounded-md gradient-accent flex items-center justify-center">
                     <Sparkles className="w-3 h-3 text-accent-foreground" />
                   </div>
                   <span className="text-[10px] font-heading font-semibold text-muted-foreground uppercase tracking-wider">
-                    {msg.isStreaming ? "Thinking..." : "AI Builder"}
+                    AI Builder
                   </span>
                   {msg.isStreaming && (
                     <Loader2 className="w-3 h-3 text-primary animate-spin" />
