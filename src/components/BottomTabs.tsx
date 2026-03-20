@@ -7,7 +7,7 @@ export type TabId = "playground" | "builder" | "docs" | "ai";
 const tabs: { id: TabId; label: string; icon: typeof Vibrate }[] = [
   { id: "playground", label: "Playground", icon: Vibrate },
   { id: "builder", label: "Editor", icon: Wrench },
-  { id: "ai", label: "AI Builder", icon: Sparkles },
+  { id: "ai", label: "AI Builder", icon: Bot },
   { id: "docs", label: "Docs", icon: BookOpen },
 ];
 
