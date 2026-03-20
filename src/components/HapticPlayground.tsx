@@ -1301,7 +1301,7 @@ export default function HapticPlayground() {
               }>
               
               <Icon className="w-3.5 h-3.5" />
-              {getCategoryLabel(cat)} ({count})
+              {getLabel(cat)} ({count})
             </motion.button>);
 
         })}
