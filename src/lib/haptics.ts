@@ -52,6 +52,37 @@ import { shadowDancePresets } from "./haptics-shadowdance";
 import { thunderForgePresets } from "./haptics-thunderforge";
 import { obsidianEdgePresets } from "./haptics-obsidianedge";
 import { phantomStepsPresets } from "./haptics-phantomsteps";
+import { magnetarPresets } from "./haptics-magnetar";
+import { tidalLockPresets } from "./haptics-tidallock";
+import { plasmaArcPresets } from "./haptics-plasmaarc";
+import { venomFangPresets } from "./haptics-venomfang";
+import { ironPulsePresets } from "./haptics-ironpulse";
+import { frostWeavePresets } from "./haptics-frostweave";
+import { emberDriftPresets } from "./haptics-emberdrift";
+import { stoneEchoPresets } from "./haptics-stoneecho";
+import { windShardPresets } from "./haptics-windshard";
+import { soulFlarePresets } from "./haptics-soulflare";
+import { voidStepPresets } from "./haptics-voidstep";
+import { flameCrestPresets } from "./haptics-flamecrest";
+import { iceVeinPresets } from "./haptics-icevein";
+import { dustStormPresets } from "./haptics-duststorm";
+import { coralBloomPresets } from "./haptics-coralbloom";
+import { hawkDivePresets } from "./haptics-hawkdive";
+import { steelWavePresets } from "./haptics-steelwave";
+import { ghostWirePresets } from "./haptics-ghostwire";
+import { rubyPulsePresets } from "./haptics-rubypulse";
+import { stormAnvilPresets } from "./haptics-stormanvil";
+import { ashFallPresets } from "./haptics-ashfall";
+import { tideCrushPresets } from "./haptics-tidecrush";
+import { sparkBloomPresets } from "./haptics-sparkbloom";
+import { lunarTidePresets } from "./haptics-lunartide";
+import { caveDripPresets } from "./haptics-cavedrip";
+import { sunForgePresets } from "./haptics-sunforge";
+import { mistVeilPresets } from "./haptics-mistveil";
+import { boneRattlePresets } from "./haptics-bonerattle";
+import { echoChamberPresets } from "./haptics-echochamber";
+import { crystalHumPresets } from "./haptics-crystalhum";
+import { darkPulsePresets } from "./haptics-darkpulse";
 
 export type HapticCategory =
   | "basic"
