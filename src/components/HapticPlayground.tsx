@@ -5,8 +5,9 @@ import { useHaptics } from "@/hooks/useHaptics";
 import {
   getAllPresets, getAllCategories, getCategoryLabel, getPatternCode, getPatternDuration,
   stopVibration,
-  type HapticCategory } from
+  type HapticCategory, type HapticPreset } from
 "@/lib/haptics";
+import { useCustomPresets } from "@/hooks/useCustomPresets";
 import {
   Zap, AlertTriangle, XCircle, CheckCircle, Hand, CircleDot,
   Waves, Heart, ArrowUp, ArrowDown, HelpCircle, Drum,
