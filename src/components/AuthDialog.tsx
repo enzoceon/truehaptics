@@ -5,8 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
-import { Loader2, Activity, ArrowLeft, Mail, ShieldCheck } from "lucide-react";
+import { Loader2, Activity, Mail, ShieldCheck } from "lucide-react";
 import { GoogleIcon } from "@/components/icons/GoogleIcon";
 import { useAdmin } from "@/hooks/useAdmin";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -57,7 +56,7 @@ function OtpVerificationForm({
   };
 
   const handleVerify = async () => {
-    if (otp.length < 6) return;
+    if (otp.length < 4) return;
     setLoading(true);
     setErrorText("");
     try {
@@ -94,7 +93,7 @@ function OtpVerificationForm({
   return (
     <div className="space-y-6">
       <div className="flex flex-col items-center text-center">
-        <div className="w-12 h-12 rounded-2xl gradient-primary flex items-center justify-center mb-3">
+        <div className="w-12 h-12 rounded-[12px] gradient-primary flex items-center justify-center mb-3">
           <Mail className="w-6 h-6 text-primary-foreground" />
         </div>
         <h3 className="font-heading text-lg font-bold text-foreground">Verify your email</h3>
@@ -103,22 +102,31 @@ function OtpVerificationForm({
         </p>
       </div>
 
+      {/* Flexible OTP input - single text field that accepts 4-8 digits */}
       <div className="flex justify-center">
-        <InputOTP maxLength={6} value={otp} onChange={setOtp} onComplete={handleVerify}>
-          <InputOTPGroup>
-            <InputOTPSlot index={0} />
-            <InputOTPSlot index={1} />
-            <InputOTPSlot index={2} />
-            <InputOTPSlot index={3} />
-            <InputOTPSlot index={4} />
-            <InputOTPSlot index={5} />
-          </InputOTPGroup>
-        </InputOTP>
+        <Input
+          type="text"
+          inputMode="numeric"
+          pattern="[0-9]*"
+          maxLength={8}
+          value={otp}
+          onChange={(e) => {
+            const val = e.target.value.replace(/\D/g, "").slice(0, 8);
+            setOtp(val);
+          }}
+          onKeyDown={(e) => e.key === "Enter" && handleVerify()}
+          placeholder="Enter code"
+          className={`text-center text-2xl tracking-[0.4em] font-heading font-bold w-full max-w-[240px] h-14 ${
+            isInvalid ? "border-destructive ring-2 ring-destructive/30 animate-shake" : ""
+          }`}
+          autoFocus
+          autoComplete="one-time-code"
+        />
       </div>
 
       {errorText && <p className="text-xs text-destructive text-center">{errorText}</p>}
 
-      <Button onClick={handleVerify} disabled={otp.length < 6 || loading} className="w-full gradient-primary text-primary-foreground font-heading">
+      <Button onClick={handleVerify} disabled={otp.length < 4 || loading} className="w-full gradient-primary text-primary-foreground font-heading">
         {loading ? (
           <>
             <Loader2 className="w-4 h-4 animate-spin" />
@@ -154,6 +162,18 @@ function AuthForm({ onSuccess }: { onSuccess?: () => void }) {
   const [googleLoading, setGoogleLoading] = useState(false);
   const [email, setEmail] = useState("");
   const [inlineError, setInlineError] = useState("");
+  const [keyboardOpen, setKeyboardOpen] = useState(false);
+
+  // Detect keyboard on mobile via visualViewport
+  useEffect(() => {
+    if (typeof visualViewport === "undefined") return;
+    const vv = visualViewport;
+    const handleResize = () => {
+      setKeyboardOpen(vv!.height < window.innerHeight * 0.75);
+    };
+    vv!.addEventListener("resize", handleResize);
+    return () => vv!.removeEventListener("resize", handleResize);
+  }, []);
 
   const handleGoogleSignIn = async () => {
     setGoogleLoading(true);
@@ -200,32 +220,38 @@ function AuthForm({ onSuccess }: { onSuccess?: () => void }) {
     );
   }
 
+  const showGoogle = !keyboardOpen;
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col items-center text-center">
-        <div className="w-12 h-12 rounded-2xl gradient-primary flex items-center justify-center mb-3">
-          <ShieldCheck className="w-6 h-6 text-primary-foreground" />
+        <div className="w-12 h-12 rounded-[12px] gradient-primary flex items-center justify-center mb-3">
+          <Activity className="w-6 h-6 text-primary-foreground" />
         </div>
-        <h3 className="font-heading text-lg font-bold text-foreground">Admin Login</h3>
-        <p className="text-xs text-muted-foreground mt-1">Sign in to access the admin panel</p>
+        <h3 className="font-heading text-lg font-bold text-foreground">Welcome to TrueHaptics</h3>
+        <p className="text-xs text-muted-foreground mt-1">Login or create your account</p>
       </div>
 
-      <Button
-        variant="outline"
-        onClick={handleGoogleSignIn}
-        disabled={googleLoading}
-        className="w-full h-11 font-heading gap-3"
-      >
-        {googleLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <GoogleIcon className="w-5 h-5" />}
-        Continue with Google
-      </Button>
+      {showGoogle && (
+        <>
+          <Button
+            variant="outline"
+            onClick={handleGoogleSignIn}
+            disabled={googleLoading}
+            className="w-full h-11 font-heading gap-3"
+          >
+            {googleLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <GoogleIcon className="w-5 h-5" />}
+            Continue with Google
+          </Button>
 
-      <div className="relative">
-        <Separator />
-        <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-background px-3 text-[10px] text-muted-foreground font-heading uppercase">
-          or
-        </span>
-      </div>
+          <div className="relative">
+            <Separator />
+            <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-background px-3 text-[10px] text-muted-foreground font-heading uppercase">
+              or
+            </span>
+          </div>
+        </>
+      )}
 
       <form onSubmit={handleEmailSubmit} className="space-y-4">
         <div className="space-y-2">
@@ -254,9 +280,11 @@ function AuthForm({ onSuccess }: { onSuccess?: () => void }) {
         </Button>
       </form>
 
-      <p className="text-center text-[10px] text-muted-foreground/60">
-        We'll send you an OTP to verify your email
-      </p>
+      {!keyboardOpen && (
+        <p className="text-center text-[10px] text-muted-foreground/60">
+          We'll send you an OTP to verify your email
+        </p>
+      )}
     </div>
   );
 }
