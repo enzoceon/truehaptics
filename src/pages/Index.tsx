@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { Copy, Check, Zap, Terminal, Layers, Globe, Smartphone, Code2, Gauge, Palette, Activity, Vibrate } from "lucide-react";
+import { Copy, Check, Zap, Terminal, Layers, Globe, Smartphone, Code2, Gauge, Palette, Activity, Vibrate, User, LogOut } from "lucide-react";
 import HapticPlayground from "@/components/HapticPlayground";
 import PatternBuilder from "@/components/PatternBuilder";
 import CodeExamples from "@/components/CodeExamples";
@@ -8,18 +8,31 @@ import AIPromptSection from "@/components/AIPromptSection";
 import AIBuilder from "@/components/AIBuilder";
 import Onboarding from "@/components/Onboarding";
 import BottomTabs, { type TabId } from "@/components/BottomTabs";
+import { AuthDialog } from "@/components/AuthDialog";
+import { UserOnboarding } from "@/components/UserOnboarding";
 import { useHaptics } from "@/hooks/useHaptics";
+import { useAuth } from "@/hooks/useAuth";
 import { getAllPresets, getAllCategories } from "@/lib/haptics";
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { trigger as haptic } from "@/lib/haptics";
 
 const ONBOARDING_KEY = "truehaptics_onboarded";
 
 export default function Index() {
-  const { trigger, isSupported, isMobile } = useHaptics();
+  const { trigger, isSupported, isMobile: hapticMobile } = useHaptics();
+  const { user, profile, signOut, needsOnboarding, refreshProfile } = useAuth();
+  const isMobile = useIsMobile();
   const [showOnboarding, setShowOnboarding] = useState(() => {
     return !localStorage.getItem(ONBOARDING_KEY);
   });
   const [activeTab, setActiveTab] = useState<TabId>("playground");
   const [tabsVisible, setTabsVisible] = useState(true);
+  const [showAuthDialog, setShowAuthDialog] = useState(false);
+  const [showUserOnboarding, setShowUserOnboarding] = useState(false);
+  const [showProfileSheet, setShowProfileSheet] = useState(false);
   const playgroundScrollRef = useRef<HTMLDivElement>(null);
   const lastScrollTop = useRef(0);
 
@@ -28,6 +41,13 @@ export default function Index() {
     setShowOnboarding(false);
     trigger("success" as any);
   };
+
+  // Show user onboarding after login if not onboarded
+  useEffect(() => {
+    if (user && profile && !profile.onboarded) {
+      setShowUserOnboarding(true);
+    }
+  }, [user, profile]);
 
   // Listen for tab switch events from AI Builder
   useEffect(() => {
@@ -68,9 +88,47 @@ export default function Index() {
     }
   }, [activeTab]);
 
+  const handleProfileClick = () => {
+    haptic("click");
+    if (user) {
+      setShowProfileSheet(true);
+    } else {
+      setShowAuthDialog(true);
+    }
+  };
+
+  const handleSignOut = async () => {
+    haptic("click");
+    await signOut();
+    setShowProfileSheet(false);
+  };
+
   if (showOnboarding) {
     return <Onboarding onComplete={completeOnboarding} />;
   }
+
+  const ProfileContent = () => (
+    <div className="space-y-5">
+      <div className="flex flex-col items-center text-center">
+        <div className="w-14 h-14 rounded-[14px] gradient-primary flex items-center justify-center mb-3">
+          <User className="w-7 h-7 text-primary-foreground" />
+        </div>
+        <h3 className="font-heading text-base font-bold text-foreground">
+          {profile?.display_name || user?.email?.split("@")[0] || "User"}
+        </h3>
+        <p className="text-xs text-muted-foreground mt-0.5">{user?.email}</p>
+        {profile?.use_case && (
+          <span className="mt-2 text-[10px] font-heading px-2.5 py-1 rounded-full bg-primary/10 text-primary">
+            {profile.use_case.replace(/_/g, " ")}
+          </span>
+        )}
+      </div>
+      <Button onClick={handleSignOut} variant="outline" className="w-full font-heading gap-2">
+        <LogOut className="w-4 h-4" />
+        Sign Out
+      </Button>
+    </div>
+  );
 
   return (
     <div className="fixed inset-0 flex flex-col bg-background">
@@ -82,11 +140,26 @@ export default function Index() {
           </div>
           <span className="font-heading font-bold text-foreground text-sm">TrueHaptics</span>
         </div>
-        <div className="flex items-center gap-1.5">
-          <div className={`w-1.5 h-1.5 rounded-full ${isSupported ? "bg-success" : "bg-warning"}`} />
-          <span className="text-[10px] text-muted-foreground font-heading">
-            {isSupported ? isMobile ? "Haptics Active" : "Visual Mode" : "Unsupported"}
-          </span>
+        <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
+            <div className={`w-1.5 h-1.5 rounded-full ${isSupported ? "bg-success" : "bg-warning"}`} />
+            <span className="text-[10px] text-muted-foreground font-heading">
+              {isSupported ? hapticMobile ? "Haptics Active" : "Visual Mode" : "Unsupported"}
+            </span>
+          </div>
+          {/* Profile icon */}
+          <button
+            onClick={handleProfileClick}
+            className="w-7 h-7 rounded-[8px] border border-border bg-card flex items-center justify-center hover:border-primary/30 transition-colors"
+          >
+            {user ? (
+              <span className="text-[10px] font-heading font-bold text-primary">
+                {(profile?.display_name || user.email || "U")[0].toUpperCase()}
+              </span>
+            ) : (
+              <User className="w-3.5 h-3.5 text-muted-foreground" />
+            )}
+          </button>
         </div>
       </header>
 
@@ -120,7 +193,7 @@ export default function Index() {
             <span className="text-sm text-muted-foreground ml-1.5">— describe what you need</span>
           </div>
           <div className="flex-1 min-h-0">
-            <AIBuilder />
+            <AIBuilder onRequestLogin={() => setShowAuthDialog(true)} />
           </div>
         </div>
 
@@ -135,6 +208,39 @@ export default function Index() {
 
       {/* Bottom tabs */}
       <BottomTabs active={activeTab} onChange={setActiveTab} visible={tabsVisible} onDoubleTap={handleDoubleTap} />
+
+      {/* Auth Dialog */}
+      <AuthDialog open={showAuthDialog} onOpenChange={setShowAuthDialog} />
+
+      {/* User Onboarding */}
+      {user && (
+        <UserOnboarding
+          open={showUserOnboarding}
+          onComplete={() => { setShowUserOnboarding(false); refreshProfile(); }}
+          userId={user.id}
+        />
+      )}
+
+      {/* Profile Sheet */}
+      {isMobile ? (
+        <Drawer open={showProfileSheet} onOpenChange={setShowProfileSheet}>
+          <DrawerContent className="px-6 pb-8">
+            <DrawerHeader className="px-0">
+              <DrawerTitle className="sr-only">Profile</DrawerTitle>
+            </DrawerHeader>
+            <ProfileContent />
+          </DrawerContent>
+        </Drawer>
+      ) : (
+        <Dialog open={showProfileSheet} onOpenChange={setShowProfileSheet}>
+          <DialogContent className="sm:max-w-sm">
+            <DialogHeader>
+              <DialogTitle className="sr-only">Profile</DialogTitle>
+            </DialogHeader>
+            <ProfileContent />
+          </DialogContent>
+        </Dialog>
+      )}
     </div>
   );
 }
