@@ -130,6 +130,36 @@ export type Database = {
           },
         ]
       }
+      profiles: {
+        Row: {
+          created_at: string
+          display_name: string | null
+          experience_level: string | null
+          id: string
+          onboarded: boolean
+          updated_at: string
+          use_case: string | null
+        }
+        Insert: {
+          created_at?: string
+          display_name?: string | null
+          experience_level?: string | null
+          id: string
+          onboarded?: boolean
+          updated_at?: string
+          use_case?: string | null
+        }
+        Update: {
+          created_at?: string
+          display_name?: string | null
+          experience_level?: string | null
+          id?: string
+          onboarded?: boolean
+          updated_at?: string
+          use_case?: string | null
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
