@@ -2,8 +2,9 @@ import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Activity, LogOut, Users, Bot, Shield, Settings, ChevronRight,
+  Activity, LogOut, Users, Bot, Shield, Settings, 
   Plus, Trash2, Check, X, Loader2, Eye, EyeOff, ToggleLeft, ToggleRight, Layers,
+  Menu, ChevronRight, Home,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,10 +33,18 @@ interface AdminUser {
   created_at: string;
 }
 
+const NAV_ITEMS: { id: Tab; label: string; icon: typeof Settings }[] = [
+  { id: "overview", label: "Overview", icon: Home },
+  { id: "presets", label: "Presets", icon: Layers },
+  { id: "admins", label: "Admins", icon: Users },
+  { id: "ai", label: "AI Config", icon: Bot },
+];
+
 export default function AdminDashboard() {
   const { user, isAdmin, loading, signOut } = useAdmin();
   const navigate = useNavigate();
   const [tab, setTab] = useState<Tab>("overview");
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
     if (!loading && (!user || !isAdmin)) {
@@ -59,51 +68,108 @@ export default function AdminDashboard() {
     navigate("/admin");
   };
 
+  const handleTabChange = (t: Tab) => {
+    haptic("selection");
+    setTab(t);
+    setSidebarOpen(false);
+  };
+
   return (
-    <div className="fixed inset-0 flex flex-col bg-background">
-      {/* Header */}
-      <header className="flex items-center justify-between px-4 h-14 border-b border-border/50 glass flex-shrink-0 z-30">
-        <div className="flex items-center gap-2">
+    <div className="fixed inset-0 flex bg-background">
+      {/* Sidebar overlay for mobile */}
+      <AnimatePresence>
+        {sidebarOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setSidebarOpen(false)}
+            className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Sidebar */}
+      <motion.aside
+        initial={false}
+        animate={{ x: sidebarOpen ? 0 : -280 }}
+        transition={{ type: "spring", stiffness: 400, damping: 35 }}
+        className="fixed top-0 left-0 bottom-0 w-[260px] bg-card border-r border-border z-50 flex flex-col lg:relative lg:translate-x-0"
+        style={{ transform: undefined }}
+      >
+        {/* Sidebar header */}
+        <div className="flex items-center gap-2 px-4 h-14 border-b border-border/50 flex-shrink-0">
           <div className="w-8 h-8 rounded-[10px] gradient-primary flex items-center justify-center">
             <Activity className="w-4 h-4 text-primary-foreground" />
           </div>
-          <div>
+          <div className="flex-1 min-w-0">
             <span className="font-heading font-bold text-foreground text-sm block leading-tight">Admin Panel</span>
-            <span className="text-[9px] text-muted-foreground font-heading">{user.email}</span>
+            <span className="text-[9px] text-muted-foreground font-heading truncate block">{user.email}</span>
           </div>
         </div>
-        <Button variant="ghost" size="icon" onClick={handleSignOut}>
-          <LogOut className="w-4 h-4" />
-        </Button>
-      </header>
 
-      {/* Tab navigation */}
-      <div className="flex items-center gap-1 px-4 py-2 border-b border-border/30 flex-shrink-0 overflow-x-auto scrollbar-hide">
-        {([
-          { id: "overview" as Tab, label: "Overview", icon: Settings },
-          { id: "presets" as Tab, label: "Presets", icon: Layers },
-          { id: "admins" as Tab, label: "Admins", icon: Users },
-          { id: "ai" as Tab, label: "AI Config", icon: Bot },
-        ]).map((t) => (
-          <button
-            key={t.id}
-            onClick={() => { setTab(t.id); haptic("selection"); }}
-            className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-heading font-semibold transition-colors whitespace-nowrap ${
-              tab === t.id ? "bg-primary/10 text-primary" : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            <t.icon className="w-3.5 h-3.5" />
-            {t.label}
+        {/* Nav items */}
+        <nav className="flex-1 overflow-y-auto py-3 px-2 space-y-1">
+          {NAV_ITEMS.map((item) => {
+            const isActive = tab === item.id;
+            return (
+              <button
+                key={item.id}
+                onClick={() => handleTabChange(item.id)}
+                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-heading font-semibold transition-colors ${
+                  isActive
+                    ? "bg-primary/10 text-primary"
+                    : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"
+                }`}
+              >
+                <item.icon className="w-4 h-4" />
+                {item.label}
+                {isActive && <ChevronRight className="w-3 h-3 ml-auto" />}
+              </button>
+            );
+          })}
+        </nav>
+
+        {/* Sidebar footer */}
+        <div className="px-3 py-3 border-t border-border/50">
+          <Button variant="ghost" onClick={handleSignOut} className="w-full justify-start gap-2 text-muted-foreground hover:text-foreground font-heading text-xs">
+            <LogOut className="w-4 h-4" />
+            Sign Out
+          </Button>
+          <Button variant="ghost" onClick={() => navigate("/")} className="w-full justify-start gap-2 text-muted-foreground hover:text-foreground font-heading text-xs mt-1">
+            <Home className="w-4 h-4" />
+            Back to App
+          </Button>
+        </div>
+      </motion.aside>
+
+      {/* Main content */}
+      <div className="flex-1 flex flex-col min-w-0">
+        {/* Mobile header */}
+        <header className="flex items-center gap-3 px-4 h-14 border-b border-border/50 glass flex-shrink-0 z-30 lg:hidden">
+          <button onClick={() => { setSidebarOpen(true); haptic("click"); }}>
+            <Menu className="w-5 h-5 text-foreground" />
           </button>
-        ))}
-      </div>
+          <span className="font-heading font-bold text-foreground text-sm">
+            {NAV_ITEMS.find(n => n.id === tab)?.label || "Admin"}
+          </span>
+        </header>
 
-      {/* Content */}
-      <div className="flex-1 overflow-y-auto px-4 py-5 scrollbar-hide">
-        {tab === "overview" && <OverviewTab user={user} />}
-        {tab === "presets" && <AdminPresets />}
-        {tab === "admins" && <AdminsTab currentUserId={user.id} />}
-        {tab === "ai" && <AIConfigTab />}
+        {/* Desktop header */}
+        <header className="hidden lg:flex items-center justify-between px-6 h-14 border-b border-border/50 flex-shrink-0">
+          <h1 className="font-heading text-lg font-bold text-foreground">
+            {NAV_ITEMS.find(n => n.id === tab)?.label || "Admin"}
+          </h1>
+          <span className="text-xs text-muted-foreground font-heading">{user.email}</span>
+        </header>
+
+        {/* Content */}
+        <div className="flex-1 overflow-y-auto px-4 lg:px-6 py-5 scrollbar-hide">
+          {tab === "overview" && <OverviewTab user={user} />}
+          {tab === "presets" && <AdminPresets />}
+          {tab === "admins" && <AdminsTab currentUserId={user.id} />}
+          {tab === "ai" && <AIConfigTab />}
+        </div>
       </div>
     </div>
   );
@@ -123,7 +189,7 @@ function OverviewTab({ user }: { user: { email?: string } }) {
           { icon: Shield, label: "Role", value: "Admin", gradient: "gradient-primary" },
           { icon: Users, label: "Account", value: user.email?.split("@")[0] || "—", gradient: "gradient-accent" },
           { icon: Bot, label: "AI Status", value: "Active", gradient: "gradient-success" },
-          { icon: Activity, label: "Presets", value: "40,000", gradient: "gradient-warning" },
+          { icon: Activity, label: "Presets", value: "40,000+", gradient: "gradient-warning" },
         ].map((card, i) => (
           <motion.div
             key={i}
@@ -159,17 +225,13 @@ function AdminsTab({ currentUserId }: { currentUserId: string }) {
       .eq("role", "admin");
 
     if (data) {
-      // Fetch emails for each admin
-      const adminList: AdminUser[] = [];
-      for (const role of data) {
-        const { data: userData } = await supabase.auth.admin.getUserById(role.user_id).catch(() => ({ data: null }));
-        adminList.push({
-          id: role.id,
-          user_id: role.user_id,
-          email: (userData as any)?.user?.email || role.user_id.slice(0, 8) + "...",
-          created_at: role.created_at,
-        });
-      }
+      // We can't access auth.users from client, so show user_id as fallback
+      const adminList: AdminUser[] = data.map((role) => ({
+        id: role.id,
+        user_id: role.user_id,
+        email: role.user_id.slice(0, 8) + "...",
+        created_at: role.created_at,
+      }));
       setAdmins(adminList);
     }
     setLoadingAdmins(false);
@@ -180,49 +242,27 @@ function AdminsTab({ currentUserId }: { currentUserId: string }) {
   }, [fetchAdmins]);
 
   const handleAddAdmin = async () => {
-    if (!newEmail.trim()) return;
+    const email = newEmail.trim();
+    if (!email) return;
     setAdding(true);
     haptic("click");
 
-    // Look up user by email - we need to invite them first if they don't exist
-    // For now, we'll create the role entry once they sign up via the trigger
-    // But we can also pre-add by creating a placeholder
-    const { data: existingUsers } = await supabase
-      .from("user_roles")
-      .select("id")
-      .limit(1);
+    // We add admin by inserting into user_roles via an edge function or directly
+    // For now, send OTP to create the user, then the auto_assign_admin trigger handles it
+    // But we need a way to add arbitrary emails as admin without them signing up first
+    // Best approach: use signInWithOtp to create the user, then add the role
+    const { error: otpError } = await supabase.auth.signInWithOtp({
+      email,
+      options: { shouldCreateUser: true },
+    });
 
-    // Use edge function or direct insert approach
-    // For simplicity, we'll use the admin API to invite
-    const { data: inviteData, error: inviteError } = await supabase.auth.admin
-      .inviteUserByEmail(newEmail.trim())
-      .catch(() => ({ data: null, error: { message: "Cannot invite - using OTP flow instead" } }));
-
-    if (inviteError) {
-      // Fallback: send OTP to create user, then add role
-      const { error: otpError } = await supabase.auth.signInWithOtp({
-        email: newEmail.trim(),
-        options: { shouldCreateUser: true, data: { pending_admin: true } },
-      });
-
-      if (otpError) {
-        toast.error(otpError.message);
-        setAdding(false);
-        return;
-      }
-
-      toast.success(`Invitation sent to ${newEmail}. They'll become admin after verifying.`);
-    } else {
-      // Add admin role for the invited user
-      if (inviteData?.user) {
-        await supabase.from("user_roles").insert({
-          user_id: inviteData.user.id,
-          role: "admin" as any,
-        });
-      }
-      toast.success(`Admin added: ${newEmail}`);
+    if (otpError) {
+      toast.error(otpError.message);
+      setAdding(false);
+      return;
     }
 
+    toast.success(`Invitation sent to ${email}. They'll become admin after verifying.`);
     setNewEmail("");
     setAdding(false);
     fetchAdmins();
@@ -245,7 +285,7 @@ function AdminsTab({ currentUserId }: { currentUserId: string }) {
       toast.error(error.message);
     } else {
       haptic("success");
-      toast.success(`Removed admin: ${admin.email}`);
+      toast.success("Admin removed");
       fetchAdmins();
     }
   };
@@ -344,11 +384,9 @@ function AIConfigTab() {
     haptic("toggle-on");
 
     if (!provider.is_active) {
-      // Deactivate all others first, activate this one
       await supabase.from("ai_settings").update({ is_active: false } as any).neq("id", provider.id);
       await supabase.from("ai_settings").update({ is_active: true } as any).eq("id", provider.id);
     } else {
-      // Activate lovable as fallback
       await supabase.from("ai_settings").update({ is_active: false } as any).eq("id", provider.id);
       await supabase.from("ai_settings").update({ is_active: true } as any).eq("provider", "lovable");
     }
@@ -468,7 +506,7 @@ function AIConfigTab() {
                             }
                             className="h-10 w-10"
                           >
-                            <X className="w-4 h-4 text-destructive" />
+                            <X className="w-4 h-4" />
                           </Button>
                         </div>
                       )}
@@ -480,13 +518,6 @@ function AIConfigTab() {
           })}
         </div>
       )}
-
-      <div className="rounded-xl border border-border/50 p-4 bg-card/50">
-        <p className="text-[10px] text-muted-foreground leading-relaxed">
-          <strong className="text-foreground">Note:</strong> Lovable AI is the default and requires no API key.
-          To use a different provider, enter your API key and toggle it active. Only one provider can be active at a time.
-        </p>
-      </div>
     </div>
   );
 }
