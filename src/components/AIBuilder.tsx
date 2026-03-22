@@ -299,17 +299,22 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
 
     trigger("click" as any);
 
-    // If not logged in, show login prompt as first AI response
+    // If not logged in, show login prompt with typing delay
     if (!user) {
       const userMsg: Message = { id: `msg-${++msgId}`, role: "user", content: text };
+      setMessages(prev => [...prev, userMsg]);
+      setInput("");
+      setIsLoading(true);
+      setActiveLoadingMsgs(["Typing..."]);
+      await new Promise(r => setTimeout(r, 1200 + Math.random() * 800));
       const loginMsg: Message = {
         id: `msg-${++msgId}`,
         role: "assistant",
         content: "Hey! You need to **log in** to use the AI Builder. It's free and takes seconds. 👇",
         isStreaming: false,
       };
-      setMessages(prev => [...prev, userMsg, loginMsg]);
-      setInput("");
+      setMessages(prev => [...prev, loginMsg]);
+      setIsLoading(false);
       return;
     }
 
