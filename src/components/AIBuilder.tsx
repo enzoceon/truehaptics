@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect, useCallback, type ComponentPropsWithoutRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Send, Bot, Play, Square, Copy, Check, ArrowRight, Loader2, LogIn, Repeat, Pause } from "lucide-react";
 import ReactMarkdown from "react-markdown";
@@ -88,6 +88,7 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [playingPattern, setPlayingPattern] = useState<string | null>(null);
   const [copiedPattern, setCopiedPattern] = useState<string | null>(null);
+  const [copiedCodeId, setCopiedCodeId] = useState<string | null>(null);
   const [loadingMsgIndex, setLoadingMsgIndex] = useState(0);
   const [activeLoadingMsgs, setActiveLoadingMsgs] = useState<string[]>(LOADING_MESSAGES);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -284,6 +285,13 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
     setTimeout(() => setCopiedPattern(null), 2000);
   }, [trigger]);
 
+  const handleCopyCode = useCallback((codeKey: string, code: string) => {
+    navigator.clipboard.writeText(code);
+    trigger("success" as any);
+    setCopiedCodeId(codeKey);
+    setTimeout(() => setCopiedCodeId((current) => (current === codeKey ? null : current)), 2000);
+  }, [trigger]);
+
   const handleSendToEditor = useCallback((pattern: number[]) => {
     window.dispatchEvent(new CustomEvent("load-pattern-to-editor", { detail: { pattern } }));
     window.dispatchEvent(new CustomEvent("switch-tab", { detail: { tab: "builder" } }));
@@ -345,6 +353,54 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
     );
   };
 
+  const renderMarkdownCode = useCallback((msgId: string) => {
+    let blockIndex = 0;
+
+    return {
+      code: ({ inline, className, children, ...props }: ComponentPropsWithoutRef<"code"> & { inline?: boolean }) => {
+        const rawCode = String(children).replace(/\n$/, "");
+
+        if (inline) {
+          return (
+            <code
+              className="rounded-md bg-secondary px-1.5 py-0.5 text-[11px] text-foreground"
+              {...props}
+            >
+              {children}
+            </code>
+          );
+        }
+
+        const language = className?.replace("language-", "") || "code";
+        const codeKey = `${msgId}-code-${blockIndex++}`;
+        const isCopied = copiedCodeId === codeKey;
+
+        return (
+          <div className="group relative my-3 overflow-hidden rounded-2xl border border-border bg-card">
+            <div className="flex items-center justify-between border-b border-border/60 bg-secondary/40 px-3 py-2">
+              <span className="font-heading text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                {language}
+              </span>
+              <button
+                type="button"
+                onClick={() => handleCopyCode(codeKey, rawCode)}
+                className="inline-flex items-center gap-1 rounded-lg border border-border bg-background/80 px-2 py-1 text-[10px] font-heading font-semibold text-muted-foreground transition-colors hover:text-foreground"
+              >
+                {isCopied ? <Check className="h-3 w-3 text-success" /> : <Copy className="h-3 w-3" />}
+                {isCopied ? "Copied" : "Copy"}
+              </button>
+            </div>
+            <pre className="overflow-x-auto p-3 text-xs leading-relaxed text-foreground">
+              <code className={className} {...props}>
+                {rawCode}
+              </code>
+            </pre>
+          </div>
+        );
+      },
+    };
+  }, [copiedCodeId, handleCopyCode]);
+
   return (
     <div className="flex flex-col h-full">
       {/* Messages */}
@@ -400,8 +456,8 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
               )}
 
               {msg.role === "assistant" ? (
-                <div className="text-sm leading-relaxed text-foreground prose prose-sm prose-neutral dark:prose-invert max-w-none [&_p]:my-1 [&_ul]:my-1 [&_ol]:my-1 [&_li]:my-0.5 [&_code]:text-xs [&_code]:bg-secondary [&_code]:px-1 [&_code]:rounded [&_pre]:hidden">
-                  <ReactMarkdown>{removeJsonBlocks(msg.content)}</ReactMarkdown>
+                <div className="text-sm leading-relaxed text-foreground prose prose-sm prose-neutral dark:prose-invert max-w-none [&_p]:my-1 [&_ul]:my-1 [&_ol]:my-1 [&_li]:my-0.5 [&_pre]:my-0 [&_pre]:bg-transparent [&_pre]:p-0 [&_code]:font-mono">
+                  <ReactMarkdown components={renderMarkdownCode(msg.id)}>{removeJsonBlocks(msg.content)}</ReactMarkdown>
                 </div>
               ) : (
                 <p className="text-sm leading-relaxed whitespace-pre-wrap">{msg.content}</p>
