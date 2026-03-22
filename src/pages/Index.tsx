@@ -66,11 +66,20 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
     }
   }, [user, profile]);
 
+  // Sync URL when tab changes
+  const handleTabChange = useCallback((tab: TabId) => {
+    setActiveTab(tab);
+    const route = ROUTE_TAB_MAP[tab];
+    if (route && location.pathname !== route) {
+      navigate(route, { replace: true });
+    }
+  }, [navigate, location.pathname]);
+
   // Listen for tab switch events from AI Builder
   useEffect(() => {
     const handler = (e: Event) => {
       const tab = (e as CustomEvent).detail?.tab as TabId;
-      if (tab) setActiveTab(tab);
+      if (tab) handleTabChange(tab);
     };
     window.addEventListener("switch-tab", handler);
     return () => window.removeEventListener("switch-tab", handler);
