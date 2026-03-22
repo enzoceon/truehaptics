@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Send, Bot, Play, Square, Copy, Check, ArrowRight, Loader2, LogIn } from "lucide-react";
+import { Send, Bot, Play, Square, Copy, Check, ArrowRight, Loader2, LogIn, Repeat, Pause } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { useHaptics } from "@/hooks/useHaptics";
 import { triggerCustom, stopVibration } from "@/lib/haptics";
@@ -35,14 +35,7 @@ const SUGGESTIONS = [
 ];
 
 const LOADING_MESSAGES = [
-  "Analyzing your request...",
-  "Designing haptic pattern...",
-  "Crafting vibration sequence...",
-  "Generating waveform...",
-  "Building pattern structure...",
-  "Fine-tuning intensity...",
-  "Optimizing timing...",
-  "Creating something special...",
+  "Typing...",
 ];
 
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/chat`;
@@ -70,6 +63,21 @@ function removeJsonBlocks(text: string): string {
   return text.replace(/```(?:json)?\s*\n?\s*\{[\s\S]*?\}\s*\n?\s*```/g, "").trim();
 }
 
+function getLoadingMessages(input: string): string[] {
+  const lower = input.trim().toLowerCase();
+  const isGreeting = /^(hi|hey|hello|sup|yo|what'?s up|howdy|hola)\b/.test(lower);
+  if (isGreeting) return ["Typing..."];
+  const isCode = /code|snippet|implement|javascript|typescript|navigator\.vibrate/.test(lower);
+  if (isCode) return ["Writing code...", "Building snippet...", "Formatting output..."];
+  const isPlay = /play|start|run|execute|test|try/.test(lower);
+  if (isPlay) return ["Preparing pattern...", "Setting up playback..."];
+  const isBuild = /create|make|build|generate|design|craft/.test(lower);
+  if (isBuild) return ["Analyzing your idea...", "Designing waveform...", "Crafting vibration sequence...", "Fine-tuning intensity..."];
+  const isModify = /change|modify|edit|adjust|longer|shorter|faster|slower|reverse|combine|mix/.test(lower);
+  if (isModify) return ["Adjusting pattern...", "Recalculating timing...", "Applying changes..."];
+  return ["Thinking...", "Processing..."];
+}
+
 let msgId = 0;
 
 export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
@@ -81,6 +89,7 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
   const [playingPattern, setPlayingPattern] = useState<string | null>(null);
   const [copiedPattern, setCopiedPattern] = useState<string | null>(null);
   const [loadingMsgIndex, setLoadingMsgIndex] = useState(0);
+  const [activeLoadingMsgs, setActiveLoadingMsgs] = useState<string[]>(LOADING_MESSAGES);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const playTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const abortRef = useRef<AbortController | null>(null);
@@ -104,13 +113,13 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
     if (isLoading && messages[messages.length - 1]?.role === "user") {
       setLoadingMsgIndex(0);
       loadingIntervalRef.current = setInterval(() => {
-        setLoadingMsgIndex(prev => (prev + 1) % LOADING_MESSAGES.length);
-      }, 2000);
+        setLoadingMsgIndex(prev => (prev + 1) % activeLoadingMsgs.length);
+      }, 1800);
     } else {
       if (loadingIntervalRef.current) clearInterval(loadingIntervalRef.current);
     }
     return () => { if (loadingIntervalRef.current) clearInterval(loadingIntervalRef.current); };
-  }, [isLoading, messages]);
+  }, [isLoading, messages, activeLoadingMsgs]);
 
   const streamChat = useCallback(async (allMessages: { role: string; content: string }[]) => {
     const controller = new AbortController();
@@ -201,12 +210,23 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
     const text = input.trim();
     if (!text || isLoading) return;
 
+    trigger("click" as any);
+
+    // If not logged in, show login prompt as first AI response
     if (!user) {
-      onRequestLogin?.();
+      const userMsg: Message = { id: `msg-${++msgId}`, role: "user", content: text };
+      const loginMsg: Message = {
+        id: `msg-${++msgId}`,
+        role: "assistant",
+        content: "Hey! You need to **log in** to use the AI Builder. It's free and takes seconds. 👇",
+        isStreaming: false,
+      };
+      setMessages(prev => [...prev, userMsg, loginMsg]);
+      setInput("");
       return;
     }
 
-    trigger("click" as any);
+    setActiveLoadingMsgs(getLoadingMessages(text));
 
     const userMsg: Message = { id: `msg-${++msgId}`, role: "user", content: text };
     setMessages(prev => [...prev, userMsg]);
@@ -325,53 +345,39 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
     );
   };
 
-  // Login gate for empty state
-  const showLoginGate = !user;
-
   return (
     <div className="flex flex-col h-full">
       {/* Messages */}
       <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4 scrollbar-hide">
         {messages.length === 0 && (
           <div className="flex flex-col items-center justify-center py-6 text-center">
-            <div className="w-14 h-14 rounded-[14px] gradient-accent flex items-center justify-center mb-3 shadow-lg shadow-accent/20">
-              <Bot className="w-7 h-7 text-accent-foreground" />
+            <div className="w-14 h-14 rounded-[14px] gradient-primary flex items-center justify-center mb-3 shadow-lg shadow-primary/20">
+              <Bot className="w-7 h-7 text-primary-foreground" />
             </div>
 
-            {showLoginGate ? (
-              <>
-                <h3 className="font-heading text-base font-bold text-foreground mb-1">Login to use AI Builder</h3>
-                <p className="text-xs text-muted-foreground mb-5 max-w-[260px]">
-                  Sign in to start creating haptic patterns with AI. It's free and takes seconds.
-                </p>
-                <Button onClick={onRequestLogin} className="gradient-primary text-primary-foreground font-heading gap-2">
-                  <LogIn className="w-4 h-4" />
-                  Login to Continue
-                </Button>
-              </>
-            ) : (
-              <>
-                <p className="text-xs text-muted-foreground mb-5 max-w-[260px]">
-                  Ask me to create any haptic pattern. I'll design it, explain it, and let you play it instantly.
-                </p>
-                <div className="grid grid-cols-2 gap-2 w-full max-w-sm">
-                  {SUGGESTIONS.map((s, i) => (
-                    <motion.button
-                      key={i}
-                      whileTap={{ scale: 0.95 }}
-                      onClick={() => { setInput(s); trigger("click" as any); }}
-                      className="text-left p-2.5 rounded-xl border border-border bg-card hover:border-primary/30 transition-colors"
-                    >
-                      <span className="text-[11px] font-heading text-foreground leading-snug">{s}</span>
-                    </motion.button>
-                  ))}
-                </div>
-              </>
-            )}
+            <p className="text-xs text-muted-foreground mb-5 max-w-[260px]">
+              Ask me to create any haptic pattern. I'll design it, explain it, and let you play it instantly.
+            </p>
+            <div className="grid grid-cols-2 gap-2 w-full max-w-sm">
+              {SUGGESTIONS.map((s, i) => (
+                <motion.button
+                  key={i}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={() => { setInput(s); trigger("click" as any); }}
+                  className="text-left p-2.5 rounded-xl border border-border bg-card hover:border-primary/30 transition-colors"
+                >
+                  <span className="text-[11px] font-heading text-foreground leading-snug">{s}</span>
+                </motion.button>
+              ))}
+            </div>
           </div>
         )}
 
-        {messages.map((msg) => (
+        {messages.map((msg) => {
+          // Check if this is a login-prompt message
+          const isLoginPrompt = !user && msg.role === "assistant" && msg.content.includes("log in");
+
+          return (
           <motion.div
             key={msg.id}
             initial={{ opacity: 0, y: 10 }}
@@ -381,8 +387,8 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
             <div className={`max-w-[88%] ${msg.role === "user" ? "gradient-primary text-primary-foreground rounded-2xl rounded-br-md px-4 py-2.5" : ""}`}>
               {msg.role === "assistant" && (
                 <div className="flex items-center gap-2 mb-1.5">
-                  <div className="w-5 h-5 rounded-[6px] gradient-accent flex items-center justify-center">
-                    <Bot className="w-3 h-3 text-accent-foreground" />
+                  <div className="w-5 h-5 rounded-[6px] gradient-primary flex items-center justify-center">
+                    <Bot className="w-3 h-3 text-primary-foreground" />
                   </div>
                   <span className="text-[10px] font-heading font-semibold text-muted-foreground uppercase tracking-wider">
                     AI Builder
@@ -406,9 +412,19 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
                   {msg.patterns.map((p, pi) => renderPatternCard(p, msg.id, pi))}
                 </div>
               )}
+
+              {isLoginPrompt && (
+                <div className="mt-3">
+                  <Button onClick={onRequestLogin} size="sm" className="gradient-primary text-primary-foreground font-heading gap-2">
+                    <LogIn className="w-3.5 h-3.5" />
+                    Login
+                  </Button>
+                </div>
+              )}
             </div>
           </motion.div>
-        ))}
+          );
+        })}
 
         {isLoading && messages[messages.length - 1]?.role === "user" && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex items-center gap-2 px-1">
@@ -425,7 +441,7 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
                   exit={{ opacity: 0, y: -5 }}
                   className="text-xs text-muted-foreground font-heading"
                 >
-                  {LOADING_MESSAGES[loadingMsgIndex]}
+                  {activeLoadingMsgs[loadingMsgIndex % activeLoadingMsgs.length]}
                 </motion.span>
               </AnimatePresence>
             </div>
@@ -442,14 +458,13 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && handleSend()}
-            placeholder={user ? "Describe the haptic pattern you need..." : "Login to start chatting..."}
+            placeholder="Describe the haptic pattern you need..."
             className="flex-1 h-10 px-4 rounded-xl border border-border bg-card text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 font-body"
-            disabled={!user}
           />
           <motion.button
             whileTap={{ scale: 0.9 }}
             onClick={handleSend}
-            disabled={!input.trim() || isLoading || !user}
+            disabled={!input.trim() || isLoading}
             className="h-10 w-10 rounded-xl gradient-primary flex items-center justify-center disabled:opacity-50 shadow-md shadow-primary/20"
           >
             <Send className="w-4 h-4 text-primary-foreground" />

@@ -1,9 +1,9 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Activity, LogOut, Users, Bot, Shield, Settings, 
-  Plus, Trash2, Check, X, Loader2, Eye, EyeOff, ToggleLeft, ToggleRight, Layers,
+  Plus, Trash2, Check, X, Loader2, Eye, EyeOff, ToggleLeft, ToggleRight, Layers, Vibrate,
   Menu, ChevronRight, Home,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -16,7 +16,7 @@ import { toast } from "sonner";
 import { trigger as haptic } from "@/lib/haptics";
 import AdminPresets from "@/components/AdminPresets";
 
-type Tab = "overview" | "admins" | "ai" | "presets";
+type Tab = "overview" | "admins" | "ai" | "presets" | "library";
 
 interface AIProvider {
   id: string;
@@ -26,16 +26,16 @@ interface AIProvider {
   is_active: boolean;
 }
 
-interface AdminUser {
-  id: string;
-  user_id: string;
+interface AdminEmail {
+  id?: string;
   email: string;
-  created_at: string;
+  created_at?: string;
 }
 
 const NAV_ITEMS: { id: Tab; label: string; icon: typeof Settings }[] = [
   { id: "overview", label: "Overview", icon: Home },
   { id: "presets", label: "Presets", icon: Layers },
+  { id: "library", label: "Library", icon: Vibrate },
   { id: "admins", label: "Admins", icon: Users },
   { id: "ai", label: "AI Config", icon: Bot },
 ];
@@ -167,6 +167,7 @@ export default function AdminDashboard() {
         <div className="flex-1 overflow-y-auto px-4 lg:px-6 py-5 scrollbar-hide">
           {tab === "overview" && <OverviewTab user={user} />}
           {tab === "presets" && <AdminPresets />}
+          {tab === "library" && <LibraryTab />}
           {tab === "admins" && <AdminsTab currentUserId={user.id} />}
           {tab === "ai" && <AIConfigTab />}
         </div>
@@ -210,29 +211,110 @@ function OverviewTab({ user }: { user: { email?: string } }) {
   );
 }
 
+/* ─── Library Tab ─── */
+function LibraryTab() {
+  const allPresets = useMemo(() => {
+    const { getAllPresets, getAllCategories, getCategoryLabel } = require("@/lib/haptics");
+    return { presets: getAllPresets() as any[], categories: getAllCategories() as string[], getCategoryLabel };
+  }, []);
+
+  const [expandedCat, setExpandedCat] = useState<string | null>(null);
+  const [searchQ, setSearchQ] = useState("");
+
+  const catCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    allPresets.presets.forEach((p: any) => {
+      counts[p.category] = (counts[p.category] || 0) + 1;
+    });
+    return counts;
+  }, [allPresets.presets]);
+
+  const filteredCats = searchQ
+    ? allPresets.categories.filter((c: string) =>
+        allPresets.getCategoryLabel(c).toLowerCase().includes(searchQ.toLowerCase()) ||
+        c.includes(searchQ.toLowerCase())
+      )
+    : allPresets.categories;
+
+  return (
+    <div className="space-y-4">
+      <div>
+        <h2 className="font-heading text-lg font-bold text-foreground">Built-in Library</h2>
+        <p className="text-xs text-muted-foreground mt-1">
+          {allPresets.presets.length.toLocaleString()} presets across {allPresets.categories.length} categories (read-only)
+        </p>
+      </div>
+
+      <input
+        type="text"
+        value={searchQ}
+        onChange={(e) => setSearchQ(e.target.value)}
+        placeholder="Search categories..."
+        className="w-full h-9 px-3 rounded-lg border border-border bg-card text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/30"
+      />
+
+      <div className="space-y-2 max-h-[calc(100vh-240px)] overflow-y-auto scrollbar-hide">
+        {filteredCats.map((cat: string) => {
+          const label = allPresets.getCategoryLabel(cat);
+          const count = catCounts[cat] || 0;
+          const isExpanded = expandedCat === cat;
+          const catPresets = isExpanded
+            ? allPresets.presets.filter((p: any) => p.category === cat)
+            : [];
+
+          return (
+            <div key={cat} className="rounded-xl border border-border bg-card overflow-hidden">
+              <button
+                onClick={() => setExpandedCat(isExpanded ? null : cat)}
+                className="w-full flex items-center justify-between p-3 text-left"
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <Vibrate className="w-4 h-4 text-primary flex-shrink-0" />
+                  <span className="font-heading font-semibold text-xs text-foreground truncate">{label}</span>
+                </div>
+                <span className="text-[10px] text-muted-foreground font-heading flex-shrink-0 ml-2">{count} presets</span>
+              </button>
+
+              {isExpanded && catPresets.length > 0 && (
+                <div className="px-3 pb-3 space-y-1 border-t border-border/50 pt-2 max-h-64 overflow-y-auto scrollbar-hide">
+                  {catPresets.map((p: any, i: number) => (
+                    <div key={i} className="flex items-center justify-between py-1.5 px-2 rounded-md bg-background">
+                      <div className="min-w-0 flex-1">
+                        <p className="font-heading text-[11px] font-semibold text-foreground truncate">{p.label}</p>
+                        <p className="text-[9px] text-muted-foreground truncate">{p.description}</p>
+                      </div>
+                      <span className="text-[9px] text-muted-foreground font-heading ml-2 flex-shrink-0">
+                        {Array.isArray(p.pattern) ? p.pattern.reduce((a: number, b: number) => a + b, 0) : p.pattern}ms
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 /* ─── Admins Tab ─── */
 function AdminsTab({ currentUserId }: { currentUserId: string }) {
-  const [admins, setAdmins] = useState<AdminUser[]>([]);
+  const [admins, setAdmins] = useState<AdminEmail[]>([]);
   const [newEmail, setNewEmail] = useState("");
   const [adding, setAdding] = useState(false);
   const [loadingAdmins, setLoadingAdmins] = useState(true);
+  const [removingId, setRemovingId] = useState<string | null>(null);
 
   const fetchAdmins = useCallback(async () => {
     setLoadingAdmins(true);
-    const { data } = await supabase
-      .from("user_roles")
-      .select("id, user_id, created_at")
-      .eq("role", "admin");
-
-    if (data) {
-      // We can't access auth.users from client, so show user_id as fallback
-      const adminList: AdminUser[] = data.map((role) => ({
-        id: role.id,
-        user_id: role.user_id,
-        email: role.user_id.slice(0, 8) + "...",
-        created_at: role.created_at,
-      }));
-      setAdmins(adminList);
+    try {
+      const { data, error } = await supabase.functions.invoke("manage-admin", {
+        body: { action: "list" },
+      });
+      if (data?.admins) setAdmins(data.admins);
+    } catch (e) {
+      console.error(e);
     }
     setLoadingAdmins(false);
   }, []);
@@ -247,54 +329,48 @@ function AdminsTab({ currentUserId }: { currentUserId: string }) {
     setAdding(true);
     haptic("click");
 
-    // We add admin by inserting into user_roles via an edge function or directly
-    // For now, send OTP to create the user, then the auto_assign_admin trigger handles it
-    // But we need a way to add arbitrary emails as admin without them signing up first
-    // Best approach: use signInWithOtp to create the user, then add the role
-    const { error: otpError } = await supabase.auth.signInWithOtp({
-      email,
-      options: { shouldCreateUser: true },
+    const { data, error } = await supabase.functions.invoke("manage-admin", {
+      body: { action: "add", email },
     });
 
-    if (otpError) {
-      toast.error(otpError.message);
-      setAdding(false);
-      return;
-    }
-
-    toast.success(`Invitation sent to ${email}. They'll become admin after verifying.`);
-    setNewEmail("");
-    setAdding(false);
-    fetchAdmins();
-  };
-
-  const handleRemoveAdmin = async (admin: AdminUser) => {
-    if (admin.user_id === currentUserId) {
-      haptic("error");
-      toast.error("You cannot remove yourself as admin");
-      return;
-    }
-
-    haptic("click");
-    const { error } = await supabase
-      .from("user_roles")
-      .delete()
-      .eq("id", admin.id);
-
     if (error) {
-      toast.error(error.message);
+      toast.error(error.message || "Failed to add admin");
     } else {
       haptic("success");
-      toast.success("Admin removed");
+      toast.success(data?.message || `${email} added as admin`);
+      setNewEmail("");
       fetchAdmins();
     }
+    setAdding(false);
   };
+
+  const handleRemoveAdmin = async (admin: AdminEmail) => {
+    haptic("click");
+    setRemovingId(admin.id || null);
+
+    const { data, error } = await supabase.functions.invoke("manage-admin", {
+      body: { action: "remove", email: admin.email },
+    });
+
+    if (error || data?.error) {
+      toast.error(data?.error || error?.message || "Failed to remove admin");
+    } else {
+      haptic("success");
+      toast.success(data?.message || "Admin removed");
+      fetchAdmins();
+    }
+    setRemovingId(null);
+  };
+
+  // Check if current user's email matches
+  const { user: currentUser } = useAdmin();
+  const currentEmail = currentUser?.email?.toLowerCase() || "";
 
   return (
     <div className="space-y-6">
       <div>
         <h2 className="font-heading text-lg font-bold text-foreground">Admin Management</h2>
-        <p className="text-xs text-muted-foreground mt-1">Add or remove admin accounts</p>
+        <p className="text-xs text-muted-foreground mt-1">Add or remove admins by email — no verification needed</p>
       </div>
 
       {/* Add admin */}
@@ -324,7 +400,7 @@ function AdminsTab({ currentUserId }: { currentUserId: string }) {
         ) : (
           admins.map((admin) => (
             <motion.div
-              key={admin.id}
+              key={admin.id || admin.email}
               initial={{ opacity: 0, x: -10 }}
               animate={{ opacity: 1, x: 0 }}
               className="flex items-center justify-between p-3 rounded-xl border border-border bg-card"
@@ -334,18 +410,23 @@ function AdminsTab({ currentUserId }: { currentUserId: string }) {
                   <Shield className="w-4 h-4 text-accent-foreground" />
                 </div>
                 <div>
-                  <p className="font-heading font-semibold text-foreground text-xs">{admin.email}</p>
+                  <p className="font-heading font-semibold text-foreground text-xs">{admin.email || "Unknown"}</p>
                   <p className="text-[9px] text-muted-foreground">
-                    {admin.user_id === currentUserId ? "You" : "Admin"}
+                    {admin.email === currentEmail ? "You" : "Admin"}
                   </p>
                 </div>
               </div>
-              {admin.user_id !== currentUserId && (
+              {admin.email !== currentEmail && (
                 <button
                   onClick={() => handleRemoveAdmin(admin)}
-                  className="w-8 h-8 rounded-lg bg-destructive/10 flex items-center justify-center hover:bg-destructive/20 transition-colors"
+                  disabled={removingId === admin.id}
+                  className="w-8 h-8 rounded-lg bg-destructive/10 flex items-center justify-center hover:bg-destructive/20 transition-colors disabled:opacity-50"
                 >
-                  <Trash2 className="w-3.5 h-3.5 text-destructive" />
+                  {removingId === admin.id ? (
+                    <Loader2 className="w-3.5 h-3.5 text-destructive animate-spin" />
+                  ) : (
+                    <Trash2 className="w-3.5 h-3.5 text-destructive" />
+                  )}
                 </button>
               )}
             </motion.div>
