@@ -126,11 +126,36 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
   const [loadingMsgIndex, setLoadingMsgIndex] = useState(0);
   const [activeLoadingMsgs, setActiveLoadingMsgs] = useState<string[]>(LOADING_MESSAGES);
   const [repeatPattern, setRepeatPattern] = useState<number[] | null>(null);
+  const [prevUser, setPrevUser] = useState(user);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const playTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const abortRef = useRef<AbortController | null>(null);
   const loadingIntervalRef = useRef<ReturnType<typeof setInterval>>();
   const repeatIntervalRef = useRef<ReturnType<typeof setInterval>>();
+  const pendingSendRef = useRef<string | null>(null);
+
+  // Detect login event — show welcome message
+  useEffect(() => {
+    if (!prevUser && user) {
+      const welcomeMsg: Message = {
+        id: `msg-${++msgId}`,
+        role: "assistant",
+        content: `Welcome back, **${user.email?.split("@")[0] || "friend"}**! 🎉 You're all set. Ask me to create any haptic pattern — I'll design, play, and export it for you.`,
+        isStreaming: false,
+      };
+      setMessages(prev => [...prev, welcomeMsg]);
+    }
+    setPrevUser(user);
+  }, [user]);
+
+  // Handle pending send after suggestion click
+  useEffect(() => {
+    if (pendingSendRef.current && input === pendingSendRef.current && !isLoading) {
+      pendingSendRef.current = null;
+      const sendBtn = document.querySelector('[data-ai-send]') as HTMLButtonElement;
+      if (sendBtn) sendBtn.click();
+    }
+  }, [input, isLoading]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -299,17 +324,22 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
 
     trigger("click" as any);
 
-    // If not logged in, show login prompt as first AI response
+    // If not logged in, show login prompt with typing delay
     if (!user) {
       const userMsg: Message = { id: `msg-${++msgId}`, role: "user", content: text };
+      setMessages(prev => [...prev, userMsg]);
+      setInput("");
+      setIsLoading(true);
+      setActiveLoadingMsgs(["Typing..."]);
+      await new Promise(r => setTimeout(r, 1200 + Math.random() * 800));
       const loginMsg: Message = {
         id: `msg-${++msgId}`,
         role: "assistant",
         content: "Hey! You need to **log in** to use the AI Builder. It's free and takes seconds. 👇",
         isStreaming: false,
       };
-      setMessages(prev => [...prev, userMsg, loginMsg]);
-      setInput("");
+      setMessages(prev => [...prev, loginMsg]);
+      setIsLoading(false);
       return;
     }
 
@@ -539,7 +569,7 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
                 <motion.button
                   key={i}
                   whileTap={{ scale: 0.95 }}
-                  onClick={() => { setInput(s); trigger("click" as any); }}
+                  onClick={() => { pendingSendRef.current = s; setInput(s); trigger("click" as any); }}
                   className="text-left p-2.5 rounded-xl border border-border bg-card hover:border-primary/30 transition-colors"
                 >
                   <span className="text-[11px] font-heading text-foreground leading-snug">{s}</span>
@@ -662,6 +692,7 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
             whileTap={{ scale: 0.9 }}
             onClick={handleSend}
             disabled={!input.trim() || isLoading}
+            data-ai-send
             className="h-10 w-10 rounded-xl gradient-primary flex items-center justify-center disabled:opacity-50 shadow-md shadow-primary/20"
           >
             <Send className="w-4 h-4 text-primary-foreground" />

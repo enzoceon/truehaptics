@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
 import { Copy, Check, Zap, Terminal, Layers, Globe, Smartphone, Code2, Gauge, Palette, Activity, Vibrate, User, LogOut } from "lucide-react";
 import HapticPlayground from "@/components/HapticPlayground";
 import PatternBuilder from "@/components/PatternBuilder";
@@ -21,14 +22,30 @@ import { trigger as haptic } from "@/lib/haptics";
 
 const ONBOARDING_KEY = "truehaptics_onboarded";
 
-export default function Index() {
+const TAB_ROUTE_MAP: Record<string, TabId> = {
+  "/playground": "playground",
+  "/editor": "builder",
+  "/ai-builder": "ai",
+  "/docs": "docs",
+};
+
+const ROUTE_TAB_MAP: Record<TabId, string> = {
+  playground: "/playground",
+  builder: "/editor",
+  ai: "/ai-builder",
+  docs: "/docs",
+};
+
+export default function Index({ initialTab }: { initialTab?: TabId }) {
   const { trigger, isSupported, isMobile: hapticMobile } = useHaptics();
   const { user, profile, signOut, needsOnboarding, refreshProfile } = useAuth();
   const isMobile = useIsMobile();
+  const navigate = useNavigate();
+  const location = useLocation();
   const [showOnboarding, setShowOnboarding] = useState(() => {
     return !localStorage.getItem(ONBOARDING_KEY);
   });
-  const [activeTab, setActiveTab] = useState<TabId>("playground");
+  const [activeTab, setActiveTab] = useState<TabId>(initialTab || TAB_ROUTE_MAP[location.pathname] || "playground");
   const [tabsVisible, setTabsVisible] = useState(true);
   const [showAuthDialog, setShowAuthDialog] = useState(false);
   const [showUserOnboarding, setShowUserOnboarding] = useState(false);
@@ -49,11 +66,20 @@ export default function Index() {
     }
   }, [user, profile]);
 
+  // Sync URL when tab changes
+  const handleTabChange = useCallback((tab: TabId) => {
+    setActiveTab(tab);
+    const route = ROUTE_TAB_MAP[tab];
+    if (route && location.pathname !== route) {
+      navigate(route, { replace: true });
+    }
+  }, [navigate, location.pathname]);
+
   // Listen for tab switch events from AI Builder
   useEffect(() => {
     const handler = (e: Event) => {
       const tab = (e as CustomEvent).detail?.tab as TabId;
-      if (tab) setActiveTab(tab);
+      if (tab) handleTabChange(tab);
     };
     window.addEventListener("switch-tab", handler);
     return () => window.removeEventListener("switch-tab", handler);
@@ -207,7 +233,7 @@ export default function Index() {
       </div>
 
       {/* Bottom tabs */}
-      <BottomTabs active={activeTab} onChange={setActiveTab} visible={tabsVisible} onDoubleTap={handleDoubleTap} />
+      <BottomTabs active={activeTab} onChange={handleTabChange} visible={tabsVisible} onDoubleTap={handleDoubleTap} />
 
       {/* Auth Dialog */}
       <AuthDialog open={showAuthDialog} onOpenChange={setShowAuthDialog} />
