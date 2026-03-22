@@ -667,6 +667,7 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
             whileTap={{ scale: 0.9 }}
             onClick={handleSend}
             disabled={!input.trim() || isLoading}
+            data-ai-send
             className="h-10 w-10 rounded-xl gradient-primary flex items-center justify-center disabled:opacity-50 shadow-md shadow-primary/20"
           >
             <Send className="w-4 h-4 text-primary-foreground" />
