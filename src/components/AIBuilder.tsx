@@ -569,7 +569,7 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
                 <motion.button
                   key={i}
                   whileTap={{ scale: 0.95 }}
-                  onClick={() => { setInput(s); setTimeout(() => { setInput(s); requestAnimationFrame(() => { const el = document.querySelector('[data-ai-send]') as HTMLButtonElement; if (el) el.click(); }); }, 50); trigger("click" as any); }}
+                  onClick={() => { pendingSendRef.current = s; setInput(s); trigger("click" as any); }}
                   className="text-left p-2.5 rounded-xl border border-border bg-card hover:border-primary/30 transition-colors"
                 >
                   <span className="text-[11px] font-heading text-foreground leading-snug">{s}</span>
