@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
 import { Copy, Check, Zap, Terminal, Layers, Globe, Smartphone, Code2, Gauge, Palette, Activity, Vibrate, User, LogOut } from "lucide-react";
 import HapticPlayground from "@/components/HapticPlayground";
 import PatternBuilder from "@/components/PatternBuilder";
