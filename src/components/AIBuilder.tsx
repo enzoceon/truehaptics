@@ -126,11 +126,36 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
   const [loadingMsgIndex, setLoadingMsgIndex] = useState(0);
   const [activeLoadingMsgs, setActiveLoadingMsgs] = useState<string[]>(LOADING_MESSAGES);
   const [repeatPattern, setRepeatPattern] = useState<number[] | null>(null);
+  const [prevUser, setPrevUser] = useState(user);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const playTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const abortRef = useRef<AbortController | null>(null);
   const loadingIntervalRef = useRef<ReturnType<typeof setInterval>>();
   const repeatIntervalRef = useRef<ReturnType<typeof setInterval>>();
+  const pendingSendRef = useRef<string | null>(null);
+
+  // Detect login event — show welcome message
+  useEffect(() => {
+    if (!prevUser && user) {
+      const welcomeMsg: Message = {
+        id: `msg-${++msgId}`,
+        role: "assistant",
+        content: `Welcome back, **${user.email?.split("@")[0] || "friend"}**! 🎉 You're all set. Ask me to create any haptic pattern — I'll design, play, and export it for you.`,
+        isStreaming: false,
+      };
+      setMessages(prev => [...prev, welcomeMsg]);
+    }
+    setPrevUser(user);
+  }, [user]);
+
+  // Handle pending send after suggestion click
+  useEffect(() => {
+    if (pendingSendRef.current && input === pendingSendRef.current && !isLoading) {
+      pendingSendRef.current = null;
+      const sendBtn = document.querySelector('[data-ai-send]') as HTMLButtonElement;
+      if (sendBtn) sendBtn.click();
+    }
+  }, [input, isLoading]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
