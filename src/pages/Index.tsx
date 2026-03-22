@@ -233,7 +233,7 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
       </div>
 
       {/* Bottom tabs */}
-      <BottomTabs active={activeTab} onChange={setActiveTab} visible={tabsVisible} onDoubleTap={handleDoubleTap} />
+      <BottomTabs active={activeTab} onChange={handleTabChange} visible={tabsVisible} onDoubleTap={handleDoubleTap} />
 
       {/* Auth Dialog */}
       <AuthDialog open={showAuthDialog} onOpenChange={setShowAuthDialog} />
