@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useCallback, type ComponentPropsWithoutRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Send, Bot, Play, Square, Copy, Check, ArrowRight, Loader2, LogIn, Repeat, Pause } from "lucide-react";
+import { Send, Bot, Play, Square, Copy, Check, ArrowRight, Loader2, LogIn, Repeat, Pause, Download, StopCircle } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { useHaptics } from "@/hooks/useHaptics";
 import { triggerCustom, stopVibration } from "@/lib/haptics";
@@ -13,11 +13,19 @@ interface PatternResult {
   pattern: number[];
 }
 
+interface ActionCommand {
+  type: "play" | "stop" | "repeat" | "editor" | "export";
+  pattern?: number[];
+  name?: string;
+  description?: string;
+}
+
 interface Message {
   id: string;
   role: "user" | "assistant";
   content: string;
   patterns?: PatternResult[];
+  actions?: ActionCommand[];
   isStreaming?: boolean;
 }
 
@@ -59,8 +67,34 @@ function extractPatterns(text: string): PatternResult[] {
   return patterns;
 }
 
+function extractActions(text: string): ActionCommand[] {
+  const actions: ActionCommand[] = [];
+  const actionRegex = /```action\s*\n?\s*(\{[\s\S]*?\})\s*\n?\s*```/g;
+  let match;
+  while ((match = actionRegex.exec(text)) !== null) {
+    try {
+      const parsed = JSON.parse(match[1]);
+      if (parsed.type) {
+        actions.push({
+          type: parsed.type,
+          pattern: parsed.pattern?.map((n: number) => Math.max(1, Math.min(10000, Math.round(n)))),
+          name: parsed.name,
+          description: parsed.description,
+        });
+      }
+    } catch {}
+  }
+  return actions;
+}
+
+function removeActionBlocks(text: string): string {
+  return text.replace(/```action\s*\n?\s*\{[\s\S]*?\}\s*\n?\s*```/g, "").trim();
+}
+
 function removeJsonBlocks(text: string): string {
-  return text.replace(/```(?:json)?\s*\n?\s*\{[\s\S]*?\}\s*\n?\s*```/g, "").trim();
+  return removeActionBlocks(
+    text.replace(/```(?:json)?\s*\n?\s*\{[\s\S]*?\}\s*\n?\s*```/g, "").trim()
+  );
 }
 
 function getLoadingMessages(input: string): string[] {
@@ -91,10 +125,12 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
   const [copiedCodeId, setCopiedCodeId] = useState<string | null>(null);
   const [loadingMsgIndex, setLoadingMsgIndex] = useState(0);
   const [activeLoadingMsgs, setActiveLoadingMsgs] = useState<string[]>(LOADING_MESSAGES);
+  const [repeatPattern, setRepeatPattern] = useState<number[] | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const playTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const abortRef = useRef<AbortController | null>(null);
   const loadingIntervalRef = useRef<ReturnType<typeof setInterval>>();
+  const repeatIntervalRef = useRef<ReturnType<typeof setInterval>>();
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -104,6 +140,7 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
     return () => {
       if (playTimeoutRef.current) clearTimeout(playTimeoutRef.current);
       if (loadingIntervalRef.current) clearInterval(loadingIntervalRef.current);
+      if (repeatIntervalRef.current) clearInterval(repeatIntervalRef.current);
       stopVibration();
       abortRef.current?.abort();
     };
@@ -121,6 +158,55 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
     }
     return () => { if (loadingIntervalRef.current) clearInterval(loadingIntervalRef.current); };
   }, [isLoading, messages, activeLoadingMsgs]);
+
+  const executeAction = useCallback((action: ActionCommand) => {
+    if (action.type === "play" && action.pattern) {
+      stopVibration();
+      if (repeatIntervalRef.current) { clearInterval(repeatIntervalRef.current); repeatIntervalRef.current = undefined; }
+      setRepeatPattern(null);
+      if (playTimeoutRef.current) clearTimeout(playTimeoutRef.current);
+      triggerCustom(action.pattern);
+      setPlayingPattern("ai-action");
+      const dur = action.pattern.reduce((a, b) => a + b, 0);
+      playTimeoutRef.current = setTimeout(() => setPlayingPattern(null), dur + 50);
+    } else if (action.type === "stop") {
+      stopVibration();
+      if (playTimeoutRef.current) clearTimeout(playTimeoutRef.current);
+      if (repeatIntervalRef.current) { clearInterval(repeatIntervalRef.current); repeatIntervalRef.current = undefined; }
+      setPlayingPattern(null);
+      setRepeatPattern(null);
+    } else if (action.type === "repeat" && action.pattern) {
+      stopVibration();
+      if (repeatIntervalRef.current) clearInterval(repeatIntervalRef.current);
+      const pat = action.pattern;
+      setRepeatPattern(pat);
+      triggerCustom(pat);
+      setPlayingPattern("ai-repeat");
+      const dur = pat.reduce((a, b) => a + b, 0);
+      repeatIntervalRef.current = setInterval(() => { triggerCustom(pat); }, dur + 120);
+    } else if (action.type === "editor" && action.pattern) {
+      window.dispatchEvent(new CustomEvent("load-pattern-to-editor", { detail: { pattern: action.pattern } }));
+      window.dispatchEvent(new CustomEvent("switch-tab", { detail: { tab: "builder" } }));
+      trigger("success" as any);
+    } else if (action.type === "export") {
+      const data = JSON.stringify({ name: action.name || "Pattern", description: action.description || "", pattern: action.pattern }, null, 2);
+      const blob = new Blob([data], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = `${(action.name || "pattern").replace(/\s+/g, "-").toLowerCase()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      trigger("success" as any);
+    }
+  }, [trigger]);
+
+  const stopRepeat = useCallback(() => {
+    stopVibration();
+    if (repeatIntervalRef.current) { clearInterval(repeatIntervalRef.current); repeatIntervalRef.current = undefined; }
+    if (playTimeoutRef.current) clearTimeout(playTimeoutRef.current);
+    setPlayingPattern(null);
+    setRepeatPattern(null);
+  }, []);
 
   const streamChat = useCallback(async (allMessages: { role: string; content: string }[]) => {
     const controller = new AbortController();
@@ -242,15 +328,20 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
     try {
       const finalContent = await streamChat(conversationHistory);
       const patterns = extractPatterns(finalContent);
+      const actions = extractActions(finalContent);
       setMessages(prev => {
         const last = prev[prev.length - 1];
         if (last?.role === "assistant") {
           return prev.map((m, i) =>
-            i === prev.length - 1 ? { ...m, content: finalContent, patterns, isStreaming: false } : m
+            i === prev.length - 1 ? { ...m, content: finalContent, patterns, actions, isStreaming: false } : m
           );
         }
         return prev;
       });
+      // Auto-execute actions
+      for (const action of actions) {
+        executeAction(action);
+      }
       trigger("success" as any);
     } catch (e: any) {
       if (e.name === "AbortError") return;
@@ -261,7 +352,7 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
     } finally {
       setIsLoading(false);
     }
-  }, [input, isLoading, trigger, messages, streamChat, user, onRequestLogin]);
+  }, [input, isLoading, trigger, messages, streamChat, user, onRequestLogin, executeAction]);
 
   const handlePlay = useCallback((patternKey: string, pattern: number[]) => {
     if (playingPattern === patternKey) {
@@ -297,6 +388,35 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
     window.dispatchEvent(new CustomEvent("switch-tab", { detail: { tab: "builder" } }));
     trigger("success" as any);
   }, [trigger]);
+
+  const renderActionButton = (action: ActionCommand, idx: number) => {
+    const iconMap = {
+      play: <Play className="w-3 h-3" />,
+      stop: <StopCircle className="w-3 h-3" />,
+      repeat: <Repeat className="w-3 h-3" />,
+      editor: <ArrowRight className="w-3 h-3" />,
+      export: <Download className="w-3 h-3" />,
+    };
+    const labelMap = {
+      play: "Play",
+      stop: "Stop",
+      repeat: "Repeat",
+      editor: "Open in Editor",
+      export: "Download JSON",
+    };
+
+    return (
+      <motion.button
+        key={idx}
+        whileTap={{ scale: 0.92 }}
+        onClick={() => executeAction(action)}
+        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-primary/20 bg-primary/5 text-[11px] font-heading font-semibold text-primary hover:bg-primary/10 transition-colors"
+      >
+        {iconMap[action.type]}
+        {labelMap[action.type]}
+      </motion.button>
+    );
+  };
 
   const renderPatternCard = (p: PatternResult, msgId: string, pi: number) => {
     const patKey = `${msgId}-${pi}`;
@@ -469,6 +589,13 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
                 </div>
               )}
 
+              {/* Action buttons */}
+              {msg.actions && msg.actions.length > 0 && !msg.isStreaming && (
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {msg.actions.map((action, ai) => renderActionButton(action, ai))}
+                </div>
+              )}
+
               {isLoginPrompt && (
                 <div className="mt-3">
                   <Button onClick={onRequestLogin} size="sm" className="gradient-primary text-primary-foreground font-heading gap-2">
@@ -505,6 +632,20 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
         )}
         <div ref={messagesEndRef} />
       </div>
+
+      {/* Repeat indicator */}
+      {repeatPattern && (
+        <div className="flex items-center justify-between px-4 py-2 border-t border-border/30 bg-primary/5">
+          <div className="flex items-center gap-2">
+            <Repeat className="w-3.5 h-3.5 text-primary animate-spin" />
+            <span className="text-[11px] font-heading font-semibold text-primary">Repeating pattern</span>
+          </div>
+          <motion.button whileTap={{ scale: 0.9 }} onClick={stopRepeat}
+            className="text-[10px] font-heading font-semibold text-muted-foreground hover:text-foreground px-2 py-1 rounded-lg border border-border">
+            Stop
+          </motion.button>
+        </div>
+      )}
 
       {/* Input */}
       <div className="border-t border-border/50 p-3 glass flex-shrink-0">
