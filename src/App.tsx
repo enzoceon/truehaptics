@@ -18,6 +18,10 @@ const App = () => (
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Index />} />
+          <Route path="/playground" element={<Index initialTab="playground" />} />
+          <Route path="/editor" element={<Index initialTab="builder" />} />
+          <Route path="/ai-builder" element={<Index initialTab="ai" />} />
+          <Route path="/docs" element={<Index initialTab="docs" />} />
           <Route path="/admin" element={<Admin />} />
           <Route path="/admin/dashboard" element={<AdminDashboard />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
