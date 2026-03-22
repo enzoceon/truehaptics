@@ -22,14 +22,30 @@ import { trigger as haptic } from "@/lib/haptics";
 
 const ONBOARDING_KEY = "truehaptics_onboarded";
 
-export default function Index() {
+const TAB_ROUTE_MAP: Record<string, TabId> = {
+  "/playground": "playground",
+  "/editor": "builder",
+  "/ai-builder": "ai",
+  "/docs": "docs",
+};
+
+const ROUTE_TAB_MAP: Record<TabId, string> = {
+  playground: "/playground",
+  builder: "/editor",
+  ai: "/ai-builder",
+  docs: "/docs",
+};
+
+export default function Index({ initialTab }: { initialTab?: TabId }) {
   const { trigger, isSupported, isMobile: hapticMobile } = useHaptics();
   const { user, profile, signOut, needsOnboarding, refreshProfile } = useAuth();
   const isMobile = useIsMobile();
+  const navigate = useNavigate();
+  const location = useLocation();
   const [showOnboarding, setShowOnboarding] = useState(() => {
     return !localStorage.getItem(ONBOARDING_KEY);
   });
-  const [activeTab, setActiveTab] = useState<TabId>("playground");
+  const [activeTab, setActiveTab] = useState<TabId>(initialTab || TAB_ROUTE_MAP[location.pathname] || "playground");
   const [tabsVisible, setTabsVisible] = useState(true);
   const [showAuthDialog, setShowAuthDialog] = useState(false);
   const [showUserOnboarding, setShowUserOnboarding] = useState(false);
