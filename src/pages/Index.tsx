@@ -14,6 +14,7 @@ import { UserOnboarding } from "@/components/UserOnboarding";
 import { useHaptics } from "@/hooks/useHaptics";
 import { useAuth } from "@/hooks/useAuth";
 import { getAllPresets, getAllCategories } from "@/lib/haptics";
+import { supabase } from "@/integrations/supabase/client";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
