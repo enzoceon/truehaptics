@@ -83,6 +83,26 @@ import { boneRattlePresets } from "./haptics-bonerattle";
 import { echoChamberPresets } from "./haptics-echochamber";
 import { crystalHumPresets } from "./haptics-crystalhum";
 import { darkPulsePresets } from "./haptics-darkpulse";
+import { cyberneticPresets } from "./haptics-cybernetic";
+import { volcanicFuryPresets } from "./haptics-volcanicfury";
+import { deepOceanPresets } from "./haptics-deepocean";
+import { astroVoyagePresets } from "./haptics-astrovoyage";
+import { thunderRealmPresets } from "./haptics-thunderrealm";
+import { frostKingdomPresets } from "./haptics-frostkingdom";
+import { shadowOpsPresets } from "./haptics-shadowops";
+import { neonRushPresets } from "./haptics-neonrush";
+import { terraFormPresets } from "./haptics-terraform";
+import { spiritWalkPresets } from "./haptics-spiritwalk";
+import { mechWarfarePresets } from "./haptics-mechwarfare";
+import { auroraSkyPresets } from "./haptics-aurorasky";
+import { boneForgePresets } from "./haptics-boneforge";
+import { silkThreadPresets } from "./haptics-silkthread";
+import { plasmaFieldPresets } from "./haptics-plasmafield";
+import { wildSafariPresets } from "./haptics-wildsafari";
+import { crystalCavePresets } from "./haptics-crystalcave";
+import { voidWalkerPresets } from "./haptics-voidwalker";
+import { emberStormPresets } from "./haptics-emberstorm";
+import { pulseNexusPresets } from "./haptics-pulsenexus";
 
 export type HapticCategory =
   | "basic"
@@ -342,7 +362,27 @@ export type HapticCategory =
   | "bone_rattle"
   | "echo_chamber"
   | "crystal_hum"
-  | "dark_pulse";
+  | "dark_pulse"
+  | "cybernetic"
+  | "volcanic_fury"
+  | "deep_ocean"
+  | "astro_voyage"
+  | "thunder_realm"
+  | "frost_kingdom"
+  | "shadow_ops"
+  | "neon_rush"
+  | "terra_form"
+  | "spirit_walk"
+  | "mech_warfare"
+  | "aurora_sky"
+  | "bone_forge"
+  | "silk_thread"
+  | "plasma_field"
+  | "wild_safari"
+  | "crystal_cave"
+  | "void_walker"
+  | "ember_storm"
+  | "pulse_nexus";
 
 export type HapticType = string;
 
