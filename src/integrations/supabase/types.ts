@@ -156,6 +156,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          avatar: string | null
           created_at: string
           display_name: string | null
           experience_level: string | null
@@ -165,6 +166,7 @@ export type Database = {
           use_case: string | null
         }
         Insert: {
+          avatar?: string | null
           created_at?: string
           display_name?: string | null
           experience_level?: string | null
@@ -174,6 +176,7 @@ export type Database = {
           use_case?: string | null
         }
         Update: {
+          avatar?: string | null
           created_at?: string
           display_name?: string | null
           experience_level?: string | null

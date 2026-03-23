@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useCallback, type ComponentPropsWithoutRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Send, Bot, Play, Square, Copy, Check, ArrowRight, Loader2, LogIn, Repeat, Pause, Download, StopCircle } from "lucide-react";
+import { Send, Bot, Play, Square, Copy, Check, ArrowRight, Loader2, LogIn, Repeat, Download, StopCircle, Mic, MicOff, Plus, Music, X } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { useHaptics } from "@/hooks/useHaptics";
 import { triggerCustom, stopVibration } from "@/lib/haptics";
@@ -40,10 +40,6 @@ const SUGGESTIONS = [
   "Generate a heartbeat rhythm",
   "Build a notification alert",
   "Create a gentle wave pattern",
-];
-
-const LOADING_MESSAGES = [
-  "Typing...",
 ];
 
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/chat`;
@@ -105,10 +101,26 @@ function getLoadingMessages(input: string): string[] {
   if (isCode) return ["Writing code...", "Building snippet...", "Formatting output..."];
   const isPlay = /play|start|run|execute|test|try/.test(lower);
   if (isPlay) return ["Preparing pattern...", "Setting up playback..."];
+  const isStop = /stop|pause|end|halt/.test(lower);
+  if (isStop) return ["Stopping..."];
   const isBuild = /create|make|build|generate|design|craft/.test(lower);
   if (isBuild) return ["Analyzing your idea...", "Designing waveform...", "Crafting vibration sequence...", "Fine-tuning intensity..."];
-  const isModify = /change|modify|edit|adjust|longer|shorter|faster|slower|reverse|combine|mix/.test(lower);
+  const isModify = /change|modify|edit|adjust|longer|shorter|faster|slower|reverse|combine|mix|morph/.test(lower);
   if (isModify) return ["Adjusting pattern...", "Recalculating timing...", "Applying changes..."];
+  const isEmotion = /emotion|feel|mood|happy|sad|angry|anxious|calm|excited|fear|love/.test(lower);
+  if (isEmotion) return ["Mapping emotion to haptics...", "Calibrating intensity..."];
+  const isMusic = /music|bpm|beat|rhythm|tempo|song|sync/.test(lower);
+  if (isMusic) return ["Analyzing rhythm...", "Syncing to beat...", "Building musical pattern..."];
+  const isGame = /game|damage|health|power-up|level|achievement|combo|fps|rpg/.test(lower);
+  if (isGame) return ["Designing game haptic...", "Building interaction feedback..."];
+  const isAccessibility = /accessibility|blind|deaf|hearing|impair|a11y/.test(lower);
+  if (isAccessibility) return ["Designing accessible feedback...", "Optimizing for clarity..."];
+  const isChain = /chain|sequence|combine|merge|mix|layer/.test(lower);
+  if (isChain) return ["Chaining patterns...", "Building sequence..."];
+  const isExport = /export|download|save|file/.test(lower);
+  if (isExport) return ["Preparing export..."];
+  const isRepeat = /repeat|loop|continuous/.test(lower);
+  if (isRepeat) return ["Setting up loop..."];
   return ["Thinking...", "Processing..."];
 }
 
@@ -124,15 +136,19 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
   const [copiedPattern, setCopiedPattern] = useState<string | null>(null);
   const [copiedCodeId, setCopiedCodeId] = useState<string | null>(null);
   const [loadingMsgIndex, setLoadingMsgIndex] = useState(0);
-  const [activeLoadingMsgs, setActiveLoadingMsgs] = useState<string[]>(LOADING_MESSAGES);
+  const [activeLoadingMsgs, setActiveLoadingMsgs] = useState<string[]>(["Typing..."]);
   const [repeatPattern, setRepeatPattern] = useState<number[] | null>(null);
   const [prevUser, setPrevUser] = useState(user);
+  const [isListening, setIsListening] = useState(false);
+  const [showPlusMenu, setShowPlusMenu] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const playTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const abortRef = useRef<AbortController | null>(null);
   const loadingIntervalRef = useRef<ReturnType<typeof setInterval>>();
   const repeatIntervalRef = useRef<ReturnType<typeof setInterval>>();
   const pendingSendRef = useRef<string | null>(null);
+  const recognitionRef = useRef<any>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Detect login event — show welcome message
   useEffect(() => {
@@ -168,6 +184,7 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
       if (repeatIntervalRef.current) clearInterval(repeatIntervalRef.current);
       stopVibration();
       abortRef.current?.abort();
+      if (recognitionRef.current) { try { recognitionRef.current.stop(); } catch {} }
     };
   }, []);
 
@@ -232,6 +249,57 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
     setPlayingPattern(null);
     setRepeatPattern(null);
   }, []);
+
+  // Voice input
+  const toggleVoiceInput = useCallback(() => {
+    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SpeechRecognition) return;
+
+    if (isListening && recognitionRef.current) {
+      recognitionRef.current.stop();
+      setIsListening(false);
+      return;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.continuous = false;
+    recognition.interimResults = true;
+    recognition.lang = "en-US";
+    recognitionRef.current = recognition;
+
+    recognition.onresult = (event: any) => {
+      let transcript = "";
+      for (let i = 0; i < event.results.length; i++) {
+        transcript += event.results[i][0].transcript;
+      }
+      setInput(transcript);
+      if (event.results[0]?.isFinal) {
+        setIsListening(false);
+        // Auto-send after voice input
+        pendingSendRef.current = transcript;
+        setInput(transcript);
+      }
+    };
+
+    recognition.onerror = () => setIsListening(false);
+    recognition.onend = () => setIsListening(false);
+    recognition.start();
+    setIsListening(true);
+    trigger("click" as any);
+  }, [isListening, trigger]);
+
+  // Music file upload
+  const handleMusicUpload = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setShowPlusMenu(false);
+    
+    // Create a message that describes the uploaded music
+    const text = `I uploaded a music file: "${file.name}" (${(file.size / 1024).toFixed(0)}KB). Please create a haptic pattern that would sync with this type of audio.`;
+    pendingSendRef.current = text;
+    setInput(text);
+    trigger("click" as any);
+  }, [trigger]);
 
   const streamChat = useCallback(async (allMessages: { role: string; content: string }[]) => {
     const controller = new AbortController();
@@ -419,35 +487,6 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
     trigger("success" as any);
   }, [trigger]);
 
-  const renderActionButton = (action: ActionCommand, idx: number) => {
-    const iconMap = {
-      play: <Play className="w-3 h-3" />,
-      stop: <StopCircle className="w-3 h-3" />,
-      repeat: <Repeat className="w-3 h-3" />,
-      editor: <ArrowRight className="w-3 h-3" />,
-      export: <Download className="w-3 h-3" />,
-    };
-    const labelMap = {
-      play: "Play",
-      stop: "Stop",
-      repeat: "Repeat",
-      editor: "Open in Editor",
-      export: "Download JSON",
-    };
-
-    return (
-      <motion.button
-        key={idx}
-        whileTap={{ scale: 0.92 }}
-        onClick={() => executeAction(action)}
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-primary/20 bg-primary/5 text-[11px] font-heading font-semibold text-primary hover:bg-primary/10 transition-colors"
-      >
-        {iconMap[action.type]}
-        {labelMap[action.type]}
-      </motion.button>
-    );
-  };
-
   const renderPatternCard = (p: PatternResult, msgId: string, pi: number) => {
     const patKey = `${msgId}-${pi}`;
     const isPlaying = playingPattern === patKey;
@@ -496,7 +535,7 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
           <button onClick={() => handleSendToEditor(p.pattern)}
             className="flex-1 flex items-center justify-center gap-1 py-2 text-[10px] font-heading font-semibold text-primary hover:text-primary/80 transition-colors">
             <ArrowRight className="w-3 h-3" />
-            Editor
+            Edit
           </button>
         </div>
       </div>
@@ -551,6 +590,8 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
     };
   }, [copiedCodeId, handleCopyCode]);
 
+  const hasSpeechRecognition = typeof window !== "undefined" && ("SpeechRecognition" in window || "webkitSpeechRecognition" in window);
+
   return (
     <div className="flex flex-col h-full">
       {/* Messages */}
@@ -580,7 +621,6 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
         )}
 
         {messages.map((msg) => {
-          // Check if this is a login-prompt message
           const isLoginPrompt = !user && msg.role === "assistant" && msg.content.includes("log in");
 
           return (
@@ -616,13 +656,6 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
               {msg.patterns && msg.patterns.length > 0 && !msg.isStreaming && (
                 <div className="mt-3 space-y-2">
                   {msg.patterns.map((p, pi) => renderPatternCard(p, msg.id, pi))}
-                </div>
-              )}
-
-              {/* Action buttons */}
-              {msg.actions && msg.actions.length > 0 && !msg.isStreaming && (
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {msg.actions.map((action, ai) => renderActionButton(action, ai))}
                 </div>
               )}
 
@@ -677,9 +710,47 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
         </div>
       )}
 
+      {/* Hidden file input for music */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="audio/*"
+        className="hidden"
+        onChange={handleMusicUpload}
+      />
+
       {/* Input */}
       <div className="border-t border-border/50 p-3 glass flex-shrink-0">
-        <div className="flex gap-2">
+        <div className="flex gap-2 items-center">
+          {/* Plus button */}
+          <div className="relative">
+            <motion.button
+              whileTap={{ scale: 0.9 }}
+              onClick={() => setShowPlusMenu(!showPlusMenu)}
+              className="h-10 w-10 rounded-xl border border-border bg-card flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors flex-shrink-0"
+            >
+              {showPlusMenu ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+            </motion.button>
+            <AnimatePresence>
+              {showPlusMenu && (
+                <motion.div
+                  initial={{ opacity: 0, y: 8, scale: 0.95 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 8, scale: 0.95 }}
+                  className="absolute bottom-12 left-0 rounded-xl border border-border bg-card shadow-lg overflow-hidden min-w-[160px] z-50"
+                >
+                  <button
+                    onClick={() => { fileInputRef.current?.click(); }}
+                    className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-heading text-foreground hover:bg-secondary/50 transition-colors"
+                  >
+                    <Music className="w-3.5 h-3.5 text-primary" />
+                    Upload Music
+                  </button>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+
           <input
             type="text"
             value={input}
@@ -688,12 +759,28 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
             placeholder="Describe the haptic pattern you need..."
             className="flex-1 h-10 px-4 rounded-xl border border-border bg-card text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 font-body"
           />
+
+          {/* Voice input */}
+          {hasSpeechRecognition && (
+            <motion.button
+              whileTap={{ scale: 0.9 }}
+              onClick={toggleVoiceInput}
+              className={`h-10 w-10 rounded-xl border flex items-center justify-center flex-shrink-0 transition-colors ${
+                isListening 
+                  ? "border-destructive bg-destructive/10 text-destructive" 
+                  : "border-border bg-card text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+            </motion.button>
+          )}
+
           <motion.button
             whileTap={{ scale: 0.9 }}
             onClick={handleSend}
             disabled={!input.trim() || isLoading}
             data-ai-send
-            className="h-10 w-10 rounded-xl gradient-primary flex items-center justify-center disabled:opacity-50 shadow-md shadow-primary/20"
+            className="h-10 w-10 rounded-xl gradient-primary flex items-center justify-center disabled:opacity-50 shadow-md shadow-primary/20 flex-shrink-0"
           >
             <Send className="w-4 h-4 text-primary-foreground" />
           </motion.button>
