@@ -15,7 +15,7 @@ const slides = [
     icon: Smartphone,
     gradient: "gradient-accent",
     title: "Built for Touch",
-    desc: "1000+ vibration patterns across 22 categories. Designed for phones and tablets — with visual previews for desktop.",
+    desc: "12,000+ vibration patterns across 220+ categories. Designed for phones and tablets — with visual previews for desktop.",
   },
   {
     icon: Layers,
