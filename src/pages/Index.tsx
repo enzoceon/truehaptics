@@ -53,6 +53,9 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
   const [showProfileSheet, setShowProfileSheet] = useState(false);
   const playgroundScrollRef = useRef<HTMLDivElement>(null);
   const lastScrollTop = useRef(0);
+  const [editingName, setEditingName] = useState(false);
+  const [tempName, setTempName] = useState(profile?.display_name || "");
+  const [showAvatarPicker, setShowAvatarPicker] = useState(false);
 
   const completeOnboarding = () => {
     localStorage.setItem(ONBOARDING_KEY, "1");
