@@ -219,7 +219,7 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
           <div className="flex items-center gap-2 mb-1">
             <input
               value={tempName}
-              onChange={(e) => setTempName(e.target.value.slice(0, 20))}
+              onChange={(e) => setTempName(e.target.value.replace(/[^a-zA-Z0-9 ]/g, "").slice(0, 20))}
               maxLength={20}
               className="bg-transparent border-b border-primary text-center font-heading text-base font-bold text-foreground focus:outline-none w-32"
               autoFocus
