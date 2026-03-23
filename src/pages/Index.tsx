@@ -175,16 +175,16 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
     haptic("success");
   };
 
-  const userAvatar = profile?.avatar ? AVATAR_MAP[profile.avatar] : null;
+  const userAvatarUrl = getAvatarUrl(profile?.avatar);
 
   const ProfileContent = () => (
     <div className="space-y-5">
       <div className="flex flex-col items-center text-center">
-        {/* Avatar with edit */}
+        {/* Avatar with camera edit */}
         <div className="relative mb-3">
-          <div className="w-16 h-16 rounded-[16px] gradient-primary flex items-center justify-center">
-            {userAvatar ? (
-              <span className="text-3xl">{userAvatar}</span>
+          <div className="w-16 h-16 rounded-[16px] gradient-primary flex items-center justify-center overflow-hidden">
+            {userAvatarUrl ? (
+              <img src={userAvatarUrl} alt="Avatar" className="w-full h-full object-cover" />
             ) : (
               <User className="w-8 h-8 text-primary-foreground" />
             )}
@@ -193,22 +193,22 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
             onClick={() => { setShowAvatarPicker(!showAvatarPicker); haptic("click"); }}
             className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-primary flex items-center justify-center border-2 border-background"
           >
-            <Pencil className="w-3 h-3 text-primary-foreground" />
+            <Camera className="w-3 h-3 text-primary-foreground" />
           </button>
         </div>
 
         {/* Avatar picker */}
         {showAvatarPicker && (
-          <div className="grid grid-cols-6 gap-2 mb-3 w-full max-w-[260px]">
-            {Object.entries(AVATAR_MAP).map(([id, emoji]) => (
+          <div className="grid grid-cols-4 gap-2 mb-3 w-full max-w-[260px]">
+            {AVATAR_PRESETS.map((av) => (
               <button
-                key={id}
-                onClick={() => handleChangeAvatar(id)}
-                className={`w-full aspect-square rounded-xl border-2 text-xl flex items-center justify-center transition-all ${
-                  profile?.avatar === id ? "border-primary bg-primary/10" : "border-border hover:border-primary/30"
+                key={av.id}
+                onClick={() => handleChangeAvatar(av.id)}
+                className={`w-full aspect-square rounded-xl border-2 flex items-center justify-center transition-all overflow-hidden ${av.bg} ${
+                  profile?.avatar === av.id ? "border-primary ring-2 ring-primary/30 scale-105" : "border-border hover:border-primary/30"
                 }`}
               >
-                {emoji}
+                <img src={av.url} alt={av.label} className="w-full h-full object-cover" />
               </button>
             ))}
           </div>
