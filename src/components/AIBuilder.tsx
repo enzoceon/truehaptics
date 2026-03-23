@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useCallback, type ComponentPropsWithoutRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Send, Bot, Play, Square, Copy, Check, ArrowRight, Loader2, LogIn, Repeat, Download, StopCircle, Mic, MicOff, Plus, Music, X } from "lucide-react";
+import { Send, Bot, Play, Square, Copy, Check, ArrowRight, Loader2, LogIn, Repeat, Download, StopCircle, Mic, MicOff } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { useHaptics } from "@/hooks/useHaptics";
 import { triggerCustom, stopVibration } from "@/lib/haptics";
@@ -157,7 +157,6 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
   const [repeatPattern, setRepeatPattern] = useState<number[] | null>(null);
   const [prevUser, setPrevUser] = useState(user);
   const [isListening, setIsListening] = useState(false);
-  const [showPlusMenu, setShowPlusMenu] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const playTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const abortRef = useRef<AbortController | null>(null);
@@ -165,7 +164,7 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
   const repeatIntervalRef = useRef<ReturnType<typeof setInterval>>();
   const pendingSendRef = useRef<string | null>(null);
   const recognitionRef = useRef<any>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   // Detect login event — show welcome message
   useEffect(() => {
@@ -303,18 +302,14 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
     trigger("click" as any);
   }, [isListening, trigger]);
 
-  // Music file upload
-  const handleMusicUpload = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setShowPlusMenu(false);
-    
-    // Create a message that describes the uploaded music
-    const text = `I uploaded a music file: "${file.name}" (${(file.size / 1024).toFixed(0)}KB). Please create a haptic pattern that would sync with this type of audio.`;
-    pendingSendRef.current = text;
-    setInput(text);
-    trigger("click" as any);
-  }, [trigger]);
+  // Auto-resize textarea
+  const resizeTextarea = useCallback(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    const maxH = 96; // ~4 lines
+    el.style.height = Math.min(el.scrollHeight, maxH) + "px";
+  }, []);
 
   const streamChat = useCallback(async (allMessages: { role: string; content: string }[]) => {
     const controller = new AbortController();
@@ -725,53 +720,18 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
         </div>
       )}
 
-      {/* Hidden file input for music */}
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept="audio/*"
-        className="hidden"
-        onChange={handleMusicUpload}
-      />
-
       {/* Input — connected bar */}
       <div className="border-t border-border/50 p-3 glass flex-shrink-0">
-        <div className="flex items-center rounded-xl border border-border bg-card overflow-hidden">
-          {/* Plus button */}
-          <div className="relative">
-            <button
-              onClick={() => setShowPlusMenu(!showPlusMenu)}
-              className="h-10 w-10 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors flex-shrink-0"
-            >
-              {showPlusMenu ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-            </button>
-            <AnimatePresence>
-              {showPlusMenu && (
-                <motion.div
-                  initial={{ opacity: 0, y: 8, scale: 0.95 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 8, scale: 0.95 }}
-                  className="absolute bottom-12 left-0 rounded-xl border border-border bg-card shadow-lg overflow-hidden min-w-[160px] z-50"
-                >
-                  <button
-                    onClick={() => { fileInputRef.current?.click(); }}
-                    className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-heading text-foreground hover:bg-secondary/50 transition-colors"
-                  >
-                    <Music className="w-3.5 h-3.5 text-primary" />
-                    Upload Music
-                  </button>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-
-          <input
-            type="text"
+        <div className="flex items-end rounded-xl border border-border bg-card overflow-hidden">
+          <textarea
+            ref={textareaRef}
             value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && handleSend()}
+            onChange={(e) => { setInput(e.target.value); resizeTextarea(); }}
+            onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSend(); } }}
             placeholder="Describe the haptic..."
-            className="flex-1 h-10 px-2 bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none font-body"
+            rows={1}
+            className="flex-1 min-h-[40px] max-h-[96px] px-3 py-2.5 bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none font-body resize-none scrollbar-hide"
+            style={{ lineHeight: "1.4" }}
           />
 
           {/* Voice input */}
