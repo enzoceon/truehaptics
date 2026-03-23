@@ -142,9 +142,6 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
     rocket: "🚀", moon: "🌙", sun: "☀️", heart: "💜", ghost: "👻", alien: "👽",
   };
 
-  const [editingName, setEditingName] = useState(false);
-  const [tempName, setTempName] = useState(profile?.display_name || "");
-  const [showAvatarPicker, setShowAvatarPicker] = useState(false);
 
   const handleSaveName = async () => {
     if (!user) return;
