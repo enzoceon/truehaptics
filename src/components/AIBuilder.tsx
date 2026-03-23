@@ -98,30 +98,47 @@ function getLoadingMessages(input: string): string[] {
   const isGreeting = /^(hi|hey|hello|sup|yo|what'?s up|howdy|hola)\b/.test(lower);
   if (isGreeting) return ["Typing..."];
   const isCode = /code|snippet|implement|javascript|typescript|navigator\.vibrate/.test(lower);
-  if (isCode) return ["Writing code...", "Building snippet...", "Formatting output..."];
+  if (isCode) return ["Writing code...", "Building snippet...", "Formatting output...", "Compiling logic..."];
   const isPlay = /play|start|run|execute|test|try/.test(lower);
-  if (isPlay) return ["Preparing pattern...", "Setting up playback..."];
+  if (isPlay) return ["Preparing pattern...", "Setting up playback...", "Initializing vibration..."];
   const isStop = /stop|pause|end|halt/.test(lower);
   if (isStop) return ["Stopping..."];
   const isBuild = /create|make|build|generate|design|craft/.test(lower);
-  if (isBuild) return ["Analyzing your idea...", "Designing waveform...", "Crafting vibration sequence...", "Fine-tuning intensity..."];
+  if (isBuild) return ["Analyzing your idea...", "Designing waveform...", "Crafting vibration sequence...", "Fine-tuning intensity...", "Shaping the feel...", "Calibrating rhythm..."];
   const isModify = /change|modify|edit|adjust|longer|shorter|faster|slower|reverse|combine|mix|morph/.test(lower);
-  if (isModify) return ["Adjusting pattern...", "Recalculating timing...", "Applying changes..."];
+  if (isModify) return ["Adjusting pattern...", "Recalculating timing...", "Applying changes...", "Morphing waveform..."];
   const isEmotion = /emotion|feel|mood|happy|sad|angry|anxious|calm|excited|fear|love/.test(lower);
-  if (isEmotion) return ["Mapping emotion to haptics...", "Calibrating intensity..."];
+  if (isEmotion) return ["Mapping emotion to haptics...", "Calibrating intensity...", "Translating feeling..."];
   const isMusic = /music|bpm|beat|rhythm|tempo|song|sync/.test(lower);
-  if (isMusic) return ["Analyzing rhythm...", "Syncing to beat...", "Building musical pattern..."];
+  if (isMusic) return ["Analyzing rhythm...", "Syncing to beat...", "Building musical pattern...", "Matching tempo..."];
   const isGame = /game|damage|health|power-up|level|achievement|combo|fps|rpg/.test(lower);
-  if (isGame) return ["Designing game haptic...", "Building interaction feedback..."];
+  if (isGame) return ["Designing game haptic...", "Building interaction feedback...", "Crafting game feel..."];
   const isAccessibility = /accessibility|blind|deaf|hearing|impair|a11y/.test(lower);
-  if (isAccessibility) return ["Designing accessible feedback...", "Optimizing for clarity..."];
+  if (isAccessibility) return ["Designing accessible feedback...", "Optimizing for clarity...", "Building inclusive pattern..."];
   const isChain = /chain|sequence|combine|merge|mix|layer/.test(lower);
-  if (isChain) return ["Chaining patterns...", "Building sequence..."];
+  if (isChain) return ["Chaining patterns...", "Building sequence...", "Layering feedback..."];
   const isExport = /export|download|save|file/.test(lower);
-  if (isExport) return ["Preparing export..."];
+  if (isExport) return ["Preparing export...", "Packaging pattern..."];
   const isRepeat = /repeat|loop|continuous/.test(lower);
-  if (isRepeat) return ["Setting up loop..."];
-  return ["Thinking...", "Processing..."];
+  if (isRepeat) return ["Setting up loop...", "Configuring repeat..."];
+  const isTexture = /texture|rough|smooth|bumpy|silky|velvet/.test(lower);
+  if (isTexture) return ["Simulating texture...", "Crafting tactile surface...", "Building touch feel..."];
+  const isBreathing = /breath|meditat|relax|wellness|calm/.test(lower);
+  if (isBreathing) return ["Designing breathing pattern...", "Calibrating rhythm...", "Creating calm flow..."];
+  return ["Processing request...", "Working on it...", "Generating response..."];
+}
+
+// Track used loading messages to prevent repetition within a session
+let lastUsedLoadingMsgs: string[] = [];
+function getUniqueLoadingMessages(input: string): string[] {
+  const msgs = getLoadingMessages(input);
+  // Filter out recently used ones
+  const fresh = msgs.filter(m => !lastUsedLoadingMsgs.includes(m));
+  const result = fresh.length > 0 ? fresh : msgs;
+  lastUsedLoadingMsgs = [...result];
+  // Only keep last 6 used messages in memory
+  if (lastUsedLoadingMsgs.length > 6) lastUsedLoadingMsgs = lastUsedLoadingMsgs.slice(-6);
+  return result;
 }
 
 let msgId = 0;
@@ -273,11 +290,9 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
         transcript += event.results[i][0].transcript;
       }
       setInput(transcript);
+      // Do NOT auto-send — just populate the input
       if (event.results[0]?.isFinal) {
         setIsListening(false);
-        // Auto-send after voice input
-        pendingSendRef.current = transcript;
-        setInput(transcript);
       }
     };
 
@@ -411,7 +426,7 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
       return;
     }
 
-    setActiveLoadingMsgs(getLoadingMessages(text));
+    setActiveLoadingMsgs(getUniqueLoadingMessages(text));
 
     const userMsg: Message = { id: `msg-${++msgId}`, role: "user", content: text };
     setMessages(prev => [...prev, userMsg]);
@@ -719,18 +734,17 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
         onChange={handleMusicUpload}
       />
 
-      {/* Input */}
+      {/* Input — connected bar */}
       <div className="border-t border-border/50 p-3 glass flex-shrink-0">
-        <div className="flex gap-2 items-center">
+        <div className="flex items-center rounded-xl border border-border bg-card overflow-hidden">
           {/* Plus button */}
           <div className="relative">
-            <motion.button
-              whileTap={{ scale: 0.9 }}
+            <button
               onClick={() => setShowPlusMenu(!showPlusMenu)}
-              className="h-10 w-10 rounded-xl border border-border bg-card flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors flex-shrink-0"
+              className="h-10 w-10 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors flex-shrink-0"
             >
               {showPlusMenu ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-            </motion.button>
+            </button>
             <AnimatePresence>
               {showPlusMenu && (
                 <motion.div
@@ -756,34 +770,32 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && handleSend()}
-            placeholder="Describe the haptic pattern you need..."
-            className="flex-1 h-10 px-4 rounded-xl border border-border bg-card text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 font-body"
+            placeholder="Describe the haptic..."
+            className="flex-1 h-10 px-2 bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none font-body"
           />
 
           {/* Voice input */}
           {hasSpeechRecognition && (
-            <motion.button
-              whileTap={{ scale: 0.9 }}
+            <button
               onClick={toggleVoiceInput}
-              className={`h-10 w-10 rounded-xl border flex items-center justify-center flex-shrink-0 transition-colors ${
+              className={`h-10 w-10 flex items-center justify-center flex-shrink-0 transition-colors ${
                 isListening 
-                  ? "border-destructive bg-destructive/10 text-destructive" 
-                  : "border-border bg-card text-muted-foreground hover:text-foreground"
+                  ? "text-destructive" 
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
-            </motion.button>
+            </button>
           )}
 
-          <motion.button
-            whileTap={{ scale: 0.9 }}
+          <button
             onClick={handleSend}
             disabled={!input.trim() || isLoading}
             data-ai-send
-            className="h-10 w-10 rounded-xl gradient-primary flex items-center justify-center disabled:opacity-50 shadow-md shadow-primary/20 flex-shrink-0"
+            className="h-10 w-10 gradient-primary flex items-center justify-center disabled:opacity-50 flex-shrink-0 rounded-r-xl"
           >
             <Send className="w-4 h-4 text-primary-foreground" />
-          </motion.button>
+          </button>
         </div>
       </div>
     </div>

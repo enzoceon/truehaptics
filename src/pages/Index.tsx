@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { Copy, Check, Zap, Terminal, Layers, Globe, Smartphone, Code2, Gauge, Palette, Activity, Vibrate, User, LogOut, Pencil } from "lucide-react";
+import { Copy, Check, Zap, Terminal, Layers, Globe, Smartphone, Code2, Gauge, Palette, Activity, Vibrate, User, LogOut, Pencil, Camera } from "lucide-react";
 import HapticPlayground from "@/components/HapticPlayground";
 import PatternBuilder from "@/components/PatternBuilder";
 import CodeExamples from "@/components/CodeExamples";
@@ -137,9 +137,25 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
     return <Onboarding onComplete={completeOnboarding} />;
   }
 
-  const AVATAR_MAP: Record<string, string> = {
-    wave: "🌊", bolt: "⚡", fire: "🔥", leaf: "🍃", star: "⭐", crystal: "💎",
-    rocket: "🚀", moon: "🌙", sun: "☀️", heart: "💜", ghost: "👻", alien: "👽",
+  const AVATAR_PRESETS: { id: string; label: string; url: string; bg: string }[] = [
+    { id: "avatar_blue", label: "Blue", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=blue&backgroundColor=b6e3f4", bg: "bg-blue-500/20" },
+    { id: "avatar_orange", label: "Orange", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=orange&backgroundColor=ffdfbf", bg: "bg-orange-500/20" },
+    { id: "avatar_green", label: "Green", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=green&backgroundColor=c0f0c0", bg: "bg-green-500/20" },
+    { id: "avatar_purple", label: "Purple", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=purple&backgroundColor=d5b8ff", bg: "bg-purple-500/20" },
+    { id: "avatar_red", label: "Red", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=red&backgroundColor=ffc0c0", bg: "bg-red-500/20" },
+    { id: "avatar_cyan", label: "Cyan", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=cyan&backgroundColor=b8f0f0", bg: "bg-cyan-500/20" },
+    { id: "avatar_pink", label: "Pink", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=pink&backgroundColor=ffd6e8", bg: "bg-pink-500/20" },
+    { id: "avatar_amber", label: "Amber", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=amber&backgroundColor=ffe0a0", bg: "bg-amber-500/20" },
+    { id: "avatar_indigo", label: "Indigo", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=indigo&backgroundColor=c8c8ff", bg: "bg-indigo-500/20" },
+    { id: "avatar_teal", label: "Teal", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=teal&backgroundColor=b0e0d0", bg: "bg-teal-500/20" },
+    { id: "avatar_slate", label: "Slate", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=slate&backgroundColor=d0d0d0", bg: "bg-slate-500/20" },
+    { id: "avatar_rose", label: "Rose", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=rose&backgroundColor=ffc8d8", bg: "bg-rose-500/20" },
+  ];
+
+  const getAvatarUrl = (avatarId: string | null | undefined) => {
+    if (!avatarId) return null;
+    const preset = AVATAR_PRESETS.find(a => a.id === avatarId);
+    return preset?.url || null;
   };
 
 
@@ -159,16 +175,16 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
     haptic("success");
   };
 
-  const userAvatar = profile?.avatar ? AVATAR_MAP[profile.avatar] : null;
+  const userAvatarUrl = getAvatarUrl(profile?.avatar);
 
   const ProfileContent = () => (
     <div className="space-y-5">
       <div className="flex flex-col items-center text-center">
-        {/* Avatar with edit */}
+        {/* Avatar with camera edit */}
         <div className="relative mb-3">
-          <div className="w-16 h-16 rounded-[16px] gradient-primary flex items-center justify-center">
-            {userAvatar ? (
-              <span className="text-3xl">{userAvatar}</span>
+          <div className="w-16 h-16 rounded-[16px] gradient-primary flex items-center justify-center overflow-hidden">
+            {userAvatarUrl ? (
+              <img src={userAvatarUrl} alt="Avatar" className="w-full h-full object-cover" />
             ) : (
               <User className="w-8 h-8 text-primary-foreground" />
             )}
@@ -177,22 +193,22 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
             onClick={() => { setShowAvatarPicker(!showAvatarPicker); haptic("click"); }}
             className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-primary flex items-center justify-center border-2 border-background"
           >
-            <Pencil className="w-3 h-3 text-primary-foreground" />
+            <Camera className="w-3 h-3 text-primary-foreground" />
           </button>
         </div>
 
         {/* Avatar picker */}
         {showAvatarPicker && (
-          <div className="grid grid-cols-6 gap-2 mb-3 w-full max-w-[260px]">
-            {Object.entries(AVATAR_MAP).map(([id, emoji]) => (
+          <div className="grid grid-cols-4 gap-2 mb-3 w-full max-w-[260px]">
+            {AVATAR_PRESETS.map((av) => (
               <button
-                key={id}
-                onClick={() => handleChangeAvatar(id)}
-                className={`w-full aspect-square rounded-xl border-2 text-xl flex items-center justify-center transition-all ${
-                  profile?.avatar === id ? "border-primary bg-primary/10" : "border-border hover:border-primary/30"
+                key={av.id}
+                onClick={() => handleChangeAvatar(av.id)}
+                className={`w-full aspect-square rounded-xl border-2 flex items-center justify-center transition-all overflow-hidden ${av.bg} ${
+                  profile?.avatar === av.id ? "border-primary ring-2 ring-primary/30 scale-105" : "border-border hover:border-primary/30"
                 }`}
               >
-                {emoji}
+                <img src={av.url} alt={av.label} className="w-full h-full object-cover" />
               </button>
             ))}
           </div>
@@ -203,7 +219,7 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
           <div className="flex items-center gap-2 mb-1">
             <input
               value={tempName}
-              onChange={(e) => setTempName(e.target.value.slice(0, 20))}
+              onChange={(e) => setTempName(e.target.value.replace(/[^a-zA-Z0-9 ]/g, "").slice(0, 20))}
               maxLength={20}
               className="bg-transparent border-b border-primary text-center font-heading text-base font-bold text-foreground focus:outline-none w-32"
               autoFocus
