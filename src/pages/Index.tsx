@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { Copy, Check, Zap, Terminal, Layers, Globe, Smartphone, Code2, Gauge, Palette, Activity, Vibrate, User, LogOut, Pencil } from "lucide-react";
+import { Copy, Check, Zap, Terminal, Layers, Globe, Smartphone, Code2, Gauge, Palette, Activity, Vibrate, User, LogOut, Pencil, Camera } from "lucide-react";
 import HapticPlayground from "@/components/HapticPlayground";
 import PatternBuilder from "@/components/PatternBuilder";
 import CodeExamples from "@/components/CodeExamples";
@@ -137,9 +137,25 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
     return <Onboarding onComplete={completeOnboarding} />;
   }
 
-  const AVATAR_MAP: Record<string, string> = {
-    wave: "🌊", bolt: "⚡", fire: "🔥", leaf: "🍃", star: "⭐", crystal: "💎",
-    rocket: "🚀", moon: "🌙", sun: "☀️", heart: "💜", ghost: "👻", alien: "👽",
+  const AVATAR_PRESETS: { id: string; label: string; url: string; bg: string }[] = [
+    { id: "avatar_blue", label: "Blue", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=blue&backgroundColor=b6e3f4", bg: "bg-blue-500/20" },
+    { id: "avatar_orange", label: "Orange", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=orange&backgroundColor=ffdfbf", bg: "bg-orange-500/20" },
+    { id: "avatar_green", label: "Green", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=green&backgroundColor=c0f0c0", bg: "bg-green-500/20" },
+    { id: "avatar_purple", label: "Purple", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=purple&backgroundColor=d5b8ff", bg: "bg-purple-500/20" },
+    { id: "avatar_red", label: "Red", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=red&backgroundColor=ffc0c0", bg: "bg-red-500/20" },
+    { id: "avatar_cyan", label: "Cyan", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=cyan&backgroundColor=b8f0f0", bg: "bg-cyan-500/20" },
+    { id: "avatar_pink", label: "Pink", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=pink&backgroundColor=ffd6e8", bg: "bg-pink-500/20" },
+    { id: "avatar_amber", label: "Amber", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=amber&backgroundColor=ffe0a0", bg: "bg-amber-500/20" },
+    { id: "avatar_indigo", label: "Indigo", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=indigo&backgroundColor=c8c8ff", bg: "bg-indigo-500/20" },
+    { id: "avatar_teal", label: "Teal", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=teal&backgroundColor=b0e0d0", bg: "bg-teal-500/20" },
+    { id: "avatar_slate", label: "Slate", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=slate&backgroundColor=d0d0d0", bg: "bg-slate-500/20" },
+    { id: "avatar_rose", label: "Rose", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=rose&backgroundColor=ffc8d8", bg: "bg-rose-500/20" },
+  ];
+
+  const getAvatarUrl = (avatarId: string | null | undefined) => {
+    if (!avatarId) return null;
+    const preset = AVATAR_PRESETS.find(a => a.id === avatarId);
+    return preset?.url || null;
   };
 
 
