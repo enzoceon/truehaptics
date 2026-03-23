@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Activity, ArrowRight, ArrowLeft, User, Briefcase, BarChart3, Check } from "lucide-react";
+import { Activity, ArrowRight, ArrowLeft, User, Briefcase, BarChart3, Check, Pencil, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
@@ -15,6 +15,21 @@ interface UserOnboardingProps {
   onComplete: () => void;
   userId: string;
 }
+
+const AVATAR_PRESETS = [
+  { id: "wave", emoji: "🌊", bg: "bg-blue-500/20" },
+  { id: "bolt", emoji: "⚡", bg: "bg-yellow-500/20" },
+  { id: "fire", emoji: "🔥", bg: "bg-red-500/20" },
+  { id: "leaf", emoji: "🍃", bg: "bg-green-500/20" },
+  { id: "star", emoji: "⭐", bg: "bg-amber-500/20" },
+  { id: "crystal", emoji: "💎", bg: "bg-cyan-500/20" },
+  { id: "rocket", emoji: "🚀", bg: "bg-purple-500/20" },
+  { id: "moon", emoji: "🌙", bg: "bg-indigo-500/20" },
+  { id: "sun", emoji: "☀️", bg: "bg-orange-500/20" },
+  { id: "heart", emoji: "💜", bg: "bg-pink-500/20" },
+  { id: "ghost", emoji: "👻", bg: "bg-slate-500/20" },
+  { id: "alien", emoji: "👽", bg: "bg-emerald-500/20" },
+];
 
 const USE_CASES = [
   { value: "mobile_app", label: "Mobile App Dev", icon: "📱" },
@@ -34,6 +49,7 @@ const EXPERIENCE_LEVELS = [
 function OnboardingContent({ onComplete, userId }: { onComplete: () => void; userId: string }) {
   const [step, setStep] = useState(0);
   const [name, setName] = useState("");
+  const [avatar, setAvatar] = useState("");
   const [useCase, setUseCase] = useState("");
   const [experience, setExperience] = useState("");
   const [saving, setSaving] = useState(false);
@@ -44,6 +60,7 @@ function OnboardingContent({ onComplete, userId }: { onComplete: () => void; use
     const { error } = await supabase.from("profiles").upsert({
       id: userId,
       display_name: name || null,
+      avatar: avatar || null,
       use_case: useCase || null,
       experience_level: experience || null,
       onboarded: true,
@@ -75,13 +92,41 @@ function OnboardingContent({ onComplete, userId }: { onComplete: () => void; use
         type="text"
         placeholder="Enter your name"
         value={name}
-        onChange={(e) => setName(e.target.value)}
+        onChange={(e) => setName(e.target.value.slice(0, 20))}
+        maxLength={20}
         className="text-center font-heading text-base"
         autoFocus
       />
+      <p className="text-[10px] text-muted-foreground text-center">{name.length}/20 characters</p>
     </div>,
 
-    // Step 1: Use case
+    // Step 1: Avatar
+    <div key="avatar" className="space-y-5">
+      <div className="flex flex-col items-center text-center">
+        <div className="w-14 h-14 rounded-[14px] gradient-accent flex items-center justify-center mb-3">
+          <Sparkles className="w-7 h-7 text-accent-foreground" />
+        </div>
+        <h3 className="font-heading text-lg font-bold text-foreground">Pick your avatar</h3>
+        <p className="text-xs text-muted-foreground mt-1">Choose one that vibes with you</p>
+      </div>
+      <div className="grid grid-cols-4 gap-3">
+        {AVATAR_PRESETS.map((av) => (
+          <button
+            key={av.id}
+            onClick={() => { setAvatar(av.id); haptic("selection"); }}
+            className={`flex items-center justify-center w-full aspect-square rounded-2xl border-2 text-2xl transition-all ${
+              avatar === av.id
+                ? "border-primary bg-primary/10 ring-2 ring-primary/30 scale-105"
+                : `border-border ${av.bg} hover:border-primary/30`
+            }`}
+          >
+            {av.emoji}
+          </button>
+        ))}
+      </div>
+    </div>,
+
+    // Step 2: Use case
     <div key="usecase" className="space-y-5">
       <div className="flex flex-col items-center text-center">
         <div className="w-14 h-14 rounded-[14px] gradient-accent flex items-center justify-center mb-3">
@@ -108,7 +153,7 @@ function OnboardingContent({ onComplete, userId }: { onComplete: () => void; use
       </div>
     </div>,
 
-    // Step 2: Experience
+    // Step 3: Experience
     <div key="experience" className="space-y-5">
       <div className="flex flex-col items-center text-center">
         <div className="w-14 h-14 rounded-[14px] gradient-success flex items-center justify-center mb-3">
@@ -135,6 +180,23 @@ function OnboardingContent({ onComplete, userId }: { onComplete: () => void; use
             {experience === lvl.value && <Check className="w-4 h-4 text-primary" />}
           </button>
         ))}
+      </div>
+    </div>,
+
+    // Step 4: All done
+    <div key="done" className="space-y-5">
+      <div className="flex flex-col items-center text-center">
+        <div className="w-20 h-20 rounded-[20px] gradient-primary flex items-center justify-center mb-4 shadow-lg shadow-primary/20">
+          {avatar ? (
+            <span className="text-4xl">{AVATAR_PRESETS.find(a => a.id === avatar)?.emoji || "⚡"}</span>
+          ) : (
+            <Check className="w-10 h-10 text-primary-foreground" />
+          )}
+        </div>
+        <h3 className="font-heading text-xl font-bold text-foreground">You're all set{name ? `, ${name}` : ""}! 🎉</h3>
+        <p className="text-sm text-muted-foreground mt-2 max-w-[260px]">
+          Your account is ready. Start exploring haptic patterns, build with AI, or create your own.
+        </p>
       </div>
     </div>,
   ];
@@ -169,7 +231,7 @@ function OnboardingContent({ onComplete, userId }: { onComplete: () => void; use
       </AnimatePresence>
 
       <div className="flex gap-2">
-        {step > 0 && (
+        {step > 0 && !isLast && (
           <Button variant="outline" onClick={() => { setStep(s => s - 1); haptic("click"); }} className="flex-1 font-heading">
             <ArrowLeft className="w-4 h-4 mr-1" />
             Back
@@ -182,21 +244,23 @@ function OnboardingContent({ onComplete, userId }: { onComplete: () => void; use
             else setStep(s => s + 1);
           }}
           disabled={saving}
-          className={`flex-1 gradient-primary text-primary-foreground font-heading ${step === 0 ? "" : ""}`}
+          className="flex-1 gradient-primary text-primary-foreground font-heading"
         >
           {saving ? (
             <span className="flex items-center gap-2"><Activity className="w-4 h-4 animate-spin" /> Saving...</span>
           ) : isLast ? (
-            <span className="flex items-center gap-1">Get Started <Check className="w-4 h-4" /></span>
+            <span className="flex items-center gap-1">Get Started <ArrowRight className="w-4 h-4" /></span>
           ) : (
             <span className="flex items-center gap-1">Next <ArrowRight className="w-4 h-4" /></span>
           )}
         </Button>
       </div>
 
-      <button onClick={onComplete} className="block mx-auto text-[10px] text-muted-foreground/60 font-heading hover:text-muted-foreground">
-        Skip for now
-      </button>
+      {!isLast && (
+        <button onClick={onComplete} className="block mx-auto text-[10px] text-muted-foreground/60 font-heading hover:text-muted-foreground">
+          Skip for now
+        </button>
+      )}
     </div>
   );
 }
