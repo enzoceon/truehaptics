@@ -17,18 +17,18 @@ interface UserOnboardingProps {
 }
 
 const AVATAR_PRESETS = [
-  { id: "wave", emoji: "🌊", bg: "bg-blue-500/20" },
-  { id: "bolt", emoji: "⚡", bg: "bg-yellow-500/20" },
-  { id: "fire", emoji: "🔥", bg: "bg-red-500/20" },
-  { id: "leaf", emoji: "🍃", bg: "bg-green-500/20" },
-  { id: "star", emoji: "⭐", bg: "bg-amber-500/20" },
-  { id: "crystal", emoji: "💎", bg: "bg-cyan-500/20" },
-  { id: "rocket", emoji: "🚀", bg: "bg-purple-500/20" },
-  { id: "moon", emoji: "🌙", bg: "bg-indigo-500/20" },
-  { id: "sun", emoji: "☀️", bg: "bg-orange-500/20" },
-  { id: "heart", emoji: "💜", bg: "bg-pink-500/20" },
-  { id: "ghost", emoji: "👻", bg: "bg-slate-500/20" },
-  { id: "alien", emoji: "👽", bg: "bg-emerald-500/20" },
+  { id: "avatar_blue", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=blue&backgroundColor=b6e3f4", bg: "bg-blue-500/20" },
+  { id: "avatar_orange", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=orange&backgroundColor=ffdfbf", bg: "bg-orange-500/20" },
+  { id: "avatar_green", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=green&backgroundColor=c0f0c0", bg: "bg-green-500/20" },
+  { id: "avatar_purple", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=purple&backgroundColor=d5b8ff", bg: "bg-purple-500/20" },
+  { id: "avatar_red", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=red&backgroundColor=ffc0c0", bg: "bg-red-500/20" },
+  { id: "avatar_cyan", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=cyan&backgroundColor=b8f0f0", bg: "bg-cyan-500/20" },
+  { id: "avatar_pink", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=pink&backgroundColor=ffd6e8", bg: "bg-pink-500/20" },
+  { id: "avatar_amber", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=amber&backgroundColor=ffe0a0", bg: "bg-amber-500/20" },
+  { id: "avatar_indigo", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=indigo&backgroundColor=c8c8ff", bg: "bg-indigo-500/20" },
+  { id: "avatar_teal", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=teal&backgroundColor=b0e0d0", bg: "bg-teal-500/20" },
+  { id: "avatar_slate", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=slate&backgroundColor=d0d0d0", bg: "bg-slate-500/20" },
+  { id: "avatar_rose", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=rose&backgroundColor=ffc8d8", bg: "bg-rose-500/20" },
 ];
 
 const USE_CASES = [
@@ -92,7 +92,7 @@ function OnboardingContent({ onComplete, userId }: { onComplete: () => void; use
         type="text"
         placeholder="Enter your name"
         value={name}
-        onChange={(e) => setName(e.target.value.slice(0, 20))}
+        onChange={(e) => setName(e.target.value.replace(/[^a-zA-Z0-9 ]/g, "").slice(0, 20))}
         maxLength={20}
         className="text-center font-heading text-base"
         autoFocus
@@ -114,13 +114,13 @@ function OnboardingContent({ onComplete, userId }: { onComplete: () => void; use
           <button
             key={av.id}
             onClick={() => { setAvatar(av.id); haptic("selection"); }}
-            className={`flex items-center justify-center w-full aspect-square rounded-2xl border-2 text-2xl transition-all ${
+            className={`flex items-center justify-center w-full aspect-square rounded-2xl border-2 overflow-hidden transition-all ${av.bg} ${
               avatar === av.id
-                ? "border-primary bg-primary/10 ring-2 ring-primary/30 scale-105"
-                : `border-border ${av.bg} hover:border-primary/30`
+                ? "border-primary ring-2 ring-primary/30 scale-105"
+                : "border-border hover:border-primary/30"
             }`}
           >
-            {av.emoji}
+            <img src={av.url} alt="Avatar" className="w-full h-full object-cover" />
           </button>
         ))}
       </div>
@@ -186,9 +186,9 @@ function OnboardingContent({ onComplete, userId }: { onComplete: () => void; use
     // Step 4: All done
     <div key="done" className="space-y-5">
       <div className="flex flex-col items-center text-center">
-        <div className="w-20 h-20 rounded-[20px] gradient-primary flex items-center justify-center mb-4 shadow-lg shadow-primary/20">
+        <div className="w-20 h-20 rounded-[20px] gradient-primary flex items-center justify-center mb-4 shadow-lg shadow-primary/20 overflow-hidden">
           {avatar ? (
-            <span className="text-4xl">{AVATAR_PRESETS.find(a => a.id === avatar)?.emoji || "⚡"}</span>
+            <img src={AVATAR_PRESETS.find(a => a.id === avatar)?.url} alt="Avatar" className="w-full h-full object-cover" />
           ) : (
             <Check className="w-10 h-10 text-primary-foreground" />
           )}
