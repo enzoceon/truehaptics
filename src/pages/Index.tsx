@@ -133,16 +133,97 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
     return <Onboarding onComplete={completeOnboarding} />;
   }
 
+  const AVATAR_MAP: Record<string, string> = {
+    wave: "🌊", bolt: "⚡", fire: "🔥", leaf: "🍃", star: "⭐", crystal: "💎",
+    rocket: "🚀", moon: "🌙", sun: "☀️", heart: "💜", ghost: "👻", alien: "👽",
+  };
+
+  const [editingName, setEditingName] = useState(false);
+  const [tempName, setTempName] = useState(profile?.display_name || "");
+  const [showAvatarPicker, setShowAvatarPicker] = useState(false);
+
+  const handleSaveName = async () => {
+    if (!user) return;
+    await supabase.from("profiles").update({ display_name: tempName.slice(0, 20), updated_at: new Date().toISOString() } as any).eq("id", user.id);
+    await refreshProfile();
+    setEditingName(false);
+    haptic("success");
+  };
+
+  const handleChangeAvatar = async (avatarId: string) => {
+    if (!user) return;
+    await supabase.from("profiles").update({ avatar: avatarId, updated_at: new Date().toISOString() } as any).eq("id", user.id);
+    await refreshProfile();
+    setShowAvatarPicker(false);
+    haptic("success");
+  };
+
+  const userAvatar = profile?.avatar ? AVATAR_MAP[profile.avatar] : null;
+
   const ProfileContent = () => (
     <div className="space-y-5">
       <div className="flex flex-col items-center text-center">
-        <div className="w-14 h-14 rounded-[14px] gradient-primary flex items-center justify-center mb-3">
-          <User className="w-7 h-7 text-primary-foreground" />
+        {/* Avatar with edit */}
+        <div className="relative mb-3">
+          <div className="w-16 h-16 rounded-[16px] gradient-primary flex items-center justify-center">
+            {userAvatar ? (
+              <span className="text-3xl">{userAvatar}</span>
+            ) : (
+              <User className="w-8 h-8 text-primary-foreground" />
+            )}
+          </div>
+          <button
+            onClick={() => { setShowAvatarPicker(!showAvatarPicker); haptic("click"); }}
+            className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-primary flex items-center justify-center border-2 border-background"
+          >
+            <Pencil className="w-3 h-3 text-primary-foreground" />
+          </button>
         </div>
-        <h3 className="font-heading text-base font-bold text-foreground">
-          {profile?.display_name || user?.email?.split("@")[0] || "User"}
-        </h3>
-        <p className="text-xs text-muted-foreground mt-0.5">{user?.email}</p>
+
+        {/* Avatar picker */}
+        {showAvatarPicker && (
+          <div className="grid grid-cols-6 gap-2 mb-3 w-full max-w-[260px]">
+            {Object.entries(AVATAR_MAP).map(([id, emoji]) => (
+              <button
+                key={id}
+                onClick={() => handleChangeAvatar(id)}
+                className={`w-full aspect-square rounded-xl border-2 text-xl flex items-center justify-center transition-all ${
+                  profile?.avatar === id ? "border-primary bg-primary/10" : "border-border hover:border-primary/30"
+                }`}
+              >
+                {emoji}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* Name with edit */}
+        {editingName ? (
+          <div className="flex items-center gap-2 mb-1">
+            <input
+              value={tempName}
+              onChange={(e) => setTempName(e.target.value.slice(0, 20))}
+              maxLength={20}
+              className="bg-transparent border-b border-primary text-center font-heading text-base font-bold text-foreground focus:outline-none w-32"
+              autoFocus
+              onKeyDown={(e) => e.key === "Enter" && handleSaveName()}
+            />
+            <button onClick={handleSaveName} className="text-primary">
+              <Check className="w-4 h-4" />
+            </button>
+          </div>
+        ) : (
+          <div className="flex items-center gap-1.5 mb-1">
+            <h3 className="font-heading text-base font-bold text-foreground">
+              {profile?.display_name || user?.email?.split("@")[0] || "User"}
+            </h3>
+            <button onClick={() => { setTempName(profile?.display_name || ""); setEditingName(true); haptic("click"); }}>
+              <Pencil className="w-3 h-3 text-muted-foreground hover:text-foreground" />
+            </button>
+          </div>
+        )}
+
+        <p className="text-xs text-muted-foreground">{user?.email}</p>
         {profile?.use_case && (
           <span className="mt-2 text-[10px] font-heading px-2.5 py-1 rounded-full bg-primary/10 text-primary">
             {profile.use_case.replace(/_/g, " ")}
