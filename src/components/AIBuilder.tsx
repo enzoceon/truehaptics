@@ -720,53 +720,18 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
         </div>
       )}
 
-      {/* Hidden file input for music */}
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept="audio/*"
-        className="hidden"
-        onChange={handleMusicUpload}
-      />
-
       {/* Input — connected bar */}
       <div className="border-t border-border/50 p-3 glass flex-shrink-0">
-        <div className="flex items-center rounded-xl border border-border bg-card overflow-hidden">
-          {/* Plus button */}
-          <div className="relative">
-            <button
-              onClick={() => setShowPlusMenu(!showPlusMenu)}
-              className="h-10 w-10 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors flex-shrink-0"
-            >
-              {showPlusMenu ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-            </button>
-            <AnimatePresence>
-              {showPlusMenu && (
-                <motion.div
-                  initial={{ opacity: 0, y: 8, scale: 0.95 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 8, scale: 0.95 }}
-                  className="absolute bottom-12 left-0 rounded-xl border border-border bg-card shadow-lg overflow-hidden min-w-[160px] z-50"
-                >
-                  <button
-                    onClick={() => { fileInputRef.current?.click(); }}
-                    className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-heading text-foreground hover:bg-secondary/50 transition-colors"
-                  >
-                    <Music className="w-3.5 h-3.5 text-primary" />
-                    Upload Music
-                  </button>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-
-          <input
-            type="text"
+        <div className="flex items-end rounded-xl border border-border bg-card overflow-hidden">
+          <textarea
+            ref={textareaRef}
             value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && handleSend()}
+            onChange={(e) => { setInput(e.target.value); resizeTextarea(); }}
+            onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSend(); } }}
             placeholder="Describe the haptic..."
-            className="flex-1 h-10 px-2 bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none font-body"
+            rows={1}
+            className="flex-1 min-h-[40px] max-h-[96px] px-3 py-2.5 bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none font-body resize-none scrollbar-hide"
+            style={{ lineHeight: "1.4" }}
           />
 
           {/* Voice input */}
