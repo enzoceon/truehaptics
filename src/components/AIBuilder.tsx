@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useCallback, type ComponentPropsWithoutRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Send, Bot, Play, Square, Copy, Check, ArrowRight, Loader2, LogIn, Repeat, Download, StopCircle, Mic, MicOff, Plus, Music, X } from "lucide-react";
+import { Send, Bot, Play, Square, Copy, Check, ArrowRight, Loader2, LogIn, Repeat, Download, StopCircle, Mic, MicOff } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { useHaptics } from "@/hooks/useHaptics";
 import { triggerCustom, stopVibration } from "@/lib/haptics";
@@ -157,7 +157,6 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
   const [repeatPattern, setRepeatPattern] = useState<number[] | null>(null);
   const [prevUser, setPrevUser] = useState(user);
   const [isListening, setIsListening] = useState(false);
-  const [showPlusMenu, setShowPlusMenu] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const playTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const abortRef = useRef<AbortController | null>(null);
@@ -165,7 +164,7 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
   const repeatIntervalRef = useRef<ReturnType<typeof setInterval>>();
   const pendingSendRef = useRef<string | null>(null);
   const recognitionRef = useRef<any>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   // Detect login event — show welcome message
   useEffect(() => {
@@ -303,18 +302,14 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
     trigger("click" as any);
   }, [isListening, trigger]);
 
-  // Music file upload
-  const handleMusicUpload = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setShowPlusMenu(false);
-    
-    // Create a message that describes the uploaded music
-    const text = `I uploaded a music file: "${file.name}" (${(file.size / 1024).toFixed(0)}KB). Please create a haptic pattern that would sync with this type of audio.`;
-    pendingSendRef.current = text;
-    setInput(text);
-    trigger("click" as any);
-  }, [trigger]);
+  // Auto-resize textarea
+  const resizeTextarea = useCallback(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    const maxH = 96; // ~4 lines
+    el.style.height = Math.min(el.scrollHeight, maxH) + "px";
+  }, []);
 
   const streamChat = useCallback(async (allMessages: { role: string; content: string }[]) => {
     const controller = new AbortController();
