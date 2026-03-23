@@ -426,7 +426,7 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
       return;
     }
 
-    setActiveLoadingMsgs(getLoadingMessages(text));
+    setActiveLoadingMsgs(getUniqueLoadingMessages(text));
 
     const userMsg: Message = { id: `msg-${++msgId}`, role: "user", content: text };
     setMessages(prev => [...prev, userMsg]);
@@ -734,18 +734,17 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
         onChange={handleMusicUpload}
       />
 
-      {/* Input */}
+      {/* Input — connected bar */}
       <div className="border-t border-border/50 p-3 glass flex-shrink-0">
-        <div className="flex gap-2 items-center">
+        <div className="flex items-center rounded-xl border border-border bg-card overflow-hidden">
           {/* Plus button */}
           <div className="relative">
-            <motion.button
-              whileTap={{ scale: 0.9 }}
+            <button
               onClick={() => setShowPlusMenu(!showPlusMenu)}
-              className="h-10 w-10 rounded-xl border border-border bg-card flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors flex-shrink-0"
+              className="h-10 w-10 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors flex-shrink-0"
             >
               {showPlusMenu ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-            </motion.button>
+            </button>
             <AnimatePresence>
               {showPlusMenu && (
                 <motion.div
@@ -771,34 +770,32 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && handleSend()}
-            placeholder="Describe the haptic pattern you need..."
-            className="flex-1 h-10 px-4 rounded-xl border border-border bg-card text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 font-body"
+            placeholder="Describe the haptic..."
+            className="flex-1 h-10 px-2 bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none font-body"
           />
 
           {/* Voice input */}
           {hasSpeechRecognition && (
-            <motion.button
-              whileTap={{ scale: 0.9 }}
+            <button
               onClick={toggleVoiceInput}
-              className={`h-10 w-10 rounded-xl border flex items-center justify-center flex-shrink-0 transition-colors ${
+              className={`h-10 w-10 flex items-center justify-center flex-shrink-0 transition-colors ${
                 isListening 
-                  ? "border-destructive bg-destructive/10 text-destructive" 
-                  : "border-border bg-card text-muted-foreground hover:text-foreground"
+                  ? "text-destructive" 
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
-            </motion.button>
+            </button>
           )}
 
-          <motion.button
-            whileTap={{ scale: 0.9 }}
+          <button
             onClick={handleSend}
             disabled={!input.trim() || isLoading}
             data-ai-send
-            className="h-10 w-10 rounded-xl gradient-primary flex items-center justify-center disabled:opacity-50 shadow-md shadow-primary/20 flex-shrink-0"
+            className="h-10 w-10 gradient-primary flex items-center justify-center disabled:opacity-50 flex-shrink-0 rounded-r-xl"
           >
             <Send className="w-4 h-4 text-primary-foreground" />
-          </motion.button>
+          </button>
         </div>
       </div>
     </div>
