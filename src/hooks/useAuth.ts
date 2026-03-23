@@ -7,6 +7,7 @@ interface Profile {
   use_case: string | null;
   experience_level: string | null;
   onboarded: boolean;
+  avatar: string | null;
 }
 
 export function useAuth() {
@@ -17,7 +18,7 @@ export function useAuth() {
   const fetchProfile = useCallback(async (uid: string) => {
     const { data } = await supabase
       .from("profiles")
-      .select("display_name, use_case, experience_level, onboarded")
+      .select("display_name, use_case, experience_level, onboarded, avatar")
       .eq("id", uid)
       .maybeSingle();
     setProfile(data as Profile | null);
