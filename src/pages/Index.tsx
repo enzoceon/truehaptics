@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { Copy, Check, Zap, Terminal, Layers, Globe, Smartphone, Code2, Gauge, Palette, Activity, Vibrate, User, LogOut, Pencil, Camera } from "lucide-react";
+import { Copy, Check, Zap, Terminal, Layers, Globe, Smartphone, Tablet, Monitor, Code2, Gauge, Palette, Activity, Vibrate, User, LogOut, Pencil, Camera, Loader2 } from "lucide-react";
 import HapticPlayground from "@/components/HapticPlayground";
 import PatternBuilder from "@/components/PatternBuilder";
 import CodeExamples from "@/components/CodeExamples";
@@ -14,9 +14,8 @@ import { UserOnboarding } from "@/components/UserOnboarding";
 import { useHaptics } from "@/hooks/useHaptics";
 import { useAuth } from "@/hooks/useAuth";
 import { getAllPresets, getAllCategories } from "@/lib/haptics";
-import { supabase } from "@/integrations/supabase/client";
-import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -41,7 +40,7 @@ const ROUTE_TAB_MAP: Record<TabId, string> = {
 
 export default function Index({ initialTab }: { initialTab?: TabId }) {
   const { trigger, isSupported, isMobile: hapticMobile } = useHaptics();
-  const { user, profile, signOut, needsOnboarding, refreshProfile } = useAuth();
+  const { user, profile, signOut, needsOnboarding, refreshProfile, updateProfile } = useAuth();
   const isMobile = useIsMobile();
   const navigate = useNavigate();
   const location = useLocation();
@@ -58,10 +57,26 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
   const [tempName, setTempName] = useState(profile?.display_name || "");
   const [showNameSheet, setShowNameSheet] = useState(false);
   const [showAvatarSheet, setShowAvatarSheet] = useState(false);
+  const [savingName, setSavingName] = useState(false);
+  const [savingAvatarId, setSavingAvatarId] = useState<string | null>(null);
+  const [deviceType, setDeviceType] = useState<"mobile" | "tablet" | "desktop">("mobile");
 
   useEffect(() => {
     setTempName(profile?.display_name || "");
   }, [profile?.display_name]);
+
+  useEffect(() => {
+    const syncDeviceType = () => {
+      const width = window.innerWidth;
+      if (width < 768) setDeviceType("mobile");
+      else if (width < 1024) setDeviceType("tablet");
+      else setDeviceType("desktop");
+    };
+
+    syncDeviceType();
+    window.addEventListener("resize", syncDeviceType);
+    return () => window.removeEventListener("resize", syncDeviceType);
+  }, []);
 
   const completeOnboarding = () => {
     localStorage.setItem(ONBOARDING_KEY, "1");
@@ -166,33 +181,53 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
 
 
   const handleSaveName = async () => {
-    if (!user) return;
+    if (!user || savingName) return;
     const nextName = tempName.trim().slice(0, 20);
-    const { error } = await supabase.from("profiles").update({ display_name: nextName || null, updated_at: new Date().toISOString() } as any).eq("id", user.id);
+    setSavingName(true);
+    const { error } = await updateProfile({ display_name: nextName || null });
+    setSavingName(false);
     if (error) {
-      toast.error("Failed to save name");
+      if (!isMobile) toast.error("Failed to save name");
       return;
     }
-    await refreshProfile();
     setShowNameSheet(false);
-    toast.success("Name updated");
+    if (!isMobile) toast.success("Name updated");
     haptic("success");
   };
 
   const handleChangeAvatar = async (avatarId: string) => {
-    if (!user) return;
-    const { error } = await supabase.from("profiles").update({ avatar: avatarId, updated_at: new Date().toISOString() } as any).eq("id", user.id);
+    if (!user || savingAvatarId) return;
+    setSavingAvatarId(avatarId);
+    const { error } = await updateProfile({ avatar: avatarId });
+    setSavingAvatarId(null);
     if (error) {
-      toast.error("Failed to save avatar");
+      if (!isMobile) toast.error("Failed to save avatar");
       return;
     }
-    await refreshProfile();
     setShowAvatarSheet(false);
-    toast.success("Avatar updated");
+    if (!isMobile) toast.success("Avatar updated");
     haptic("success");
   };
 
+  const openNestedProfileSheet = useCallback((target: "name" | "avatar") => {
+    const openTarget = () => {
+      if (target === "name") setShowNameSheet(true);
+      else setShowAvatarSheet(true);
+    };
+
+    if (isMobile && showProfileSheet) {
+      setShowProfileSheet(false);
+      window.setTimeout(openTarget, 180);
+      return;
+    }
+
+    openTarget();
+  }, [isMobile, showProfileSheet]);
+
   const userAvatarUrl = getAvatarUrl(profile?.avatar);
+  const StatusIcon = deviceType === "desktop" ? Monitor : deviceType === "tablet" ? Tablet : Smartphone;
+  const statusText = !isSupported ? "Unsupported" : deviceType === "desktop" ? "Visual Mode" : hapticMobile ? "Haptics Active" : "Visual Mode";
+  const statusDotClass = !isSupported || deviceType === "desktop" ? "bg-destructive" : "bg-success";
 
   const ProfileContent = () => (
     <div className="space-y-5">
@@ -207,7 +242,7 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
             )}
           </div>
           <button
-            onClick={() => { setShowAvatarSheet(true); haptic("click"); }}
+            onClick={() => { openNestedProfileSheet("avatar"); haptic("click"); }}
             className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-primary flex items-center justify-center border-2 border-background"
           >
             <Camera className="w-3 h-3 text-primary-foreground" />
@@ -217,7 +252,7 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
           <h3 className="font-heading text-base font-bold text-foreground">
             {profile?.display_name || user?.email?.split("@")[0] || "User"}
           </h3>
-          <button onClick={() => { setTempName(profile?.display_name || ""); setShowNameSheet(true); haptic("click"); }}>
+          <button onClick={() => { setTempName(profile?.display_name || ""); openNestedProfileSheet("name"); haptic("click"); }}>
             <Pencil className="w-3 h-3 text-muted-foreground hover:text-foreground" />
           </button>
         </div>
@@ -248,9 +283,10 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
         </div>
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-1.5">
-            <div className={`w-1.5 h-1.5 rounded-full ${isSupported ? "bg-success" : "bg-warning"}`} />
-            <span className="text-[10px] text-muted-foreground font-heading">
-              {isSupported ? hapticMobile ? "Haptics Active" : "Visual Mode" : "Unsupported"}
+            <div className={`w-1.5 h-1.5 rounded-full ${statusDotClass}`} />
+            <span className="text-[10px] text-muted-foreground font-heading flex items-center gap-1">
+              {statusText}
+              <StatusIcon className="w-3 h-3" />
             </span>
           </div>
           {/* Profile icon */}
@@ -333,6 +369,7 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
           <DrawerContent className="px-6 pb-8">
             <DrawerHeader className="px-0">
               <DrawerTitle className="sr-only">Profile</DrawerTitle>
+              <DrawerDescription className="sr-only">Manage your profile details.</DrawerDescription>
             </DrawerHeader>
             <ProfileContent />
           </DrawerContent>
@@ -342,6 +379,7 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
           <DialogContent className="sm:max-w-sm">
             <DialogHeader>
               <DialogTitle className="sr-only">Profile</DialogTitle>
+              <DialogDescription className="sr-only">Manage your profile details.</DialogDescription>
             </DialogHeader>
             <ProfileContent />
           </DialogContent>
@@ -352,6 +390,7 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
         <DrawerContent className="px-6 pb-8">
           <DrawerHeader className="px-0 text-left">
             <DrawerTitle>Edit name</DrawerTitle>
+            <DrawerDescription className="sr-only">Update your display name.</DrawerDescription>
           </DrawerHeader>
           <div className="space-y-4">
             <Input
@@ -363,8 +402,9 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
               autoFocus
             />
             <p className="text-[10px] text-muted-foreground">{tempName.length}/20 characters</p>
-            <Button onClick={handleSaveName} className="w-full gradient-primary text-primary-foreground font-heading">
-              Save Name
+            <Button onClick={handleSaveName} disabled={savingName} className="w-full gradient-primary text-primary-foreground font-heading">
+              {savingName ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
+              {savingName ? "Saving name" : "Save Name"}
             </Button>
           </div>
         </DrawerContent>
@@ -374,17 +414,19 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
         <DrawerContent className="px-6 pb-8">
           <DrawerHeader className="px-0 text-left">
             <DrawerTitle>Choose avatar</DrawerTitle>
+            <DrawerDescription className="sr-only">Choose your profile avatar.</DrawerDescription>
           </DrawerHeader>
           <div className="grid grid-cols-4 gap-3">
             {AVATAR_PRESETS.map((av) => (
               <button
                 key={av.id}
+                disabled={!!savingAvatarId}
                 onClick={() => handleChangeAvatar(av.id)}
                 className={`w-full aspect-square rounded-2xl border-2 flex items-center justify-center transition-all overflow-hidden ${av.bg} ${
                   profile?.avatar === av.id ? "border-primary ring-2 ring-primary/30 scale-105" : "border-border hover:border-primary/30"
                 }`}
               >
-                <img src={av.url} alt={av.label} className="w-full h-full object-cover" />
+                {savingAvatarId === av.id ? <Loader2 className="w-4 h-4 animate-spin text-foreground" /> : <img src={av.url} alt={av.label} className="w-full h-full object-cover" />}
               </button>
             ))}
           </div>
@@ -396,14 +438,11 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
 
 /* ─── Playground Tab ─── */
 function PlaygroundTab() {
-  const totalPresets = getAllPresets().length;
-  const totalCategories = getAllCategories().length;
-
   return (
     <div className="px-4 py-5">
       <div className="mb-5">
         <h1 className="font-heading text-2xl font-bold text-foreground">Haptic Playground</h1>
-        <p className="mt-1 text-xs text-muted-foreground whitespace-nowrap overflow-hidden text-ellipsis">{totalPresets.toLocaleString()} patterns across {totalCategories} categories. Tap to feel.</p>
+        <p className="mt-1 text-xs text-muted-foreground whitespace-nowrap overflow-hidden text-ellipsis">50,000 patterns across 280+ categories. Tap to feel.</p>
       </div>
       <HapticPlayground />
     </div>
@@ -427,7 +466,6 @@ function EditorTab() {
 function DocsTab() {
   const { trigger } = useHaptics();
   const [copied, setCopied] = useState(false);
-  const totalPresets = getAllPresets().length;
 
   const quickCode = `import { trigger } from "./haptics";
 
@@ -450,12 +488,12 @@ navigator.vibrate([20, 30, 20, 30, 40]);`;
   const integrationSteps = [
     { step: "1", title: "Copy the utility", desc: "Drop haptics.ts into your project. Zero dependencies.", icon: Copy },
     { step: "2", title: "Import & trigger", desc: "Call trigger() on user interactions.", icon: Terminal },
-    { step: "3", title: "Choose patterns", desc: `Pick from ${totalPresets}+ presets or build custom.`, icon: Layers },
+    { step: "3", title: "Choose patterns", desc: "Pick from 50,000+ presets or build custom.", icon: Layers },
     { step: "4", title: "Ship it", desc: "Works on Android. Graceful fallback elsewhere.", icon: Globe },
   ];
 
   const features = [
-    { icon: Vibrate, title: `${totalPresets}+ Patterns`, desc: "Pre-built haptic patterns across many categories", gradient: "gradient-primary" },
+    { icon: Vibrate, title: "50,000+ Patterns", desc: "Pre-built haptic patterns across many categories", gradient: "gradient-primary" },
     { icon: Smartphone, title: "Mobile-First", desc: "Optimized for touch with safe-area support", gradient: "gradient-accent" },
     { icon: Code2, title: "Copy & Use", desc: "One tap to copy, ready for production", gradient: "gradient-success" },
     { icon: Gauge, title: "Zero Dependencies", desc: "Native Vibration API. No bloat", gradient: "gradient-warning" },

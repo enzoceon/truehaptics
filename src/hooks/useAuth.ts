@@ -58,5 +58,32 @@ export function useAuth() {
     if (user) await fetchProfile(user.id);
   }, [user, fetchProfile]);
 
-  return { user, profile, loading, signOut, refreshProfile, needsOnboarding: user && profile && !profile.onboarded };
+  const updateProfile = useCallback(async (patch: Partial<Profile>) => {
+    if (!user) return { error: "Not authenticated" };
+
+    const nextProfile: Profile = {
+      display_name: profile?.display_name ?? null,
+      use_case: profile?.use_case ?? null,
+      experience_level: profile?.experience_level ?? null,
+      onboarded: profile?.onboarded ?? false,
+      avatar: profile?.avatar ?? null,
+      ...patch,
+    };
+
+    const { error } = await supabase.from("profiles").upsert({
+      id: user.id,
+      display_name: nextProfile.display_name,
+      use_case: nextProfile.use_case,
+      experience_level: nextProfile.experience_level,
+      onboarded: nextProfile.onboarded,
+      avatar: nextProfile.avatar,
+      updated_at: new Date().toISOString(),
+    } as any);
+
+    if (!error) setProfile(nextProfile);
+
+    return { error: error?.message || null };
+  }, [user, profile]);
+
+  return { user, profile, loading, signOut, refreshProfile, updateProfile, needsOnboarding: user && profile && !profile.onboarded };
 }
