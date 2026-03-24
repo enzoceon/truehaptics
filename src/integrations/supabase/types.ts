@@ -38,6 +38,71 @@ export type Database = {
         }
         Relationships: []
       }
+      ai_chat_messages: {
+        Row: {
+          action_payload: Json | null
+          content: string
+          created_at: string
+          id: string
+          pattern_payload: Json | null
+          role: string
+          thread_id: string
+          user_id: string
+        }
+        Insert: {
+          action_payload?: Json | null
+          content: string
+          created_at?: string
+          id?: string
+          pattern_payload?: Json | null
+          role: string
+          thread_id: string
+          user_id: string
+        }
+        Update: {
+          action_payload?: Json | null
+          content?: string
+          created_at?: string
+          id?: string
+          pattern_payload?: Json | null
+          role?: string
+          thread_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_chat_messages_thread_id_fkey"
+            columns: ["thread_id"]
+            isOneToOne: false
+            referencedRelation: "ai_chat_threads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ai_chat_threads: {
+        Row: {
+          created_at: string
+          id: string
+          title: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          title?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          title?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       ai_settings: {
         Row: {
           api_key: string | null
