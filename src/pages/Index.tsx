@@ -18,8 +18,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { trigger as haptic } from "@/lib/haptics";
+import { toast } from "sonner";
 
 const ONBOARDING_KEY = "truehaptics_onboarded";
 
@@ -53,9 +55,13 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
   const [showProfileSheet, setShowProfileSheet] = useState(false);
   const playgroundScrollRef = useRef<HTMLDivElement>(null);
   const lastScrollTop = useRef(0);
-  const [editingName, setEditingName] = useState(false);
   const [tempName, setTempName] = useState(profile?.display_name || "");
-  const [showAvatarPicker, setShowAvatarPicker] = useState(false);
+  const [showNameSheet, setShowNameSheet] = useState(false);
+  const [showAvatarSheet, setShowAvatarSheet] = useState(false);
+
+  useEffect(() => {
+    setTempName(profile?.display_name || "");
+  }, [profile?.display_name]);
 
   const completeOnboarding = () => {
     localStorage.setItem(ONBOARDING_KEY, "1");
@@ -161,17 +167,28 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
 
   const handleSaveName = async () => {
     if (!user) return;
-    await supabase.from("profiles").update({ display_name: tempName.slice(0, 20), updated_at: new Date().toISOString() } as any).eq("id", user.id);
+    const nextName = tempName.trim().slice(0, 20);
+    const { error } = await supabase.from("profiles").update({ display_name: nextName || null, updated_at: new Date().toISOString() } as any).eq("id", user.id);
+    if (error) {
+      toast.error("Failed to save name");
+      return;
+    }
     await refreshProfile();
-    setEditingName(false);
+    setShowNameSheet(false);
+    toast.success("Name updated");
     haptic("success");
   };
 
   const handleChangeAvatar = async (avatarId: string) => {
     if (!user) return;
-    await supabase.from("profiles").update({ avatar: avatarId, updated_at: new Date().toISOString() } as any).eq("id", user.id);
+    const { error } = await supabase.from("profiles").update({ avatar: avatarId, updated_at: new Date().toISOString() } as any).eq("id", user.id);
+    if (error) {
+      toast.error("Failed to save avatar");
+      return;
+    }
     await refreshProfile();
-    setShowAvatarPicker(false);
+    setShowAvatarSheet(false);
+    toast.success("Avatar updated");
     haptic("success");
   };
 
@@ -190,55 +207,20 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
             )}
           </div>
           <button
-            onClick={() => { setShowAvatarPicker(!showAvatarPicker); haptic("click"); }}
+            onClick={() => { setShowAvatarSheet(true); haptic("click"); }}
             className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-primary flex items-center justify-center border-2 border-background"
           >
             <Camera className="w-3 h-3 text-primary-foreground" />
           </button>
         </div>
-
-        {/* Avatar picker */}
-        {showAvatarPicker && (
-          <div className="grid grid-cols-4 gap-2 mb-3 w-full max-w-[260px]">
-            {AVATAR_PRESETS.map((av) => (
-              <button
-                key={av.id}
-                onClick={() => handleChangeAvatar(av.id)}
-                className={`w-full aspect-square rounded-xl border-2 flex items-center justify-center transition-all overflow-hidden ${av.bg} ${
-                  profile?.avatar === av.id ? "border-primary ring-2 ring-primary/30 scale-105" : "border-border hover:border-primary/30"
-                }`}
-              >
-                <img src={av.url} alt={av.label} className="w-full h-full object-cover" />
-              </button>
-            ))}
-          </div>
-        )}
-
-        {/* Name with edit */}
-        {editingName ? (
-          <div className="flex items-center gap-2 mb-1">
-            <input
-              value={tempName}
-              onChange={(e) => setTempName(e.target.value.replace(/[^a-zA-Z0-9 ]/g, "").slice(0, 20))}
-              maxLength={20}
-              className="bg-transparent border-b border-primary text-center font-heading text-base font-bold text-foreground focus:outline-none w-32"
-              autoFocus
-              onKeyDown={(e) => e.key === "Enter" && handleSaveName()}
-            />
-            <button onClick={handleSaveName} className="text-primary">
-              <Check className="w-4 h-4" />
-            </button>
-          </div>
-        ) : (
-          <div className="flex items-center gap-1.5 mb-1">
-            <h3 className="font-heading text-base font-bold text-foreground">
-              {profile?.display_name || user?.email?.split("@")[0] || "User"}
-            </h3>
-            <button onClick={() => { setTempName(profile?.display_name || ""); setEditingName(true); haptic("click"); }}>
-              <Pencil className="w-3 h-3 text-muted-foreground hover:text-foreground" />
-            </button>
-          </div>
-        )}
+        <div className="flex items-center gap-1.5 mb-1">
+          <h3 className="font-heading text-base font-bold text-foreground">
+            {profile?.display_name || user?.email?.split("@")[0] || "User"}
+          </h3>
+          <button onClick={() => { setTempName(profile?.display_name || ""); setShowNameSheet(true); haptic("click"); }}>
+            <Pencil className="w-3 h-3 text-muted-foreground hover:text-foreground" />
+          </button>
+        </div>
 
         <p className="text-xs text-muted-foreground">{user?.email}</p>
         {profile?.use_case && (
@@ -365,6 +347,49 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
           </DialogContent>
         </Dialog>
       )}
+
+      <Drawer open={showNameSheet} onOpenChange={setShowNameSheet}>
+        <DrawerContent className="px-6 pb-8">
+          <DrawerHeader className="px-0 text-left">
+            <DrawerTitle>Edit name</DrawerTitle>
+          </DrawerHeader>
+          <div className="space-y-4">
+            <Input
+              value={tempName}
+              onChange={(e) => setTempName(e.target.value.replace(/[^a-zA-Z0-9 ]/g, "").slice(0, 20))}
+              maxLength={20}
+              placeholder="Enter your name"
+              className="font-heading"
+              autoFocus
+            />
+            <p className="text-[10px] text-muted-foreground">{tempName.length}/20 characters</p>
+            <Button onClick={handleSaveName} className="w-full gradient-primary text-primary-foreground font-heading">
+              Save Name
+            </Button>
+          </div>
+        </DrawerContent>
+      </Drawer>
+
+      <Drawer open={showAvatarSheet} onOpenChange={setShowAvatarSheet}>
+        <DrawerContent className="px-6 pb-8">
+          <DrawerHeader className="px-0 text-left">
+            <DrawerTitle>Choose avatar</DrawerTitle>
+          </DrawerHeader>
+          <div className="grid grid-cols-4 gap-3">
+            {AVATAR_PRESETS.map((av) => (
+              <button
+                key={av.id}
+                onClick={() => handleChangeAvatar(av.id)}
+                className={`w-full aspect-square rounded-2xl border-2 flex items-center justify-center transition-all overflow-hidden ${av.bg} ${
+                  profile?.avatar === av.id ? "border-primary ring-2 ring-primary/30 scale-105" : "border-border hover:border-primary/30"
+                }`}
+              >
+                <img src={av.url} alt={av.label} className="w-full h-full object-cover" />
+              </button>
+            ))}
+          </div>
+        </DrawerContent>
+      </Drawer>
     </div>
   );
 }

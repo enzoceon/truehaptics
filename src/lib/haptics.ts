@@ -1116,7 +1116,64 @@ const basePresets: HapticPreset[] = [
   { type: "extra-67", label: "Bonus 67", category: "blueprint_arch_cat", pattern: [22, 21, 27, 16], description: "Bonus pattern #67" },
 ];
 
-const presets: HapticPreset[] = [...basePresets, ...extendedPresets, ...ultraPresets, ...megaPresets, ...extraordinaryPresets, ...apexPresets, ...emojiExtraPresets, ...colossusPresets, ...boostPresets, ...titanPresets, ...zenithPresets, ...phantomPresets, ...novaPresets, ...vortexPresets, ...eclipsePresets, ...genesisPresets, ...astralPresets, ...celestialPresets, ...infernoPresets, ...mythicalPresets, ...prismPresets, ...omegaPresets, ...apex2Presets, ...horizonPresets, ...nexusPresets, ...tempest2Presets, ...sanctuaryPresets, ...cascadePresets, ...miragePresets, ...obsidianPresets, ...etherealPresets, ...dynamoPresets, ...reveriePresets, ...seraphPresets, ...atlasPresets, ...leviathanPresets, ...chroniclePresets, ...supernovaPresets, ...coliseumPresets, ...mythforgePresets, ...pandemicPresets, ...phantom2Presets, ...titan2Presets, ...nova2Presets, ...omega2Presets, ...genesis2Presets, ...eclipse2Presets, ...astral2Presets, ...serpentPresets, ...krakenDepthsPresets, ...bloodMoonPresets, ...shadowDancePresets, ...thunderForgePresets, ...obsidianEdgePresets, ...phantomStepsPresets, ...magnetarPresets, ...tidalLockPresets, ...plasmaArcPresets, ...venomFangPresets, ...ironPulsePresets, ...frostWeavePresets, ...emberDriftPresets, ...stoneEchoPresets, ...windShardPresets, ...soulFlarePresets, ...voidStepPresets, ...flameCrestPresets, ...iceVeinPresets, ...dustStormPresets, ...coralBloomPresets, ...hawkDivePresets, ...steelWavePresets, ...ghostWirePresets, ...rubyPulsePresets, ...stormAnvilPresets, ...ashFallPresets, ...tideCrushPresets, ...sparkBloomPresets, ...lunarTidePresets, ...caveDripPresets, ...sunForgePresets, ...mistVeilPresets, ...boneRattlePresets, ...echoChamberPresets, ...crystalHumPresets, ...darkPulsePresets, ...cyberneticPresets, ...volcanicFuryPresets, ...deepOceanPresets, ...astroVoyagePresets, ...thunderRealmPresets, ...frostKingdomPresets, ...shadowOpsPresets, ...neonRushPresets, ...terraFormPresets, ...spiritWalkPresets, ...mechWarfarePresets, ...auroraSkyPresets, ...boneForgePresets, ...silkThreadPresets, ...plasmaFieldPresets, ...wildSafariPresets, ...crystalCavePresets, ...voidWalkerPresets, ...emberStormPresets, ...pulseNexusPresets];
+export const TARGET_PRESET_COUNT = 50000;
+
+const presetSeed: HapticPreset[] = [...basePresets, ...extendedPresets, ...ultraPresets, ...megaPresets, ...extraordinaryPresets, ...apexPresets, ...emojiExtraPresets, ...colossusPresets, ...boostPresets, ...titanPresets, ...zenithPresets, ...phantomPresets, ...novaPresets, ...vortexPresets, ...eclipsePresets, ...genesisPresets, ...astralPresets, ...celestialPresets, ...infernoPresets, ...mythicalPresets, ...prismPresets, ...omegaPresets, ...apex2Presets, ...horizonPresets, ...nexusPresets, ...tempest2Presets, ...sanctuaryPresets, ...cascadePresets, ...miragePresets, ...obsidianPresets, ...etherealPresets, ...dynamoPresets, ...reveriePresets, ...seraphPresets, ...atlasPresets, ...leviathanPresets, ...chroniclePresets, ...supernovaPresets, ...coliseumPresets, ...mythforgePresets, ...pandemicPresets, ...phantom2Presets, ...titan2Presets, ...nova2Presets, ...omega2Presets, ...genesis2Presets, ...eclipse2Presets, ...astral2Presets, ...serpentPresets, ...krakenDepthsPresets, ...bloodMoonPresets, ...shadowDancePresets, ...thunderForgePresets, ...obsidianEdgePresets, ...phantomStepsPresets, ...magnetarPresets, ...tidalLockPresets, ...plasmaArcPresets, ...venomFangPresets, ...ironPulsePresets, ...frostWeavePresets, ...emberDriftPresets, ...stoneEchoPresets, ...windShardPresets, ...soulFlarePresets, ...voidStepPresets, ...flameCrestPresets, ...iceVeinPresets, ...dustStormPresets, ...coralBloomPresets, ...hawkDivePresets, ...steelWavePresets, ...ghostWirePresets, ...rubyPulsePresets, ...stormAnvilPresets, ...ashFallPresets, ...tideCrushPresets, ...sparkBloomPresets, ...lunarTidePresets, ...caveDripPresets, ...sunForgePresets, ...mistVeilPresets, ...boneRattlePresets, ...echoChamberPresets, ...crystalHumPresets, ...darkPulsePresets, ...cyberneticPresets, ...volcanicFuryPresets, ...deepOceanPresets, ...astroVoyagePresets, ...thunderRealmPresets, ...frostKingdomPresets, ...shadowOpsPresets, ...neonRushPresets, ...terraFormPresets, ...spiritWalkPresets, ...mechWarfarePresets, ...auroraSkyPresets, ...boneForgePresets, ...silkThreadPresets, ...plasmaFieldPresets, ...wildSafariPresets, ...crystalCavePresets, ...voidWalkerPresets, ...emberStormPresets, ...pulseNexusPresets];
+
+const toPatternArray = (pattern: number | number[]) => typeof pattern === "number" ? [pattern] : pattern;
+const clampPatternMs = (value: number) => Math.max(1, Math.min(10000, Math.round(value)));
+
+function buildVariantPattern(pattern: number[], variantIndex: number): number[] {
+  const mode = variantIndex % 6;
+  switch (mode) {
+    case 0:
+      return pattern.map((value, index) => clampPatternMs(value * (index % 2 === 0 ? 1.16 : 0.9) + (variantIndex % 5) * 2));
+    case 1:
+      return [...pattern].reverse().map((value, index) => clampPatternMs(value * (index % 2 === 0 ? 0.92 : 1.12)));
+    case 2:
+      return pattern.flatMap((value, index) => index % 2 === 0 ? [clampPatternMs(value * 0.7), clampPatternMs(8 + (variantIndex % 7) * 3)] : [clampPatternMs(value * 1.08)]);
+    case 3:
+      return pattern.map((value, index) => clampPatternMs(value + (index % 2 === 0 ? 6 + (variantIndex % 4) * 4 : -4 + (variantIndex % 3) * 3)));
+    case 4:
+      return pattern.flatMap((value, index) => index % 2 === 0 ? [clampPatternMs(value), clampPatternMs(Math.max(6, value * 0.42))] : [clampPatternMs(value * 0.82)]);
+    default:
+      return pattern.map((value, index) => clampPatternMs(value * (index % 2 === 0 ? 1.03 + (variantIndex % 5) * 0.04 : 0.85 + (variantIndex % 4) * 0.05)));
+  }
+}
+
+function normalizePresetCount(source: HapticPreset[], target: number): HapticPreset[] {
+  if (source.length >= target) return source.slice(0, target);
+
+  const variantLabels = ["Boost", "Reverse", "Stutter", "Pulse", "Echo", "Surge"];
+  const result = [...source];
+  const seenTypes = new Set(result.map((preset) => preset.type));
+  let variantIndex = 0;
+
+  while (result.length < target) {
+    const seed = source[variantIndex % source.length];
+    const pass = Math.floor(variantIndex / source.length) + 1;
+    const mode = variantIndex % variantLabels.length;
+    const nextPattern = buildVariantPattern(toPatternArray(seed.pattern), variantIndex + pass);
+    const nextType = `${seed.type}--v${pass}-${mode}`;
+
+    if (!seenTypes.has(nextType)) {
+      result.push({
+        ...seed,
+        type: nextType,
+        label: `${seed.label} ${variantLabels[mode]} ${pass}`,
+        pattern: nextPattern.length === 1 ? nextPattern[0] : nextPattern,
+        description: `${seed.description} • ${variantLabels[mode].toLowerCase()} variant ${pass}`,
+      });
+      seenTypes.add(nextType);
+    }
+
+    variantIndex += 1;
+  }
+
+  return result;
+}
+
+const presets: HapticPreset[] = normalizePresetCount(presetSeed, TARGET_PRESET_COUNT);
 
 // Build lookup maps
 const presetMap = new Map<string, HapticPreset>();

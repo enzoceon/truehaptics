@@ -365,6 +365,50 @@ const categoryIcons: Record<HapticCategory, typeof Zap> = {
   wraith_shadow_cat: Skull,
 };
 
+const customIconMap = {
+  Zap,
+  AlertTriangle,
+  XCircle,
+  CheckCircle,
+  Hand,
+  CircleDot,
+  Waves,
+  Heart,
+  ArrowUp,
+  ArrowDown,
+  HelpCircle,
+  Drum,
+  MousePointerClick,
+  Bell,
+  Smartphone,
+  Gamepad2,
+  Music,
+  MessageCircle,
+  TreePine,
+  Cog,
+  Compass,
+  Sparkles,
+  Droplets,
+  Wind,
+  Film,
+  Joystick,
+  HeartPulse,
+  Trophy,
+  PartyPopper,
+  Cloud,
+  Smile,
+  Rocket,
+  Skull,
+  Sun,
+  Moon,
+  Grid2X2,
+  Grid3X3,
+  Layers,
+  BookOpen,
+  Camera,
+  Lock,
+} as const;
+
 const categoryColors: Record<HapticCategory, string> = {
   basic: "gradient-info",
   ui: "gradient-primary",
@@ -776,31 +820,47 @@ export default function HapticPlayground() {
 
   const { categories: customCategories, hapticPresets: customPresets } = useCustomPresets();
 
-  const allPresets = useMemo(() => [...getAllPresets(), ...customPresets], [customPresets]);
+  const basePresets = useMemo(() => getAllPresets(), []);
+  const baseCategories = useMemo(() => getAllCategories(), []);
+
+  const allPresets = useMemo(() => {
+    const overrideMap = new Map(customPresets.map((preset) => [preset.type, preset]));
+    const mergedBase = basePresets.map((preset) => overrideMap.get(preset.type) ?? preset);
+    const extraCustom = customPresets.filter((preset) => !basePresets.some((basePreset) => basePreset.type === preset.type));
+    return [...mergedBase, ...extraCustom];
+  }, [basePresets, customPresets]);
+
   const categories = useMemo(() => {
-    const base = getAllCategories();
-    const customSlugs = customCategories.map(c => c.slug as HapticCategory);
-    return [...base, ...customSlugs];
+    return Array.from(new Set([
+      ...baseCategories,
+      ...customCategories.map((category) => category.slug as HapticCategory),
+    ]));
+  }, [baseCategories, customCategories]);
+
+  const getCustomCategory = useCallback((cat: HapticCategory) => {
+    return customCategories.find((category) => category.slug === cat || category.source_slug === cat);
   }, [customCategories]);
 
   // Resolve labels/icons/colors for custom categories
   const getLabel = useCallback((cat: HapticCategory): string => {
-    const custom = customCategories.find(c => c.slug === cat);
+    const custom = getCustomCategory(cat);
     if (custom) return custom.label;
     return getCategoryLabel(cat);
-  }, [customCategories]);
+  }, [getCustomCategory]);
 
   const getIcon = useCallback((cat: HapticCategory) => {
-    const custom = customCategories.find(c => c.slug === cat);
-    if (custom) return categoryIcons[cat as keyof typeof categoryIcons] || Zap;
+    const custom = getCustomCategory(cat);
+    if (custom?.icon && custom.icon in customIconMap) {
+      return customIconMap[custom.icon as keyof typeof customIconMap];
+    }
     return categoryIcons[cat] || Zap;
-  }, [customCategories]);
+  }, [getCustomCategory]);
 
   const getColor = useCallback((cat: HapticCategory) => {
-    const custom = customCategories.find(c => c.slug === cat);
+    const custom = getCustomCategory(cat);
     if (custom) return custom.gradient || "gradient-primary";
     return categoryColors[cat] || "gradient-primary";
-  }, [customCategories]);
+  }, [getCustomCategory]);
 
   const presetsWithMeta = useMemo(() => {
     return allPresets.map((preset) => {
