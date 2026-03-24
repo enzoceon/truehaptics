@@ -647,7 +647,7 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
                     <Bot className="w-3 h-3 text-primary-foreground" />
                   </div>
                   <span className="text-[10px] font-heading font-semibold text-muted-foreground uppercase tracking-wider">
-                    AI Builder
+                    TrueHaptics AI
                   </span>
                   {msg.isStreaming && (
                     <Loader2 className="w-3 h-3 text-primary animate-spin" />

@@ -1090,8 +1090,8 @@ export default function HapticPlayground() {
               const patArr = preset.patternArray;
               const isActive = activePattern === preset.type;
               const isExpanded = expandedPreset === preset.type;
-              const gradientClass = categoryColors[preset.category];
-              const CatIcon = categoryIcons[preset.category];
+              const gradientClass = getColor(preset.category as HapticCategory);
+              const CatIcon = getIcon(preset.category as HapticCategory);
 
               return (
                 <div
@@ -1281,11 +1281,11 @@ export default function HapticPlayground() {
 
               {/* Panel — opens from left, true fullscreen */}
               <motion.div
-                initial={{ x: "-100%", opacity: 0.5 }}
-                animate={{ x: 0, opacity: 1 }}
-                exit={{ x: "-100%", opacity: 0 }}
-                transition={{ duration: 0.35, ease: [0.32, 0.72, 0, 1] }}
-                className="fixed left-0 top-0 h-[100dvh] w-[260px] max-w-[75vw] bg-card border-r border-border z-[141] flex flex-col shadow-2xl rounded-none"
+                initial={{ x: -280 }}
+                animate={{ x: 0 }}
+                exit={{ x: -280 }}
+                transition={{ duration: 0.22, ease: [0.32, 0.72, 0, 1] }}
+                className="fixed left-0 top-0 h-[100dvh] w-[260px] max-w-[75vw] bg-card border-r border-border z-[141] flex flex-col shadow-2xl rounded-none transform-gpu will-change-transform"
                 style={{ margin: 0, padding: 0, overscrollBehavior: "contain" }}
               >
                 {/* Scrollable category list with fade edges */}
@@ -1337,10 +1337,10 @@ export default function HapticPlayground() {
                       </button>
 
                       {categories.map((cat, catIdx) => {
-                        const Icon = categoryIcons[cat];
+                        const Icon = getIcon(cat);
                         const count = categoryCounts[cat] ?? 0;
                         const isActive = selectedCategory === cat;
-                        const gradientClass = categoryColors[cat];
+                        const gradientClass = getColor(cat);
 
                         return (
                           <button
