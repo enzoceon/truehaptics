@@ -2,7 +2,7 @@ import type { HapticCategory, HapticPreset } from "./haptics";
 
 /**
  * GLACIER CORE COLLECTION - 504 unique haptic presets
- * 12 themes × 7 motifs × 6 intensity grades = 504 presets
+ * 12 themes x 7 motifs x 6 intensity grades = 504 presets
  */
 
 type Theme = { category: HapticCategory; slug: string; label: string; desc: string };
