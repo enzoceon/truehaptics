@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Pencil, Save, Play, Square } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { useAdmin } from "@/hooks/useAdmin";
@@ -15,6 +16,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { trigger as haptic } from "@/lib/haptics";
 import AdminPresets from "@/components/AdminPresets";
+import { triggerCustom, stopVibration } from "@/lib/haptics";
+import { supabase } from "@/integrations/supabase/client";
 
 type Tab = "overview" | "admins" | "ai" | "presets" | "library";
 
@@ -277,9 +280,9 @@ function LibraryTab() {
 
               {isExpanded && catPresets.length > 0 && (
                 <div className="px-3 pb-3 space-y-1 border-t border-border/50 pt-2 max-h-64 overflow-y-auto scrollbar-hide">
-                  {catPresets.map((p: any, i: number) => (
-                    <LibraryPresetItem key={i} preset={p} />
-                  ))}
+                  {catPresets.map((p: any, i: number) => {
+                    return <LibraryPresetItemInline key={i} preset={p} />;
+                  })}
                 </div>
               )}
             </div>
