@@ -5,11 +5,13 @@ import type { HapticPreset } from "@/lib/haptics";
 export interface CustomCategoryData {
   id: string;
   slug: string;
+  source_slug?: string | null;
   label: string;
   description: string;
   icon: string;
   gradient: string;
   sort_order: number;
+  is_system?: boolean;
 }
 
 export interface CustomPresetData {

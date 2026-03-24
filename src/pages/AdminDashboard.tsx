@@ -15,7 +15,7 @@ import { useAdmin } from "@/hooks/useAdmin";
 import { supabase } from "@/integrations/supabase/client";
 import { useCustomPresets, type CustomCategoryData } from "@/hooks/useCustomPresets";
 import { toast } from "sonner";
-import { getAllCategories, getAllPresets, getCategoryLabel, trigger as haptic, triggerCustom, stopVibration } from "@/lib/haptics";
+import { getAllCategories, getAllPresets, getCategoryLabel, trigger as haptic, triggerCustom, stopVibration, type HapticCategory } from "@/lib/haptics";
 import AdminPresets from "@/components/AdminPresets";
 
 type Tab = "overview" | "admins" | "ai" | "presets" | "library";
