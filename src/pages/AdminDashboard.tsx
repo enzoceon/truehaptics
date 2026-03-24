@@ -215,6 +215,77 @@ function OverviewTab({ user }: { user: { email?: string } }) {
 }
 
 /* ─── Library Tab ─── */
+function LibraryPresetItemInline({ preset }: { preset: any }) {
+  const [editing, setEditing] = useState(false);
+  const [label, setLabel] = useState(preset.label);
+  const [desc, setDesc] = useState(preset.description || "");
+  const [playing, setPlaying] = useState(false);
+  const patArr = Array.isArray(preset.pattern) ? preset.pattern : [preset.pattern];
+  const dur = patArr.reduce((a: number, b: number) => a + b, 0);
+
+  const handlePlay = () => {
+    if (playing) { stopVibration(); setPlaying(false); return; }
+    triggerCustom(patArr);
+    setPlaying(true);
+    setTimeout(() => setPlaying(false), dur + 50);
+  };
+
+  const handleSave = async () => {
+    await supabase.from("custom_presets").upsert({
+      type: preset.type,
+      label,
+      description: desc,
+      pattern: patArr,
+      category_id: preset.category,
+      source_type: preset.type,
+      is_system: true,
+    } as any, { onConflict: "type" });
+    toast.success("Override saved");
+    setEditing(false);
+  };
+
+  if (editing) {
+    return (
+      <div className="rounded-lg border border-primary/30 bg-background p-2.5 space-y-2">
+        <div className="grid grid-cols-2 gap-2">
+          <div>
+            <Label className="text-[9px] uppercase text-muted-foreground">Label</Label>
+            <Input value={label} onChange={e => setLabel(e.target.value)} className="text-xs mt-0.5" />
+          </div>
+          <div>
+            <Label className="text-[9px] uppercase text-muted-foreground">Description</Label>
+            <Input value={desc} onChange={e => setDesc(e.target.value)} className="text-xs mt-0.5" />
+          </div>
+        </div>
+        <div className="flex gap-2">
+          <Button size="sm" onClick={handleSave} className="text-xs gradient-primary text-primary-foreground">
+            <Save className="w-3 h-3 mr-1" /> Save
+          </Button>
+          <Button size="sm" variant="ghost" onClick={() => setEditing(false)} className="text-xs">Cancel</Button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex items-center justify-between py-1.5 px-2 rounded-md bg-background group">
+      <div className="min-w-0 flex-1">
+        <p className="font-heading text-[11px] font-semibold text-foreground truncate">{preset.label}</p>
+        <p className="text-[9px] text-muted-foreground truncate">{preset.description}</p>
+      </div>
+      <div className="flex items-center gap-1 ml-2 flex-shrink-0">
+        <span className="text-[9px] text-muted-foreground font-heading">{dur}ms</span>
+        <button onClick={handlePlay} className="w-6 h-6 rounded flex items-center justify-center hover:bg-secondary">
+          {playing ? <Square className="w-3 h-3 text-primary" /> : <Play className="w-3 h-3 text-muted-foreground" />}
+        </button>
+        <button onClick={() => setEditing(true)} className="w-6 h-6 rounded flex items-center justify-center hover:bg-secondary opacity-0 group-hover:opacity-100 transition-opacity">
+          <Pencil className="w-3 h-3 text-muted-foreground" />
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function LibraryTab() {
   const allPresets = useMemo(() => {
     const { getAllPresets, getAllCategories, getCategoryLabel } = require("@/lib/haptics");
