@@ -23,7 +23,7 @@ const motifs: M[] = [
   { slug: "mrg-refract", label: "Refract", desc: "light bending through medium", pattern: [8, 20, 12, 18, 18, 14, 12, 18, 8, 22, 12, 18, 18, 14] },
   { slug: "mrg-warp", label: "Warp", desc: "space-time distortion effect", pattern: [10, 15, 15, 12, 22, 10, 32, 8, 45, 6, 32, 8, 22, 10, 15, 12] },
   { slug: "mrg-phantom-touch", label: "Phantom Touch", desc: "feeling something that isn't there", pattern: [3, 60, 2, 70, 3, 60, 5, 50, 3, 60, 2, 80] },
-  { slug: "mrg-doppel", label: "Doppelgänger", desc: "encountering your double", pattern: [15, 20, 15, 20, 8, 40, 15, 20, 15, 20, 8, 40, 15, 20] },
+  { slug: "mrg-doppel", label: "Doppelgxnger", desc: "encountering your double", pattern: [15, 20, 15, 20, 8, 40, 15, 20, 15, 20, 8, 40, 15, 20] },
   { slug: "mrg-vanish", label: "Vanish Point", desc: "object disappearing at distance", pattern: [40, 10, 32, 14, 25, 18, 18, 22, 12, 28, 8, 34, 5, 42, 3, 50] },
   { slug: "mrg-aberration", label: "Aberration", desc: "chromatic color fringing", pattern: [6, 12, 8, 10, 12, 8, 6, 12, 8, 10, 12, 8, 6, 12, 8, 10] },
   { slug: "mrg-echo-sight", label: "Echo Sight", desc: "seeing delayed afterimage", pattern: [20, 30, 15, 35, 12, 40, 8, 50, 5, 60, 3, 80, 2, 100] },
@@ -52,7 +52,7 @@ export const miragePresets: HapticPreset[] = themes.flatMap((theme, ti) =>
       label: `${theme.label} ${motif.label} ${grade.label}`,
       category: theme.category,
       pattern: build(motif.pattern, grade.vib, grade.gap, ti, mi),
-      description: `${motif.desc} — ${theme.desc} — ${grade.label.toLowerCase()} intensity`,
+      description: `${motif.desc} x ${theme.desc} x ${grade.label.toLowerCase()} intensity`,
     }))
   )
 );

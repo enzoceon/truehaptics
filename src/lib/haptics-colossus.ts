@@ -1,15 +1,15 @@
 import type { HapticPreset } from "./haptics";
 
 /**
- * COLOSSUS COLLECTION — 500 extreme-length haptic presets (~60 seconds each)
- * 5 categories × 100 presets = 500 total
+ * COLOSSUS COLLECTION x 500 extreme-length haptic presets (~60 seconds each)
+ * 5 categories x 100 presets = 500 total
  * 
  * Categories:
- *   odyssey    — Epic saga journeys through myth and legend
- *   apocalypse — World-ending cataclysmic destruction sequences
- *   symphony   — Full orchestral movements rendered as vibration
- *   warfare    — Massive battle sequences and military operations
- *   dimension  — Reality-warping interdimensional travel patterns
+ *   odyssey    x Epic saga journeys through myth and legend
+ *   apocalypse x World-ending cataclysmic destruction sequences
+ *   symphony   x Full orchestral movements rendered as vibration
+ *   warfare    x Massive battle sequences and military operations
+ *   dimension  x Reality-warping interdimensional travel patterns
  */
 
 type ColossusCategory = "odyssey" | "apocalypse" | "symphony" | "warfare" | "dimension";
@@ -19,7 +19,7 @@ interface ActTemplate {
   generate: (seed: number) => number[];
 }
 
-// ─── Utility helpers ───
+// xxx Utility helpers xxx
 
 function seededRand(seed: number): () => number {
   let s = seed;
@@ -60,7 +60,7 @@ function normalizeToTarget(pattern: number[], targetMs: number): number[] {
   return scaled;
 }
 
-// ─── Act generators (each produces ~12000ms raw, will be normalized) ───
+// xxx Act generators (each produces ~12000ms raw, will be normalized) xxx
 
 // Slow crescendo build with micro-pulses growing into thunderous hits
 function actCrescendoStorm(seed: number): number[] {
@@ -475,7 +475,7 @@ const allActs: ActTemplate[] = [
   { name: "glitch_corruption", generate: actGlitchCorruption },
 ];
 
-// ─── Category definitions ───
+// xxx Category definitions xxx
 
 interface CategoryDef {
   category: ColossusCategory;
@@ -510,7 +510,7 @@ const categoryDefs: CategoryDef[] = [
       { slug: "quake-chain", label: "Quake Chain", desc: "cascading tectonic failure", actIndices: [4, 4, 10, 6, 4] },
       { slug: "ice-age", label: "Ice Age", desc: "sudden global freeze", actIndices: [5, 15, 0, 2, 1] },
       { slug: "void", label: "The Void", desc: "reality dissolution", actIndices: [14, 5, 18, 9, 15] },
-      { slug: "ragnarok", label: "Ragnarök", desc: "Norse end of all things", actIndices: [6, 13, 4, 16, 8] },
+      { slug: "ragnarok", label: "Ragnarxk", desc: "Norse end of all things", actIndices: [6, 13, 4, 16, 8] },
     ],
   },
   {
@@ -519,11 +519,11 @@ const categoryDefs: CategoryDef[] = [
       { slug: "beethoven", label: "Beethoven's 9th", desc: "Ode to Joy movement", actIndices: [12, 0, 8, 12, 1] },
       { slug: "moonlight", label: "Moonlight Sonata", desc: "melancholic piano arpeggios", actIndices: [5, 15, 12, 5, 1] },
       { slug: "four-seasons", label: "Four Seasons", desc: "Vivaldi's seasonal cycle", actIndices: [5, 0, 8, 6, 15] },
-      { slug: "bolero", label: "Boléro", desc: "Ravel's infinite crescendo", actIndices: [0, 0, 0, 0, 12] },
+      { slug: "bolero", label: "Bolxro", desc: "Ravel's infinite crescendo", actIndices: [0, 0, 0, 0, 12] },
       { slug: "rite-spring", label: "Rite of Spring", desc: "Stravinsky's primal chaos", actIndices: [8, 3, 4, 13, 8] },
       { slug: "requiem", label: "Requiem", desc: "Mozart's final masterwork", actIndices: [12, 1, 6, 5, 15] },
       { slug: "planets", label: "The Planets", desc: "Holst's cosmic suite", actIndices: [9, 13, 5, 12, 16] },
-      { slug: "new-world", label: "New World", desc: "Dvořák's American symphony", actIndices: [0, 5, 12, 8, 1] },
+      { slug: "new-world", label: "New World", desc: "Dvoxxk's American symphony", actIndices: [0, 5, 12, 8, 1] },
       { slug: "firebird", label: "Firebird", desc: "Stravinsky's mythical blaze", actIndices: [10, 5, 0, 12, 16] },
       { slug: "rhapsody", label: "Rhapsody in Blue", desc: "Gershwin's jazz symphony", actIndices: [5, 8, 12, 18, 0] },
     ],
@@ -560,7 +560,7 @@ const categoryDefs: CategoryDef[] = [
   },
 ];
 
-// ─── Variation definitions (10 per theme = 100 per category) ───
+// xxx Variation definitions (10 per theme = 100 per category) xxx
 
 interface Variation {
   slug: string;
@@ -584,7 +584,7 @@ const variations: Variation[] = [
 ];
 
 const TARGET_MS = 60000; // 1 minute per preset
-const ACT_TARGET = 12000; // 5 acts × 12000ms = 60000ms
+const ACT_TARGET = 12000; // 5 acts x 12000ms = 60000ms
 
 // Apply variation scaling to a pattern
 function applyVariation(pattern: number[], vibScale: number, gapScale: number): number[] {
@@ -618,7 +618,7 @@ function generatePresetPattern(
   return normalizeToTarget(fullPattern, TARGET_MS);
 }
 
-// ─── Generate all 500 presets ───
+// xxx Generate all 500 presets xxx
 
 function generateAllColossusPresets(): HapticPreset[] {
   const presets: HapticPreset[] = [];
@@ -638,7 +638,7 @@ function generateAllColossusPresets(): HapticPreset[] {
 
         const type = `${catDef.category}-${theme.slug}-${variation.slug}`;
         const label = `${theme.label}: ${variation.label}`;
-        const desc = `${variation.desc} — ${theme.desc}`;
+        const desc = `${variation.desc} x ${theme.desc}`;
 
         presets.push({
           type,

@@ -25,7 +25,7 @@ const motifs: M[] = [
   { slug: "eth-possession", label: "Possession", desc: "entity taking control", pattern: [5, 30, 8, 25, 12, 20, 18, 15, 25, 12, 35, 8, 50, 5, 70, 3, 50, 8] },
   { slug: "eth-banish", label: "Banish", desc: "force expelling entity", pattern: [80, 5, 60, 8, 45, 10, 30, 15, 20, 20, 10, 30, 5, 50] },
   { slug: "eth-haunt", label: "Haunt", desc: "persistent ghostly presence", pattern: [8, 40, 5, 50, 8, 40, 12, 35, 8, 40, 5, 50, 8, 40] },
-  { slug: "eth-séance", label: "Séance", desc: "spiritual communication ritual", pattern: [15, 30, 10, 35, 15, 30, 20, 25, 15, 30, 10, 35, 25, 20, 15, 30] },
+  { slug: "eth-sxance", label: "Sxance", desc: "spiritual communication ritual", pattern: [15, 30, 10, 35, 15, 30, 20, 25, 15, 30, 10, 35, 25, 20, 15, 30] },
   { slug: "eth-rift", label: "Rift", desc: "tear between dimensions opening", pattern: [3, 20, 8, 15, 15, 12, 25, 8, 40, 5, 60, 3, 40, 5, 25, 8, 15, 12] },
   { slug: "eth-anchor", label: "Anchor", desc: "spirit bound to location", pattern: [20, 50, 15, 55, 20, 50, 25, 45, 20, 50, 15, 55, 20, 50] },
 ];
@@ -52,7 +52,7 @@ export const etherealPresets: HapticPreset[] = themes.flatMap((theme, ti) =>
       label: `${theme.label} ${motif.label} ${grade.label}`,
       category: theme.category,
       pattern: build(motif.pattern, grade.vib, grade.gap, ti, mi),
-      description: `${motif.desc} — ${theme.desc} — ${grade.label.toLowerCase()} intensity`,
+      description: `${motif.desc} x ${theme.desc} x ${grade.label.toLowerCase()} intensity`,
     }))
   )
 );

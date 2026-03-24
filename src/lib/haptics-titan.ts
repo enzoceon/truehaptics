@@ -1,8 +1,8 @@
 import type { HapticCategory, HapticPreset } from "./haptics";
 
 /**
- * TITAN COLLECTION — 504 unique, deeply crafted haptic presets
- * 12 themes × 7 motifs × 6 intensity tiers = 504 presets
+ * TITAN COLLECTION x 504 unique, deeply crafted haptic presets
+ * 12 themes x 7 motifs x 6 intensity tiers = 504 presets
  * 
  * New categories introduced: "aquatic", "volcanic", "celestial", "steampunk",
  * "tribal", "cybernetic", "ethereal", "underground", "arctic", "jungle", "desert", "oceanic"
@@ -54,7 +54,7 @@ const motifs: Motif[] = [
       10, 30, 12, 28, 15, 25, 18, 22, 22, 18,
       // Event horizon
       30, 15, 40, 12, 50, 10, 60, 8, 70, 6, 80, 5,
-      // Inside the tunnel — chaotic
+      // Inside the tunnel x chaotic
       90, 3, 40, 5, 100, 3, 30, 6, 110, 2, 50, 4, 95, 3, 35, 5, 120, 2,
       // Exit burst
       140, 4, 120, 3, 140, 3, 110, 4, 90, 6,
@@ -128,7 +128,7 @@ const motifs: Motif[] = [
       40, 40, 40, 40, 40, 40, 40, 40,
       // Mechanism accelerating
       20, 10, 20, 9, 20, 8, 22, 7, 22, 6, 25, 5, 25, 4, 28, 4,
-      // STRIKE — twelve chimes
+      // STRIKE x twelve chimes
       80, 30, 80, 30, 80, 30, 80, 30, 80, 30, 80, 30,
       80, 30, 80, 30, 80, 30, 80, 30, 80, 30, 80, 60,
       // Echo dying
@@ -188,7 +188,7 @@ export const titanPresets: HapticPreset[] = themes.flatMap((theme, ti) =>
         label: `${theme.label} ${motif.label} ${tier.label}`,
         category: theme.category,
         pattern,
-        description: `${motif.desc} — ${theme.desc} — ${tier.label.toLowerCase()} intensity`,
+        description: `${motif.desc} x ${theme.desc} x ${tier.label.toLowerCase()} intensity`,
       };
     })
   )

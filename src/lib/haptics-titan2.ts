@@ -67,7 +67,7 @@ export const titan2Presets: HapticPreset[] = themes.flatMap((t, ti) =>
       label: `${t.label} ${m.label} ${g.label}`,
       category: t.category,
       pattern: scale(m.pattern, g.scale + ti * 0.025 + mi * 0.004),
-      description: `${m.desc} — ${t.desc}`,
+      description: `${m.desc} x ${t.desc}`,
     }))
   )
 );

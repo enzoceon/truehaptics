@@ -6,7 +6,7 @@ import type { HapticPreset } from "./haptics";
  */
 export const ultraPresets: HapticPreset[] = [
 
-  // ===== EPIC NARRATIVES — Full story arcs told through vibration =====
+  // ===== EPIC NARRATIVES x Full story arcs told through vibration =====
 
   {
     type: "epic-sunrise",
@@ -18,7 +18,7 @@ export const ultraPresets: HapticPreset[] = [
       70, 50, 75, 40, 80, 30, 85, 25, 90, 20, 95, 15, 100, 10, 100, 500,
       80, 200, 60, 200, 40, 200, 20, 500
     ],
-    description: "Full sunrise from first light to golden hour — 60s journey"
+    description: "Full sunrise from first light to golden hour x 60s journey"
   },
 
   {
@@ -49,7 +49,7 @@ export const ultraPresets: HapticPreset[] = [
       // Gentle fade
       3, 50, 2, 60, 2, 80, 2, 100, 2, 200
     ],
-    description: "Full thunderstorm — distant rumble to downpour to calm — 50s+"
+    description: "Full thunderstorm x distant rumble to downpour to calm x 50s+"
   },
 
   {
@@ -57,22 +57,22 @@ export const ultraPresets: HapticPreset[] = [
     label: "Ocean Meditation",
     category: "wellness",
     pattern: [
-      // Wave 1 — gentle
+      // Wave 1 x gentle
       10, 40, 20, 30, 30, 25, 40, 20, 50, 15, 40, 20, 30, 25, 20, 30, 10, 800,
-      // Wave 2 — building
+      // Wave 2 x building
       15, 35, 25, 28, 35, 22, 50, 18, 60, 14, 50, 18, 35, 22, 25, 28, 15, 700,
-      // Wave 3 — strong
+      // Wave 3 x strong
       20, 30, 30, 25, 45, 20, 60, 15, 75, 12, 80, 12, 70, 15, 55, 20, 40, 25, 25, 30, 15, 600,
-      // Wave 4 — crashing
+      // Wave 4 x crashing
       25, 25, 40, 20, 55, 15, 70, 12, 90, 10, 100, 8, 90, 10, 70, 15, 50, 20, 35, 25, 20, 30, 10, 500,
-      // Wave 5 — receding
+      // Wave 5 x receding
       15, 35, 25, 30, 40, 25, 55, 20, 65, 18, 55, 20, 40, 25, 25, 30, 15, 600,
-      // Wave 6 — gentle final
+      // Wave 6 x gentle final
       10, 40, 18, 35, 28, 28, 38, 22, 45, 20, 38, 22, 28, 28, 18, 35, 10, 800,
       // Stillness
       5, 200, 3, 300, 2, 500
     ],
-    description: "Six ocean waves building and receding — deep relaxation — 55s"
+    description: "Six ocean waves building and receding x deep relaxation x 55s"
   },
 
   {
@@ -88,24 +88,24 @@ export const ultraPresets: HapticPreset[] = [
       5, 100, 8, 80, 12, 60, 18, 50, 25, 40, 35, 30, 45, 25,
       // Engine rumble building
       50, 20, 55, 18, 60, 15, 65, 12, 70, 10, 75, 10, 80, 8, 85, 8,
-      // Full thrust — sustained heavy vibration
+      // Full thrust x sustained heavy vibration
       90, 8, 95, 5, 100, 5, 100, 5, 100, 5, 100, 5, 100, 5, 100, 5,
       100, 5, 100, 5, 100, 5, 100, 5, 100, 5, 100, 5, 100, 5, 100, 5,
       // Max-Q turbulence
       80, 3, 100, 3, 70, 3, 100, 3, 60, 3, 100, 3, 80, 3, 100, 3,
       90, 3, 100, 3, 75, 3, 100, 3, 85, 3, 100, 3, 95, 3, 100, 3,
-      // Through atmosphere — smoothing out
+      // Through atmosphere x smoothing out
       100, 5, 90, 8, 80, 10, 70, 12, 60, 15, 50, 20, 40, 25, 30, 30,
-      // Engine cutoff — silence of space
+      // Engine cutoff x silence of space
       20, 40, 10, 60, 5, 100, 3, 200, 2, 500,
       // Orbital insertion gentle burn
       15, 50, 15, 50, 15, 50, 15, 50,
-      // Coasting — silence
+      // Coasting x silence
       2, 1000,
       // Mission success confirmation
       20, 80, 30, 80, 50, 200, 30
     ],
-    description: "Full rocket launch from countdown to orbit — 60s experience"
+    description: "Full rocket launch from countdown to orbit x 60s experience"
   },
 
   {
@@ -113,23 +113,23 @@ export const ultraPresets: HapticPreset[] = [
     label: "Heartbeat of Life",
     category: "wellness",
     pattern: [
-      // Resting heartbeat — 60bpm
+      // Resting heartbeat x 60bpm
       40, 100, 60, 800,
       40, 100, 60, 800,
       40, 100, 60, 800,
-      // Walking — 80bpm
+      // Walking x 80bpm
       40, 100, 55, 555,
       40, 100, 55, 555,
       40, 100, 55, 555,
       40, 100, 55, 555,
-      // Jogging — 120bpm
+      // Jogging x 120bpm
       35, 80, 50, 335,
       35, 80, 50, 335,
       35, 80, 50, 335,
       35, 80, 50, 335,
       35, 80, 50, 335,
       35, 80, 50, 335,
-      // Sprinting — 170bpm
+      // Sprinting x 170bpm
       30, 60, 45, 218,
       30, 60, 45, 218,
       30, 60, 45, 218,
@@ -138,19 +138,19 @@ export const ultraPresets: HapticPreset[] = [
       30, 60, 45, 218,
       30, 60, 45, 218,
       30, 60, 45, 218,
-      // Peak — 190bpm
+      // Peak x 190bpm
       25, 50, 40, 201,
       25, 50, 40, 201,
       25, 50, 40, 201,
       25, 50, 40, 201,
       25, 50, 40, 201,
       25, 50, 40, 201,
-      // Cooling down — 140bpm
+      // Cooling down x 140bpm
       35, 70, 50, 274,
       35, 70, 50, 274,
       35, 70, 50, 274,
       35, 70, 50, 274,
-      // Recovery — 90bpm
+      // Recovery x 90bpm
       40, 90, 55, 482,
       40, 90, 55, 482,
       40, 90, 55, 482,
@@ -158,7 +158,7 @@ export const ultraPresets: HapticPreset[] = [
       40, 100, 60, 800,
       40, 100, 60, 800
     ],
-    description: "Heartbeat journey from rest to sprint and back — 55s"
+    description: "Heartbeat journey from rest to sprint and back x 55s"
   },
 
   {
@@ -166,11 +166,11 @@ export const ultraPresets: HapticPreset[] = [
     label: "Major Earthquake",
     category: "effects",
     pattern: [
-      // P-waves — subtle warning
+      // P-waves x subtle warning
       3, 200, 3, 150, 5, 120, 5, 100, 8, 80, 8, 60, 10, 50,
-      // S-waves arrive — things start shaking
+      // S-waves arrive x things start shaking
       15, 30, 20, 25, 25, 20, 30, 18, 40, 15, 50, 12, 60, 10,
-      // Main quake — intense
+      // Main quake x intense
       70, 8, 80, 5, 90, 5, 100, 3, 80, 5, 100, 3, 70, 5, 100, 3,
       90, 3, 100, 3, 80, 3, 100, 3, 90, 3, 100, 3, 85, 3, 100, 3,
       // Sustained shaking
@@ -185,12 +185,12 @@ export const ultraPresets: HapticPreset[] = [
       60, 10, 70, 8, 60, 10, 50, 15, 40, 20, 30, 30, 20, 40,
       // Silence
       10, 500,
-      // Aftershock 2 — smaller
+      // Aftershock 2 x smaller
       40, 15, 50, 12, 40, 15, 30, 20, 20, 30, 10, 50,
       // Final settling
       5, 100, 3, 200, 2, 400
     ],
-    description: "Full earthquake with P-waves, main shock, and aftershocks — 45s"
+    description: "Full earthquake with P-waves, main shock, and aftershocks x 45s"
   },
 
   {
@@ -198,13 +198,13 @@ export const ultraPresets: HapticPreset[] = [
     label: "Galaxy Birth",
     category: "sci_fi",
     pattern: [
-      // Void — near silence
+      // Void x near silence
       2, 1000, 2, 800, 3, 600,
       // First quantum fluctuations
       3, 200, 2, 300, 5, 150, 3, 250, 5, 180, 8, 120,
       // Matter coalescing
       5, 100, 8, 80, 10, 60, 12, 50, 15, 40, 18, 35, 20, 30,
-      // Stellar ignition — first stars
+      // Stellar ignition x first stars
       25, 25, 30, 20, 40, 15, 50, 12, 60, 10,
       // Star formation chain reaction
       70, 8, 60, 5, 80, 8, 50, 5, 90, 8, 40, 5, 100, 8,
@@ -212,17 +212,17 @@ export const ultraPresets: HapticPreset[] = [
       100, 3, 30, 50, 100, 3, 20, 80, 100, 3, 15, 100,
       // Nebulae forming
       30, 30, 40, 25, 50, 20, 60, 18, 50, 20, 40, 25, 30, 30,
-      // Galaxy spinning — rhythmic
+      // Galaxy spinning x rhythmic
       20, 20, 30, 15, 40, 12, 50, 10, 40, 12, 30, 15, 20, 20,
       20, 20, 30, 15, 40, 12, 50, 10, 40, 12, 30, 15, 20, 20,
-      // Stabilizing — steady rotation
+      // Stabilizing x steady rotation
       25, 18, 35, 14, 45, 12, 35, 14, 25, 18,
       25, 18, 35, 14, 45, 12, 35, 14, 25, 18,
       // Final cosmic harmony
       20, 25, 30, 20, 40, 15, 50, 200,
       30, 100, 20, 200, 10, 500
     ],
-    description: "Birth of a galaxy from void to cosmic harmony — 50s"
+    description: "Birth of a galaxy from void to cosmic harmony x 50s"
   },
 
   {
@@ -230,15 +230,15 @@ export const ultraPresets: HapticPreset[] = [
     label: "Dragon Flight",
     category: "cinematic",
     pattern: [
-      // Dragon awakening — deep rumble
+      // Dragon awakening x deep rumble
       30, 80, 40, 60, 50, 50, 60, 40,
       // Roar
       100, 5, 90, 5, 80, 5, 70, 8, 60, 10, 50, 15, 40, 20, 30, 30,
-      // Wing beats — takeoff
+      // Wing beats x takeoff
       60, 300, 60, 280, 60, 260, 60, 240,
-      // Gaining altitude — faster wing beats
+      // Gaining altitude x faster wing beats
       55, 220, 55, 200, 50, 180, 50, 160,
-      // Soaring — smooth glide
+      // Soaring x smooth glide
       15, 100, 20, 80, 25, 60, 30, 50, 25, 60, 20, 80, 15, 100,
       // Dive attack
       20, 30, 30, 25, 40, 20, 50, 15, 60, 12, 70, 10, 80, 8, 90, 5, 100, 5,
@@ -249,14 +249,14 @@ export const ultraPresets: HapticPreset[] = [
       80, 10, 70, 12, 60, 15, 50, 20, 40, 25,
       // Gliding calmly
       15, 150, 20, 120, 25, 100, 20, 120, 15, 150,
-      // Landing — heavy wing beats
+      // Landing x heavy wing beats
       70, 350, 75, 300, 80, 250,
       // Touchdown
       100, 10, 80, 15, 60, 20, 40, 30, 20, 50, 10, 100,
-      // Settling — tail thud
+      // Settling x tail thud
       50, 200, 30, 500
     ],
-    description: "Full dragon flight — awakening, soaring, fire breath, landing — 55s"
+    description: "Full dragon flight x awakening, soaring, fire breath, landing x 55s"
   },
 
   {
@@ -266,22 +266,22 @@ export const ultraPresets: HapticPreset[] = [
     pattern: [
       // Surface splash
       50, 30, 40, 20, 30, 25, 20, 30,
-      // Descending — pressure building slowly
+      // Descending x pressure building slowly
       10, 100, 12, 90, 15, 80, 18, 70, 20, 60, 22, 55, 25, 50,
-      // Passing fish schools — light taps
+      // Passing fish schools x light taps
       5, 30, 3, 20, 5, 30, 3, 20, 5, 30,
-      // Deeper — creaking pressure
+      // Deeper x creaking pressure
       28, 45, 30, 40, 35, 35, 38, 30, 40, 28,
       // Bioluminescence flickers
       3, 40, 2, 50, 3, 35, 2, 45, 3, 30, 2, 55, 3, 40, 2, 60,
       // Whale song in distance
       20, 200, 30, 150, 40, 100, 50, 80, 40, 100, 30, 150, 20, 200,
-      // Abyssal zone — heavy pressure
+      // Abyssal zone x heavy pressure
       50, 25, 55, 22, 60, 20, 65, 18, 70, 15, 75, 12,
       // Hydrothermal vent rumble
       80, 10, 90, 8, 100, 5, 100, 5, 100, 5, 90, 8, 80, 10,
       70, 12, 60, 15, 50, 20,
-      // Discovery pulse — finding something ancient
+      // Discovery pulse x finding something ancient
       3, 300,
       100, 10, 80, 15, 100, 10, 80, 15, 100, 10,
       // Ascending slowly
@@ -290,7 +290,7 @@ export const ultraPresets: HapticPreset[] = [
       // Surface break
       60, 20, 40, 30, 20, 50, 10, 200
     ],
-    description: "Deep sea dive — surface to abyss and back — 50s"
+    description: "Deep sea dive x surface to abyss and back x 50s"
   },
 
   {
@@ -300,7 +300,7 @@ export const ultraPresets: HapticPreset[] = [
     pattern: [
       // Powering up
       3, 100, 5, 80, 8, 60, 10, 50, 15, 40, 20, 30, 25, 25,
-      // Temporal field building — oscillating
+      // Temporal field building x oscillating
       30, 20, 10, 20, 30, 20, 10, 20, 30, 20, 10, 20,
       35, 18, 12, 18, 35, 18, 12, 18, 35, 18, 12, 18,
       40, 15, 15, 15, 40, 15, 15, 15, 40, 15, 15, 15,
@@ -310,7 +310,7 @@ export const ultraPresets: HapticPreset[] = [
       // Critical mass
       60, 5, 30, 5, 60, 5, 30, 5, 70, 5, 35, 5, 70, 5, 35, 5,
       80, 3, 40, 3, 80, 3, 40, 3, 90, 3, 45, 3, 90, 3, 45, 3,
-      // TIME JUMP — massive burst
+      // TIME JUMP x massive burst
       100, 3, 100, 3, 100, 3, 100, 3, 100, 3, 100, 3,
       // Temporal turbulence
       80, 5, 30, 5, 90, 3, 20, 8, 70, 5, 40, 3, 100, 3, 10, 10,
@@ -321,7 +321,7 @@ export const ultraPresets: HapticPreset[] = [
       // Arrival confirmation
       20, 80, 20, 80, 40, 200, 20
     ],
-    description: "Time machine activation, temporal jump, and arrival — 50s"
+    description: "Time machine activation, temporal jump, and arrival x 50s"
   },
 
   {
@@ -353,7 +353,7 @@ export const ultraPresets: HapticPreset[] = [
       60, 40, 70, 30, 80, 200,
       50, 100, 30, 200
     ],
-    description: "Full medieval battle from war drums to victory — 45s"
+    description: "Full medieval battle from war drums to victory x 45s"
   },
 
   {
@@ -371,7 +371,7 @@ export const ultraPresets: HapticPreset[] = [
       // Steady rain
       3, 25, 5, 22, 3, 28, 5, 20, 3, 25, 5, 22, 3, 28, 5, 18,
       3, 25, 5, 20, 3, 22, 5, 25, 3, 20, 5, 22, 3, 25, 5, 20,
-      // Heavy — gusts hit window
+      // Heavy x gusts hit window
       8, 15, 5, 18, 8, 12, 5, 20, 10, 10, 5, 15, 8, 12, 10, 10,
       // Wind gust
       15, 8, 12, 10, 15, 8, 10, 12, 15, 8, 12, 10, 8, 15,
@@ -380,7 +380,7 @@ export const ultraPresets: HapticPreset[] = [
       // Dripping
       3, 80, 3, 120, 3, 150, 3, 200, 3, 300, 3, 500
     ],
-    description: "Rain hitting a window — single drops to downpour to dripping — 50s"
+    description: "Rain hitting a window x single drops to downpour to dripping x 50s"
   },
 
   {
@@ -392,7 +392,7 @@ export const ultraPresets: HapticPreset[] = [
       10, 200, 15, 180, 20, 160, 25, 140,
       // Engine cycling
       30, 120, 35, 100, 40, 80, 45, 60,
-      // Machine running — rhythmic
+      // Machine running x rhythmic
       50, 40, 20, 40, 50, 40, 20, 40,
       50, 40, 20, 40, 50, 40, 20, 40,
       50, 35, 20, 35, 50, 35, 20, 35,
@@ -411,7 +411,7 @@ export const ultraPresets: HapticPreset[] = [
       // Shutdown
       10, 100, 8, 150, 5, 200, 3, 400
     ],
-    description: "Industrial factory machine — startup to shutdown — 50s"
+    description: "Industrial factory machine x startup to shutdown x 50s"
   },
 
   {
@@ -430,7 +430,7 @@ export const ultraPresets: HapticPreset[] = [
       // Steady burning
       12, 12, 5, 18, 15, 10, 8, 15, 12, 12, 5, 20, 10, 14, 8, 16,
       12, 12, 5, 18, 15, 10, 8, 15, 12, 12, 5, 20, 10, 14, 8, 16,
-      // Pop! — log shifting
+      // Pop! x log shifting
       30, 60,
       // Crackling continues
       12, 12, 5, 18, 15, 10, 8, 15, 12, 12, 5, 20, 10, 14, 8, 16,
@@ -443,7 +443,7 @@ export const ultraPresets: HapticPreset[] = [
       // Last embers
       3, 50, 2, 60, 3, 70, 2, 80, 2, 100, 2, 150, 2, 200, 2, 400
     ],
-    description: "Campfire from match strike to last embers — 45s"
+    description: "Campfire from match strike to last embers x 45s"
   },
 
   {
@@ -453,18 +453,18 @@ export const ultraPresets: HapticPreset[] = [
     pattern: [
       // Whistle
       60, 300, 80, 200,
-      // Starting — slow chugging
+      // Starting x slow chugging
       30, 200, 20, 200, 30, 180, 20, 180,
       30, 160, 20, 160, 30, 140, 20, 140,
       // Accelerating
       30, 120, 20, 120, 30, 100, 20, 100,
       30, 80, 20, 80, 30, 60, 20, 60,
-      // Full speed — rhythmic clacking
+      // Full speed x rhythmic clacking
       25, 50, 15, 50, 25, 50, 15, 50,
       25, 50, 15, 50, 25, 50, 15, 50,
       25, 50, 15, 50, 25, 50, 15, 50,
       25, 50, 15, 50, 25, 50, 15, 50,
-      // Crossing junction — double clack
+      // Crossing junction x double clack
       35, 30, 35, 50, 15, 50,
       35, 30, 35, 50, 15, 50,
       // Back to normal
@@ -481,7 +481,7 @@ export const ultraPresets: HapticPreset[] = [
       // Doors opening
       15, 50, 10, 200
     ],
-    description: "Full train journey — departure to arrival — 55s"
+    description: "Full train journey x departure to arrival x 55s"
   },
 
   {
@@ -493,7 +493,7 @@ export const ultraPresets: HapticPreset[] = [
       2, 200, 3, 180, 2, 220, 3, 160, 5, 140,
       // Gentle waves of light
       8, 100, 12, 80, 18, 60, 25, 50, 30, 40, 35, 35, 30, 40, 25, 50, 18, 60, 12, 80, 8, 100,
-      // Second wave — stronger
+      // Second wave x stronger
       10, 80, 15, 60, 22, 45, 30, 35, 40, 28, 50, 22, 55, 20, 50, 22, 40, 28, 30, 35, 22, 45, 15, 60,
       // Dancing curtains
       20, 30, 35, 20, 20, 30, 40, 18, 20, 30, 45, 15, 20, 30, 40, 18, 20, 30, 35, 20,
@@ -506,12 +506,12 @@ export const ultraPresets: HapticPreset[] = [
       // Last flickers
       3, 150, 5, 120, 3, 200, 2, 300, 2, 500
     ],
-    description: "Northern lights dancing across the sky — 50s"
+    description: "Northern lights dancing across the sky x 50s"
   },
 
   {
     type: "epic-morse-message",
-    label: "Morse Code SOS ∞",
+    label: "Morse Code SOS x",
     category: "communication",
     pattern: [
       // S: ...
@@ -553,7 +553,7 @@ export const ultraPresets: HapticPreset[] = [
       60, 30, 60, 30, 60, 80,
       20, 30, 20, 30, 20
     ],
-    description: "Morse code: SOS HELP SOS — increasingly urgent — 30s"
+    description: "Morse code: SOS HELP SOS x increasingly urgent x 30s"
   },
 
   {
@@ -561,7 +561,7 @@ export const ultraPresets: HapticPreset[] = [
     label: "DJ Set",
     category: "dance",
     pattern: [
-      // Intro — build with hi-hats
+      // Intro x build with hi-hats
       3, 60, 3, 60, 3, 60, 3, 60, 3, 60, 3, 60, 3, 60, 3, 60,
       // Adding kick
       30, 60, 3, 60, 15, 60, 3, 60,
@@ -569,7 +569,7 @@ export const ultraPresets: HapticPreset[] = [
       // Full beat
       30, 40, 3, 40, 15, 40, 3, 40, 30, 40, 3, 40, 15, 40, 3, 40,
       30, 40, 3, 40, 15, 40, 3, 40, 30, 40, 3, 40, 15, 40, 3, 40,
-      // Build up — snare roll
+      // Build up x snare roll
       15, 30, 15, 30, 15, 25, 15, 25, 15, 20, 15, 20, 15, 15, 15, 15,
       15, 12, 15, 12, 15, 10, 15, 10, 15, 8, 15, 8, 15, 5, 15, 5,
       // DROP
@@ -577,23 +577,23 @@ export const ultraPresets: HapticPreset[] = [
       100, 5, 80, 40, 3, 40, 15, 40,
       100, 5, 80, 40, 3, 40, 15, 40,
       100, 5, 80, 40, 3, 40, 15, 40,
-      // Breakdown — bass wobble
+      // Breakdown x bass wobble
       50, 20, 30, 20, 50, 20, 30, 20, 60, 18, 35, 18, 60, 18, 35, 18,
       70, 15, 40, 15, 70, 15, 40, 15, 80, 12, 45, 12, 80, 12, 45, 12,
       // Second build
       20, 20, 20, 18, 20, 15, 20, 12, 20, 10, 20, 8, 20, 5, 20, 5,
-      // Second DROP — harder
+      // Second DROP x harder
       100, 3, 100, 40, 3, 40, 20, 40,
       100, 3, 100, 40, 3, 40, 20, 40,
       100, 3, 100, 40, 3, 40, 20, 40,
       100, 3, 100, 40, 3, 40, 20, 40,
-      // Outro — fading beat
+      // Outro x fading beat
       30, 50, 3, 50, 15, 50, 3, 50,
       25, 60, 3, 60, 12, 60, 3, 60,
       20, 80, 3, 80, 10, 80, 3, 80,
       15, 100, 3, 100, 8, 100, 3, 200
     ],
-    description: "Full DJ set — intro, build, drop, breakdown, second drop, outro — 55s"
+    description: "Full DJ set x intro, build, drop, breakdown, second drop, outro x 55s"
   },
 
   {
@@ -609,21 +609,21 @@ export const ultraPresets: HapticPreset[] = [
       40, 15, 50, 12, 60, 10, 70, 8, 80, 8, 90, 5,
       // PRE-ERUPTION SURGE
       100, 5, 90, 5, 100, 5, 90, 5, 100, 3, 100, 3, 100, 3,
-      // ERUPTION — massive sustained
+      // ERUPTION x massive sustained
       100, 3, 100, 3, 100, 3, 100, 3, 100, 3, 100, 3, 100, 3, 100, 3,
       100, 3, 100, 3, 100, 3, 100, 3, 100, 3, 100, 3, 100, 3, 100, 3,
-      // Lava flow — heavy sustained
+      // Lava flow x heavy sustained
       80, 8, 90, 5, 80, 8, 85, 5, 80, 8, 90, 5, 85, 5, 80, 8,
       // Pyroclastic flow
       100, 3, 80, 3, 100, 3, 70, 5, 100, 3, 60, 5, 100, 3, 50, 8,
       // Debris falling
       40, 30, 60, 20, 30, 40, 50, 25, 20, 50, 40, 30,
-      // Lava cooling — crackling
+      // Lava cooling x crackling
       20, 20, 15, 25, 10, 30, 15, 25, 8, 35, 12, 28, 8, 35,
       // Settling
       10, 40, 8, 50, 5, 60, 5, 80, 3, 100, 3, 150, 2, 300
     ],
-    description: "Full volcanic eruption — tremors to pyroclastic flow — 45s"
+    description: "Full volcanic eruption x tremors to pyroclastic flow x 45s"
   },
 
   {
@@ -640,7 +640,7 @@ export const ultraPresets: HapticPreset[] = [
       3, 20, 5, 15, 8, 10, 5, 15, 3, 200,
       // Whispers
       2, 30, 3, 25, 2, 35, 3, 20, 2, 40, 3, 25, 2, 50,
-      // Heartbeat — scared
+      // Heartbeat x scared
       30, 60, 45, 365,
       30, 60, 45, 365,
       30, 60, 45, 365,
@@ -648,23 +648,23 @@ export const ultraPresets: HapticPreset[] = [
       100, 10, 60, 20, 30, 50,
       // Running footsteps
       15, 100, 15, 90, 15, 80, 15, 70, 15, 60,
-      // Crash — something falls
+      // Crash x something falls
       80, 10, 50, 15, 30, 20, 15, 40,
       // Breathing heavy
       20, 80, 15, 100, 20, 80, 15, 100,
-      // Ghost touch — ice cold
+      // Ghost touch x ice cold
       3, 10, 3, 10, 3, 10, 3, 10, 3, 10, 3, 200,
       // Scream vibration
       100, 3, 90, 3, 80, 5, 70, 5, 60, 8, 50, 10, 40, 15, 30, 20,
-      // Escape — door slam behind
+      // Escape x door slam behind
       80, 100,
-      // Outside — relief heartbeat slowing
+      // Outside x relief heartbeat slowing
       30, 60, 45, 400,
       30, 60, 45, 500,
       25, 70, 40, 600,
       20, 80, 35, 800
     ],
-    description: "Full haunted house experience — enter, encounter, escape — 55s"
+    description: "Full haunted house experience x enter, encounter, escape x 55s"
   },
 
   {
@@ -685,21 +685,21 @@ export const ultraPresets: HapticPreset[] = [
       20, 15, 25, 12, 30, 10, 35, 8, 40, 8, 35, 10, 30, 12, 25, 15,
       // Brass fanfare
       60, 15, 60, 15, 80, 20, 60, 15, 60, 15, 80, 200,
-      // Quiet moment — solo
+      // Quiet moment x solo
       10, 60, 15, 50, 20, 40, 25, 35, 20, 40, 15, 50, 10, 200,
-      // Final build — everything together
+      // Final build x everything together
       30, 20, 40, 18, 50, 15, 60, 12, 70, 10, 80, 8, 90, 5, 100, 5,
-      // Climax — fortissimo
+      // Climax x fortissimo
       100, 3, 100, 3, 100, 3, 100, 3, 100, 3, 100, 3,
       // Grand pause
       3, 800,
-      // Final chord — massive
+      // Final chord x massive
       100, 5, 100, 5, 100, 5, 100, 5, 100, 5, 100, 5, 100, 5, 100, 5,
       // Decay
       90, 8, 80, 10, 70, 12, 60, 15, 50, 20, 40, 25, 30, 30, 20, 40,
       15, 50, 10, 80, 5, 200
     ],
-    description: "Orchestral symphony finale — soft intro to massive climax — 50s"
+    description: "Orchestral symphony finale x soft intro to massive climax x 50s"
   },
 
   {
@@ -709,15 +709,15 @@ export const ultraPresets: HapticPreset[] = [
     pattern: [
       // Bell dings
       40, 100, 30, 400,
-      // Footwork — light bouncing
+      // Footwork x light bouncing
       5, 30, 5, 30, 5, 30, 5, 30, 5, 30, 5, 30,
       // Jabs
       20, 40, 15, 50, 20, 40,
       // More footwork
       5, 30, 5, 30, 5, 30, 5, 30,
-      // Combo — 1-2-3
+      // Combo x 1-2-3
       25, 20, 30, 15, 50, 40,
-      // Opponent swings — dodge
+      // Opponent swings x dodge
       3, 20, 5, 30,
       // Counter hook
       80, 10, 40, 30,
@@ -725,24 +725,24 @@ export const ultraPresets: HapticPreset[] = [
       40, 25, 45, 22, 50, 20, 55, 18,
       // Uppercut!
       100, 15, 60, 50,
-      // Stagger — opponent wobbling
+      // Stagger x opponent wobbling
       20, 40, 25, 35, 20, 40, 25, 35,
-      // Clinch — referee separates
+      // Clinch x referee separates
       15, 15, 15, 15, 15, 15, 15, 100,
       // Final flurry
       30, 12, 35, 10, 40, 8, 45, 8, 50, 5, 60, 5, 70, 5, 80, 5,
       // KNOCKOUT PUNCH
       100, 3, 100, 200,
-      // Body hitting canvas — thud and bounce
+      // Body hitting canvas x thud and bounce
       80, 30, 40, 50, 20, 100,
       // Referee counting
       15, 300, 15, 300, 15, 300,
-      // Bell — match over
+      // Bell x match over
       50, 100, 40, 400,
       // Crowd roar
       20, 10, 25, 8, 30, 8, 35, 5, 40, 5, 45, 5, 50, 5, 55, 5, 60, 200
     ],
-    description: "Full boxing round — footwork, combos, knockout — 50s"
+    description: "Full boxing round x footwork, combos, knockout x 50s"
   },
 
   {
@@ -756,14 +756,14 @@ export const ultraPresets: HapticPreset[] = [
       12, 120, 10, 130, 15, 100, 12, 110, 18, 90,
       // Water mist
       3, 30, 3, 25, 3, 35, 3, 20, 3, 30,
-      // Closer — louder
+      // Closer x louder
       20, 70, 18, 60, 22, 50, 20, 55, 25, 45, 22, 50, 28, 40,
-      // Very close — powerful spray
+      // Very close x powerful spray
       30, 35, 28, 30, 35, 25, 32, 28, 38, 22, 35, 25, 40, 20,
-      // Right at the falls — immersive
+      // Right at the falls x immersive
       45, 18, 40, 15, 50, 12, 45, 15, 55, 10, 50, 12, 60, 10,
       55, 12, 65, 8, 60, 10, 70, 8, 65, 10, 75, 8,
-      // Standing under — full force
+      // Standing under x full force
       80, 5, 75, 5, 85, 5, 80, 5, 90, 5, 85, 5, 80, 5, 85, 5,
       80, 5, 75, 5, 85, 5, 80, 5, 90, 5, 85, 5, 80, 5, 85, 5,
       // Stepping back
@@ -772,7 +772,7 @@ export const ultraPresets: HapticPreset[] = [
       // Walking away
       12, 70, 10, 80, 8, 100, 5, 120, 3, 200, 2, 400
     ],
-    description: "Walking toward and standing under a waterfall — 50s"
+    description: "Walking toward and standing under a waterfall x 50s"
   },
 
   {
@@ -789,21 +789,21 @@ export const ultraPresets: HapticPreset[] = [
       // Full speed typing
       5, 20, 5, 18, 5, 22, 5, 15, 5, 20, 5, 18, 5, 25, 5, 15,
       5, 20, 5, 18, 5, 22, 5, 15, 5, 20, 5, 18, 5, 15, 5, 20,
-      // Space bar — longer press
+      // Space bar x longer press
       8, 15, 5, 18, 5, 20, 5, 15, 5, 18, 5, 20, 10, 15,
-      // Enter key — satisfying
+      // Enter key x satisfying
       12, 80,
-      // New line — back to typing
+      // New line x back to typing
       5, 20, 5, 18, 5, 22, 5, 15, 5, 20, 5, 18, 5, 25, 5, 15,
       5, 15, 5, 18, 5, 15, 5, 20, 5, 15, 5, 18, 5, 15, 5, 20,
-      // Backspace — correction
+      // Backspace x correction
       5, 10, 5, 10, 5, 10, 5, 50,
       // Re-typing
       5, 18, 5, 15, 5, 20, 5, 15, 5, 18,
-      // Final Enter — done
+      // Final Enter x done
       15, 50, 10, 200
     ],
-    description: "Intense typing session — warm up to full speed — 30s"
+    description: "Intense typing session x warm up to full speed x 30s"
   },
 
   {
@@ -811,13 +811,13 @@ export const ultraPresets: HapticPreset[] = [
     label: "Fireworks Show",
     category: "effects",
     pattern: [
-      // Launch 1 — whistle up
+      // Launch 1 x whistle up
       3, 5, 5, 5, 8, 5, 12, 5, 18, 5, 25, 5, 35, 5, 50,
       // Explosion
       100, 5, 80, 8, 60, 10, 40, 15, 20, 25, 10, 50,
       // Pause
       3, 400,
-      // Launch 2 — crackler
+      // Launch 2 x crackler
       3, 5, 5, 5, 8, 5, 12, 5, 18, 5, 25, 5, 35, 5, 45,
       // Crackle explosion
       30, 8, 25, 8, 20, 10, 15, 12, 10, 15, 8, 18, 5, 20, 3, 25,
@@ -838,7 +838,7 @@ export const ultraPresets: HapticPreset[] = [
       3, 80,
       3, 3, 5, 3, 8, 3, 15, 3, 25,
       100, 3, 80, 5, 60, 8,
-      // Grand finale — rapid explosions
+      // Grand finale x rapid explosions
       3, 30,
       100, 3, 80, 15, 100, 3, 70, 15, 100, 3, 90, 15,
       100, 3, 80, 10, 100, 3, 90, 10, 100, 3, 100, 10,
@@ -848,7 +848,7 @@ export const ultraPresets: HapticPreset[] = [
       // Sparkle rain
       20, 15, 15, 18, 10, 22, 8, 25, 5, 30, 3, 40, 2, 50, 2, 80
     ],
-    description: "Full fireworks show — singles to grand finale — 50s"
+    description: "Full fireworks show x singles to grand finale x 50s"
   },
 
   {
@@ -856,43 +856,43 @@ export const ultraPresets: HapticPreset[] = [
     label: "Formula 1 Lap",
     category: "sports",
     pattern: [
-      // Grid — idling
+      // Grid x idling
       15, 30, 15, 30, 15, 30, 15, 30,
       // Rev up
       20, 25, 25, 20, 30, 18, 35, 15, 40, 12, 50, 10,
-      // Lights out — launch!
+      // Lights out x launch!
       100, 3, 90, 5, 100, 3, 100, 3,
       // Acceleration through gears
       80, 8, 85, 5, 90, 5, 95, 3, 100, 3,
       // Full speed straight
       100, 5, 100, 5, 100, 5, 100, 5, 100, 5, 100, 5, 100, 5, 100, 5,
-      // Braking zone — downshift
+      // Braking zone x downshift
       80, 8, 60, 10, 40, 15, 30, 20,
-      // Corner — apex
+      // Corner x apex
       20, 25, 25, 20, 30, 18,
       // Accelerate out
       40, 15, 50, 12, 60, 10, 70, 8, 80, 5, 90, 5, 100, 3,
       // Another straight
       100, 5, 100, 5, 100, 5, 100, 5, 100, 5, 100, 5,
-      // Hard braking — hairpin
+      // Hard braking x hairpin
       90, 5, 70, 8, 50, 12, 30, 18, 15, 25,
       // Slow corner
       15, 30, 20, 25, 25, 20,
       // Power out
       35, 15, 45, 12, 55, 10, 65, 8, 75, 5, 85, 5, 95, 3, 100, 3,
-      // Fast esses — left right left
+      // Fast esses x left right left
       80, 8, 60, 10, 80, 8, 60, 10, 80, 8, 60, 10,
-      // Final straight — DRS open
+      // Final straight x DRS open
       100, 3, 100, 3, 100, 3, 100, 3, 100, 3, 100, 3, 100, 3, 100, 3,
       100, 3, 100, 3, 100, 3, 100, 3,
       // Cross finish line
       100, 200,
-      // Celebrating — weaving
+      // Celebrating x weaving
       40, 30, 60, 20, 40, 30, 60, 20, 40, 30,
       // Slowdown lap
       30, 50, 25, 60, 20, 80, 15, 100, 10, 200
     ],
-    description: "Full Formula 1 racing lap — lights out to chequered flag — 50s"
+    description: "Full Formula 1 racing lap x lights out to chequered flag x 50s"
   },
 
   {
@@ -919,7 +919,7 @@ export const ultraPresets: HapticPreset[] = [
       // Final calm
       2, 1000
     ],
-    description: "Guided 4-7-8 breathing technique — 2 full rounds — 55s"
+    description: "Guided 4-7-8 breathing technique x 2 full rounds x 55s"
   },
 
   {
@@ -933,38 +933,38 @@ export const ultraPresets: HapticPreset[] = [
       10, 100, 8, 120, 12, 80, 8, 150,
       // Shuffling footsteps
       8, 200, 8, 200, 8, 180, 8, 180,
-      // They spot you — groaning intensifies
+      // They spot you x groaning intensifies
       15, 60, 20, 50, 25, 40, 30, 35,
-      // Running — your heartbeat
+      // Running x your heartbeat
       30, 50, 45, 300,
       30, 50, 45, 280,
       30, 50, 45, 260,
-      // Faster — they're gaining
+      // Faster x they're gaining
       30, 40, 45, 200,
       30, 40, 45, 180,
       30, 40, 45, 160,
-      // Multiple zombies — impacts
+      // Multiple zombies x impacts
       30, 35, 45, 140,
       60, 20, 30, 30, 45, 120,
       30, 30, 45, 100,
-      // Tripping — falling
+      // Tripping x falling
       100, 10, 60, 20, 30, 40,
       // Scrambling up
       15, 15, 15, 15, 15, 15, 15, 15,
-      // Sprint — heartbeat maxed
+      // Sprint x heartbeat maxed
       25, 30, 40, 120,
       25, 30, 40, 100,
       25, 30, 40, 80,
-      // Door slam — safe!
+      // Door slam x safe!
       100, 15, 50, 200,
       // Panting
       15, 80, 12, 100, 15, 80, 12, 100,
       // Zombies banging on door
       60, 200, 50, 250, 60, 200, 50, 300,
-      // They give up — silence returns
+      // They give up x silence returns
       40, 400, 20, 500, 10, 800
     ],
-    description: "Zombie chase — detection, pursuit, escape, safe room — 55s"
+    description: "Zombie chase x detection, pursuit, escape, safe room x 55s"
   },
 
   {
@@ -976,7 +976,7 @@ export const ultraPresets: HapticPreset[] = [
       15, 50, 10, 200,
       // Plunger pull and release
       5, 10, 8, 10, 12, 10, 18, 10, 25, 10, 35, 10, 50, 5, 80,
-      // Ball launches — bouncing off bumpers
+      // Ball launches x bouncing off bumpers
       30, 30, 25, 40, 35, 25, 20, 50, 40, 20,
       // Flipper hits
       15, 30, 25, 20, 15, 40, 30, 25, 15, 35,
@@ -988,21 +988,21 @@ export const ultraPresets: HapticPreset[] = [
       8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8,
       // Multi-ball activated!
       50, 30, 40, 40, 50, 30,
-      // Chaos — multiple balls
+      // Chaos x multiple balls
       20, 10, 30, 8, 15, 12, 25, 10, 35, 8, 20, 12, 30, 8, 15, 15,
       25, 10, 20, 12, 30, 8, 25, 10, 35, 8, 20, 12, 15, 15, 25, 10,
       // Jackpot!
       100, 5, 80, 5, 100, 5, 80, 5, 100, 5, 80, 30,
       // More play
       15, 25, 25, 18, 20, 22, 30, 15, 15, 30, 25, 20,
-      // Drain — ball lost
+      // Drain x ball lost
       30, 15, 25, 18, 20, 25, 15, 40, 10, 60, 5, 100,
       // Tilt buzz
       40, 5, 40, 5, 40, 200,
       // Game over jingle
       20, 40, 25, 35, 30, 30, 35, 25, 40, 20, 50, 100, 30
     ],
-    description: "Full pinball game — launch, bumpers, multiball, jackpot — 45s"
+    description: "Full pinball game x launch, bumpers, multiball, jackpot x 45s"
   },
 
   {
@@ -1012,12 +1012,12 @@ export const ultraPresets: HapticPreset[] = [
     pattern: [
       // Airlock depressurizing
       15, 20, 12, 25, 10, 30, 8, 35, 5, 40, 3, 50, 2, 80,
-      // Airlock opening — hiss
+      // Airlock opening x hiss
       20, 10, 15, 15, 10, 20, 8, 25, 5, 40,
-      // Silence of space — magnetic boot steps
+      // Silence of space x magnetic boot steps
       2, 800,
       20, 800, 20, 800,
-      // Tether detach — floating
+      // Tether detach x floating
       10, 50, 5, 200,
       // Thruster bursts
       15, 30, 10, 200, 15, 30, 10, 200,
@@ -1035,10 +1035,10 @@ export const ultraPresets: HapticPreset[] = [
       5, 50, 8, 40, 10, 30, 15, 25, 20, 20, 25, 15, 30, 10,
       // Pressurizing
       3, 15, 5, 15, 8, 15, 10, 15, 15, 15, 20, 15, 25, 15, 30, 15,
-      // Helmet off — breathing
+      // Helmet off x breathing
       40, 100, 35, 120, 30, 150, 25, 200
     ],
-    description: "Full EVA space walk — airlock to micrometeorite to return — 50s"
+    description: "Full EVA space walk x airlock to micrometeorite to return x 50s"
   },
 
   {
@@ -1046,19 +1046,19 @@ export const ultraPresets: HapticPreset[] = [
     label: "Samurai Duel",
     category: "cinematic",
     pattern: [
-      // Wind blowing — tension
+      // Wind blowing x tension
       3, 100, 2, 120, 3, 80, 2, 150, 3, 100, 2, 130,
-      // Footstep — stance
+      // Footstep x stance
       15, 500,
       // Opponent footstep
       15, 500,
-      // Drawing blade — shing
+      // Drawing blade x shing
       5, 5, 8, 5, 12, 5, 20, 5, 35, 5, 50, 200,
       // Stare down
       2, 1000,
-      // STRIKE — clash
+      // STRIKE x clash
       100, 3, 80, 50,
-      // Recoil — reposition
+      // Recoil x reposition
       20, 100, 15, 100,
       // Rapid exchange
       80, 8, 30, 15, 80, 8, 25, 18, 80, 8, 30, 15, 80, 8, 20, 20,
@@ -1077,7 +1077,7 @@ export const ultraPresets: HapticPreset[] = [
       // Wind returns
       3, 200, 2, 300, 2, 500
     ],
-    description: "Traditional samurai duel — tension, clash, decisive blow — 50s"
+    description: "Traditional samurai duel x tension, clash, decisive blow x 50s"
   },
 
   {
@@ -1085,7 +1085,7 @@ export const ultraPresets: HapticPreset[] = [
     label: "Moonlight Sonata",
     category: "songs",
     pattern: [
-      // Triplet arpeggios — haunting
+      // Triplet arpeggios x haunting
       8, 40, 12, 40, 10, 40, 8, 40, 12, 40, 10, 40,
       8, 40, 12, 40, 10, 40, 8, 40, 12, 40, 10, 40,
       // Melody enters
@@ -1097,17 +1097,17 @@ export const ultraPresets: HapticPreset[] = [
       // Emotional peak
       45, 30, 15, 35, 12, 35, 50, 30, 15, 35, 12, 35,
       55, 28, 18, 32, 15, 32, 60, 25, 20, 30, 15, 30,
-      // Descending — melancholy
+      // Descending x melancholy
       50, 30, 15, 35, 12, 35, 40, 35, 12, 40, 10, 40,
       30, 35, 12, 40, 10, 40, 20, 40, 10, 45, 8, 45,
       // Quiet resolution
       15, 45, 10, 50, 8, 50, 12, 50, 8, 55, 8, 55,
       10, 60, 8, 60, 8, 80, 5, 100, 5, 150,
-      // Final chord — sustain and fade
+      // Final chord x sustain and fade
       30, 10, 25, 10, 20, 200,
       15, 100, 10, 150, 5, 300
     ],
-    description: "Beethoven's Moonlight Sonata first movement in vibration — 45s"
+    description: "Beethoven's Moonlight Sonata first movement in vibration x 45s"
   },
 
   {
@@ -1115,7 +1115,7 @@ export const ultraPresets: HapticPreset[] = [
     label: "Avalanche",
     category: "effects",
     pattern: [
-      // Crack — snow fracture
+      // Crack x snow fracture
       30, 5, 15, 50,
       // Silence... then rumble begins
       2, 300,
@@ -1124,7 +1124,7 @@ export const ultraPresets: HapticPreset[] = [
       20, 25, 25, 20, 30, 18, 35, 15, 40, 12, 45, 10,
       // Building force
       50, 8, 55, 8, 60, 5, 65, 5, 70, 5, 75, 5, 80, 3,
-      // Full avalanche — overwhelming
+      // Full avalanche x overwhelming
       85, 3, 90, 3, 95, 3, 100, 3, 100, 3, 100, 3, 100, 3, 100, 3,
       100, 3, 100, 3, 100, 3, 100, 3, 100, 3, 100, 3, 100, 3, 100, 3,
       100, 5, 100, 5, 100, 5, 100, 5, 100, 5, 100, 5,
@@ -1137,7 +1137,7 @@ export const ultraPresets: HapticPreset[] = [
       // Silence returns
       2, 500, 2, 1000
     ],
-    description: "Mountain avalanche — crack to full force to silence — 40s"
+    description: "Mountain avalanche x crack to full force to silence x 40s"
   },
 
   {
@@ -1145,14 +1145,14 @@ export const ultraPresets: HapticPreset[] = [
     label: "Cat Purring",
     category: "wellness",
     pattern: [
-      // Sustained purr — alternating on/off at ~25Hz
+      // Sustained purr x alternating on/off at ~25Hz
       15, 25, 15, 25, 15, 25, 15, 25, 15, 25, 15, 25, 15, 25, 15, 25,
       15, 25, 15, 25, 15, 25, 15, 25, 15, 25, 15, 25, 15, 25, 15, 25,
       15, 25, 15, 25, 15, 25, 15, 25, 15, 25, 15, 25, 15, 25, 15, 25,
-      // Purr gets deeper — contentment
+      // Purr gets deeper x contentment
       18, 22, 18, 22, 18, 22, 18, 22, 18, 22, 18, 22, 18, 22, 18, 22,
       18, 22, 18, 22, 18, 22, 18, 22, 18, 22, 18, 22, 18, 22, 18, 22,
-      // Stretch — pause — resume
+      // Stretch x pause x resume
       20, 20, 20, 20, 20, 20, 20, 20,
       3, 500,
       15, 25, 15, 25, 15, 25, 15, 25, 15, 25, 15, 25, 15, 25, 15, 25,
@@ -1163,7 +1163,7 @@ export const ultraPresets: HapticPreset[] = [
       8, 35, 8, 35, 8, 35, 8, 35,
       5, 40, 5, 40, 5, 50, 3, 60, 2, 100
     ],
-    description: "Cat purring contentedly then falling asleep — 45s"
+    description: "Cat purring contentedly then falling asleep x 45s"
   },
 
   {
@@ -1177,11 +1177,11 @@ export const ultraPresets: HapticPreset[] = [
       18, 50, 20, 45, 22, 40, 25, 35, 28, 30,
       // Full rotor speed
       30, 25, 30, 25, 30, 25, 30, 25, 30, 25, 30, 25, 30, 25, 30, 25,
-      // Liftoff — extra vibration
+      // Liftoff x extra vibration
       35, 22, 35, 22, 40, 20, 40, 20, 45, 18, 45, 18,
       // Climbing
       40, 20, 40, 20, 40, 20, 40, 20, 40, 20, 40, 20, 40, 20, 40, 20,
-      // Cruising — steady
+      // Cruising x steady
       30, 25, 30, 25, 30, 25, 30, 25, 30, 25, 30, 25, 30, 25, 30, 25,
       30, 25, 30, 25, 30, 25, 30, 25, 30, 25, 30, 25, 30, 25, 30, 25,
       // Turbulence
@@ -1190,12 +1190,12 @@ export const ultraPresets: HapticPreset[] = [
       30, 25, 30, 25, 30, 25, 30, 25, 30, 25, 30, 25, 30, 25, 30, 25,
       // Descending
       35, 22, 35, 22, 35, 22, 35, 22, 40, 20, 40, 20,
-      // Landing — heavy thud
+      // Landing x heavy thud
       50, 15, 45, 18, 40, 20, 80, 30,
       // Rotor winding down
       30, 28, 28, 30, 25, 35, 22, 40, 18, 50, 15, 60, 12, 80, 10, 100,
       8, 150, 5, 200, 3, 400
     ],
-    description: "Full helicopter ride — startup, flight, turbulence, landing — 55s"
+    description: "Full helicopter ride x startup, flight, turbulence, landing x 55s"
   },
 ];

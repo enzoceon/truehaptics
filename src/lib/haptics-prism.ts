@@ -1,8 +1,8 @@
 import type { HapticCategory, HapticPreset } from "./haptics";
 
 /**
- * PRISM COLLECTION — 456 unique haptic presets
- * 19 themes × 4 motifs × 6 intensity grades = 456 presets
+ * PRISM COLLECTION x 456 unique haptic presets
+ * 19 themes x 4 motifs x 6 intensity grades = 456 presets
  * Eclectic, adventurous, and boundary-pushing patterns.
  */
 
@@ -83,7 +83,7 @@ export const prismPresets: HapticPreset[] = themes.flatMap((theme, ti) =>
       label: `${theme.label} ${motif.label} ${grade.label}`,
       category: theme.category,
       pattern: build(motif.pattern, grade.vib, grade.gap, ti, mi),
-      description: `${motif.desc} — ${theme.desc} — ${grade.label.toLowerCase()} intensity`,
+      description: `${motif.desc} x ${theme.desc} x ${grade.label.toLowerCase()} intensity`,
     }))
   )
 );

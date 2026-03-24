@@ -1,8 +1,8 @@
 import type { HapticCategory, HapticPreset } from "./haptics";
 
 /**
- * Apex haptic presets — 500 unique, meticulously crafted patterns.
- * Generated from 10 themes × 10 motifs × 5 intensity profiles.
+ * Apex haptic presets x 500 unique, meticulously crafted patterns.
+ * Generated from 10 themes x 10 motifs x 5 intensity profiles.
  * Each motif is a distinct, hand-designed vibration sequence with narrative structure.
  */
 
@@ -243,7 +243,7 @@ export const apexPresets: HapticPreset[] = themes.flatMap((theme, ti) =>
         label: `${theme.label} ${motif.label} ${profile.label}`,
         category: theme.category,
         pattern,
-        description: `${motif.desc} — ${theme.desc} — ${profile.label.toLowerCase()} weight`,
+        description: `${motif.desc} x ${theme.desc} x ${profile.label.toLowerCase()} weight`,
       };
     })
   )

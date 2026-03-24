@@ -1,8 +1,8 @@
 import type { HapticCategory, HapticPreset } from "./haptics";
 
 /**
- * INFERNO COLLECTION — 504 unique haptic presets
- * 12 themes × 7 motifs × 6 intensity grades = 504 presets
+ * INFERNO COLLECTION x 504 unique haptic presets
+ * 12 themes x 7 motifs x 6 intensity grades = 504 presets
  * Digital, atmospheric, and retro-futuristic patterns.
  */
 
@@ -94,7 +94,7 @@ export const infernoPresets: HapticPreset[] = themes.flatMap((theme, ti) =>
       label: `${theme.label} ${motif.label} ${grade.label}`,
       category: theme.category,
       pattern: build(motif.pattern, grade.vib, grade.gap, ti, mi),
-      description: `${motif.desc} — ${theme.desc} — ${grade.label.toLowerCase()} intensity`,
+      description: `${motif.desc} x ${theme.desc} x ${grade.label.toLowerCase()} intensity`,
     }))
   )
 );
