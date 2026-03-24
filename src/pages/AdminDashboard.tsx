@@ -190,7 +190,7 @@ function OverviewTab({ user }: { user: { email?: string } }) {
           { icon: Shield, label: "Role", value: "Admin", gradient: "gradient-primary" },
           { icon: Users, label: "Account", value: user.email?.split("@")[0] || "—", gradient: "gradient-accent" },
           { icon: Bot, label: "AI Status", value: "Active", gradient: "gradient-success" },
-          { icon: Activity, label: "Presets", value: "12,000+", gradient: "gradient-warning" },
+          { icon: Activity, label: "Presets", value: "50,000", gradient: "gradient-warning" },
         ].map((card, i) => (
           <motion.div
             key={i}
@@ -241,7 +241,7 @@ function LibraryTab() {
       <div>
         <h2 className="font-heading text-lg font-bold text-foreground">Built-in Library</h2>
         <p className="text-xs text-muted-foreground mt-1">
-          {allPresets.presets.length.toLocaleString()} presets across {allPresets.categories.length} categories (read-only)
+          {allPresets.presets.length.toLocaleString()} presets across {allPresets.categories.length} categories — tap to edit
         </p>
       </div>
 
@@ -278,15 +278,7 @@ function LibraryTab() {
               {isExpanded && catPresets.length > 0 && (
                 <div className="px-3 pb-3 space-y-1 border-t border-border/50 pt-2 max-h-64 overflow-y-auto scrollbar-hide">
                   {catPresets.map((p: any, i: number) => (
-                    <div key={i} className="flex items-center justify-between py-1.5 px-2 rounded-md bg-background">
-                      <div className="min-w-0 flex-1">
-                        <p className="font-heading text-[11px] font-semibold text-foreground truncate">{p.label}</p>
-                        <p className="text-[9px] text-muted-foreground truncate">{p.description}</p>
-                      </div>
-                      <span className="text-[9px] text-muted-foreground font-heading ml-2 flex-shrink-0">
-                        {Array.isArray(p.pattern) ? p.pattern.reduce((a: number, b: number) => a + b, 0) : p.pattern}ms
-                      </span>
-                    </div>
+                    <LibraryPresetItem key={i} preset={p} />
                   ))}
                 </div>
               )}
