@@ -94,6 +94,6 @@ export const wraith_shadowPresets: HapticPreset[] = themes.flatMap((theme, ti) =
       category: theme.category,
       pattern: build(motif.pattern, grade.vib, grade.gap, ti, mi),
       description: `${motif.desc} - ${theme.desc} - ${grade.label.toLowerCase()} intensity`,
-    })))
+    }))
   )
 );
