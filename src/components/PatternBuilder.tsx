@@ -1,6 +1,7 @@
 import { useState, useCallback, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useHaptics } from "@/hooks/useHaptics";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { stopVibration } from "@/lib/haptics";
 import {
   Plus, Minus, Play, Square, RotateCcw, Copy, Check, Trash2,
@@ -26,6 +27,14 @@ const TEMPLATES = [
   { name: "Ramp Up", segments: [5, 30, 10, 30, 20, 30, 40, 30, 60] },
   { name: "SOS", segments: [20, 60, 20, 60, 20, 140, 50, 60, 50, 60, 50, 140, 20, 60, 20, 60, 20] },
   { name: "Bounce", segments: [40, 60, 30, 50, 20, 40, 10, 30, 5] },
+  { name: "Soft Pulse", segments: [25, 120, 25, 220, 25] },
+  { name: "Alarm", segments: [70, 40, 70, 40, 70, 180] },
+  { name: "Typing", segments: [10, 35, 10, 35, 10] },
+  { name: "Power Up", segments: [10, 20, 20, 20, 35, 20, 55] },
+  { name: "Incoming Call", segments: [120, 70, 120, 300, 120, 70, 120] },
+  { name: "Wave", segments: [15, 25, 25, 25, 35, 25, 45, 25, 35, 25, 25] },
+  { name: "Countdown", segments: [20, 180, 20, 180, 20, 180, 60] },
+  { name: "Drum Roll", segments: [12, 18, 12, 18, 12, 18, 12, 18, 30] },
 ];
 
 function createSegments(durations: number[]): Segment[] {
@@ -36,6 +45,7 @@ const MAX_DURATION = 10000;
 
 export default function PatternBuilder() {
   const { trigger } = useHaptics();
+  const isMobile = useIsMobile();
   const [segments, setSegments] = useState<Segment[]>(() =>
     createSegments([20, 30, 20])
   );
@@ -55,6 +65,7 @@ export default function PatternBuilder() {
   const segmentTimeoutRefs = useRef<ReturnType<typeof setTimeout>[]>([]);
   const stoppedRef = useRef(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const templatesPanelRef = useRef<HTMLDivElement>(null);
 
   const clearPlaybackTimers = useCallback(() => {
     if (playTimeoutRef.current) {
@@ -78,6 +89,20 @@ export default function PatternBuilder() {
       stopVibration();
     };
   }, [clearPlaybackTimers]);
+
+  useEffect(() => {
+    if (!showTemplates) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target as Node | null;
+      if (templatesPanelRef.current && target && !templatesPanelRef.current.contains(target)) {
+        setShowTemplates(false);
+      }
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => document.removeEventListener("pointerdown", handlePointerDown);
+  }, [showTemplates]);
 
   const addSegment = () => {
     trigger("click");
@@ -357,7 +382,7 @@ export default function PatternBuilder() {
       />
 
       {/* Title row with Templates + Upload buttons */}
-      <div className="flex items-center justify-between gap-2">
+      <div ref={templatesPanelRef} className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <button
             onClick={() => { setShowTemplates(!showTemplates); trigger("click"); }}
@@ -379,9 +404,11 @@ export default function PatternBuilder() {
           </motion.button>
         </div>
         <div className="flex gap-2">
-          <button onClick={randomize} className="w-8 h-8 rounded-lg bg-secondary flex items-center justify-center hover:bg-secondary/80 transition-colors">
-            <Shuffle className="w-3.5 h-3.5 text-muted-foreground" />
-          </button>
+          {!isMobile && (
+            <button onClick={randomize} className="w-8 h-8 rounded-lg bg-secondary flex items-center justify-center hover:bg-secondary/80 transition-colors">
+              <Shuffle className="w-3.5 h-3.5 text-muted-foreground" />
+            </button>
+          )}
           <button
             onClick={() => { setSegmentsExpanded(!segmentsExpanded); trigger("click"); }}
             className="w-8 h-8 rounded-lg bg-secondary flex items-center justify-center hover:bg-secondary/80 transition-colors"
@@ -404,7 +431,7 @@ export default function PatternBuilder() {
             className="overflow-hidden"
           >
             <p className="text-xs text-muted-foreground mb-2 font-heading">Choose a template to load a preset pattern:</p>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid max-h-[212px] grid-cols-2 gap-2 overflow-y-auto pr-1 scrollbar-thin">
               {TEMPLATES.map((t) => (
                 <motion.button
                   key={t.name}
@@ -431,7 +458,7 @@ export default function PatternBuilder() {
         <div className="relative mt-2 pt-2">
           <div
             className={`flex flex-wrap gap-2 items-center transition-all duration-300 p-1 ${
-              !segmentsExpanded && segments.length > 4 ? "max-h-[130px] overflow-hidden" : "max-h-none"
+              !segmentsExpanded && segments.length > 4 ? "max-h-[130px] overflow-y-auto overscroll-contain pr-1 scrollbar-thin" : "max-h-none overflow-visible"
             }`}
           >
             {segments.map((seg, i) => (

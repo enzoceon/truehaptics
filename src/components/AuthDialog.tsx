@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -115,8 +115,8 @@ function OtpVerificationForm({
             setOtp(val);
           }}
           onKeyDown={(e) => e.key === "Enter" && handleVerify()}
-          placeholder="Enter code"
-          className={`text-center text-2xl tracking-[0.4em] font-heading font-bold w-full max-w-[240px] h-14 ${
+          placeholder="Code"
+          className={`text-center text-xl tracking-[0.24em] font-heading font-semibold w-full max-w-[188px] h-12 rounded-xl placeholder:tracking-normal placeholder:text-sm placeholder:font-medium ${
             isInvalid ? "border-destructive ring-2 ring-destructive/30 animate-shake" : ""
           }`}
           autoFocus
@@ -299,6 +299,7 @@ export function AuthDialog({ open, onOpenChange }: AuthDialogProps) {
         <DrawerContent className="px-6 pb-8">
           <DrawerHeader className="text-left px-0">
             <DrawerTitle className="sr-only">Login</DrawerTitle>
+            <DrawerDescription className="sr-only">Sign in with Google or email OTP.</DrawerDescription>
           </DrawerHeader>
           <AuthForm onSuccess={handleSuccess} />
         </DrawerContent>
@@ -311,6 +312,7 @@ export function AuthDialog({ open, onOpenChange }: AuthDialogProps) {
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="sr-only">Login</DialogTitle>
+          <DialogDescription className="sr-only">Sign in with Google or email OTP.</DialogDescription>
         </DialogHeader>
         <AuthForm onSuccess={handleSuccess} />
       </DialogContent>
