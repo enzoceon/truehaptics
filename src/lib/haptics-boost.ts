@@ -1,7 +1,7 @@
 import type { HapticCategory, HapticPreset } from "./haptics";
 
 /**
- * BOOST COLLECTION — 499 additional presets spread across 22 original categories.
+ * BOOST COLLECTION x 499 additional presets spread across 22 original categories.
  * Each category gets ~22-23 unique presets generated from category-specific motifs
  * with intensity variations applied procedurally.
  */
@@ -188,10 +188,10 @@ const cats: CatDef[] = [
   {
     category: "emoji", slug: "emoji", label: "Emoji",
     motifs: [
-      { slug: "confetti", label: "🎊 Confetti", desc: "confetti celebration burst", pattern: [3, 8, 5, 8, 3, 8, 5, 8, 8, 8, 3, 8, 5, 8, 12] },
-      { slug: "sparkle-eyes", label: "🤩 Sparkle Eyes", desc: "star-struck sparkle", pattern: [5, 15, 8, 15, 12, 20, 15, 15, 12, 15, 8] },
-      { slug: "mind-spiral", label: "🌀 Spiral", desc: "spiraling dizzy motion", pattern: [8, 12, 10, 12, 12, 12, 15, 12, 18, 12, 22, 12, 18] },
-      { slug: "rainbow-arc", label: "🌈 Rainbow", desc: "rainbow appearing across sky", pattern: [5, 15, 8, 15, 12, 15, 16, 15, 20, 15, 16, 15, 12, 15, 8] },
+      { slug: "confetti", label: "x Confetti", desc: "confetti celebration burst", pattern: [3, 8, 5, 8, 3, 8, 5, 8, 8, 8, 3, 8, 5, 8, 12] },
+      { slug: "sparkle-eyes", label: "x Sparkle Eyes", desc: "star-struck sparkle", pattern: [5, 15, 8, 15, 12, 20, 15, 15, 12, 15, 8] },
+      { slug: "mind-spiral", label: "x Spiral", desc: "spiraling dizzy motion", pattern: [8, 12, 10, 12, 12, 12, 15, 12, 18, 12, 22, 12, 18] },
+      { slug: "rainbow-arc", label: "x Rainbow", desc: "rainbow appearing across sky", pattern: [5, 15, 8, 15, 12, 15, 16, 15, 20, 15, 16, 15, 12, 15, 8] },
     ],
   },
   {
@@ -214,7 +214,7 @@ const cats: CatDef[] = [
   },
 ];
 
-// Intensity profiles — 6 levels for good variety
+// Intensity profiles x 6 levels for good variety
 const profiles = [
   { slug: "xs", label: "XS", scale: 0.7 },
   { slug: "sm", label: "SM", scale: 0.85 },
@@ -224,7 +224,7 @@ const profiles = [
   { slug: "xxl", label: "XXL", scale: 2.2 },
 ];
 
-// 22 categories × 4 motifs × 6 profiles = 528 possible. We take exactly 499.
+// 22 categories x 4 motifs x 6 profiles = 528 possible. We take exactly 499.
 
 const clamp = (v: number) => Math.max(2, Math.min(2000, Math.round(v)));
 
@@ -250,7 +250,7 @@ for (let ci = 0; ci < cats.length; ci++) {
         label: `${cat.label} ${motif.label} ${profile.label}`,
         category: cat.category,
         pattern,
-        description: `${motif.desc} — ${profile.label.toLowerCase()} intensity`,
+        description: `${motif.desc} x ${profile.label.toLowerCase()} intensity`,
       });
     }
   }

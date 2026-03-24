@@ -8,7 +8,7 @@ const themes: T[] = [
   { category: "cartography", slug: "contour", label: "Contour", desc: "elevation contour line tracing" },
   { category: "cartography", slug: "legend-key", label: "Legend Key", desc: "map legend symbol activation" },
   { category: "topology", slug: "manifold", label: "Manifold", desc: "surface bending in n-dimensions" },
-  { category: "topology", slug: "mobius", label: "Möbius", desc: "single-sided surface traversal" },
+  { category: "topology", slug: "mobius", label: "Mxbius", desc: "single-sided surface traversal" },
   { category: "meridian_map", slug: "prime-line", label: "Prime Line", desc: "prime meridian zero longitude" },
   { category: "meridian_map", slug: "date-line", label: "Date Line", desc: "international date line crossing" },
   { category: "latitude_zone", slug: "equator", label: "Equator", desc: "zero latitude circumnavigation" },
@@ -52,7 +52,7 @@ export const atlasPresets: HapticPreset[] = themes.flatMap((theme, ti) =>
       label: `${theme.label} ${motif.label} ${grade.label}`,
       category: theme.category,
       pattern: build(motif.pattern, grade.vib, grade.gap, ti, mi),
-      description: `${motif.desc} — ${theme.desc} — ${grade.label.toLowerCase()} intensity`,
+      description: `${motif.desc} x ${theme.desc} x ${grade.label.toLowerCase()} intensity`,
     }))
   )
 );

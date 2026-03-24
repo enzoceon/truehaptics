@@ -1,8 +1,8 @@
 import type { HapticCategory, HapticPreset } from "./haptics";
 
 /**
- * ZENITH COLLECTION — 504 unique haptic presets
- * 12 themes × 7 motifs × 6 intensity grades = 504 presets
+ * ZENITH COLLECTION x 504 unique haptic presets
+ * 12 themes x 7 motifs x 6 intensity grades = 504 presets
  * Cinematic, narrative-driven patterns with extraordinary depth.
  */
 
@@ -35,7 +35,7 @@ const motifs: Motif[] = [
       8, 40, 10, 35, 12, 30, 15, 25, 18, 22, 22, 18,
       // Spiral tightening
       28, 14, 32, 12, 38, 10, 44, 8, 50, 6, 58, 5, 65, 4,
-      // Eye of the storm — silence
+      // Eye of the storm x silence
       3, 100,
       // Violent release
       120, 3, 100, 4, 130, 3, 110, 4, 140, 3, 120, 5,
@@ -67,7 +67,7 @@ const motifs: Motif[] = [
     pattern: [
       // Footsteps entering
       12, 40, 12, 40, 12, 40, 12, 45, 12, 50,
-      // Space awareness — echoes
+      // Space awareness x echoes
       8, 80, 5, 60, 3, 90, 5, 70,
       // Bell toll 1
       80, 5, 40, 60, 20, 80,
@@ -90,7 +90,7 @@ const motifs: Motif[] = [
       5, 25, 3, 30, 6, 20, 4, 28, 8, 18, 5, 25,
       // Wind building
       12, 12, 10, 15, 15, 10, 12, 12, 18, 8, 15, 10, 22, 7,
-      // Full storm — chaotic
+      // Full storm x chaotic
       25, 5, 18, 6, 30, 4, 20, 5, 35, 3, 22, 5, 28, 4, 38, 3, 25, 5,
       // Peak fury
       45, 3, 30, 3, 50, 3, 35, 3, 55, 3, 40, 3, 50, 3,
@@ -134,11 +134,11 @@ const motifs: Motif[] = [
       15, 20, 20, 15, 18, 18, 25, 12, 22, 15,
       // Full slide
       35, 8, 40, 6, 50, 5, 55, 4, 65, 4, 75, 3, 85, 3, 95, 3, 105, 3,
-      // Massive impact — valley floor
+      // Massive impact x valley floor
       140, 4, 120, 5, 140, 3, 110, 5, 130, 4,
       // Snow settling
       60, 15, 40, 25, 25, 35, 15, 50, 8, 70, 4, 100,
-      // Buried — muffled
+      // Buried x muffled
       3, 80, 2, 100, 3, 80, 2, 120,
     ],
   },
@@ -153,11 +153,11 @@ const motifs: Motif[] = [
       8, 15, 10, 12, 14, 10, 18, 8, 24, 6, 32, 5, 42, 4,
       // IGNITION
       80, 3, 90, 3, 100, 3, 110, 3, 120, 3, 130, 3,
-      // Full thrust — sustained
+      // Full thrust x sustained
       140, 5, 130, 3, 140, 4, 135, 3, 140, 4, 130, 4,
       // Max-Q vibration
       100, 3, 110, 3, 100, 3, 105, 3, 100, 3,
-      // Engine cutoff — orbit achieved
+      // Engine cutoff x orbit achieved
       80, 8, 55, 15, 35, 25, 20, 40, 10, 60, 5, 100, 2, 200,
     ],
   },
@@ -187,7 +187,7 @@ export const zenithPresets: HapticPreset[] = themes.flatMap((theme, ti) =>
       label: `${theme.label} ${motif.label} ${grade.label}`,
       category: theme.category,
       pattern: build(motif.pattern, grade.vib, grade.gap, ti, mi),
-      description: `${motif.desc} — ${theme.desc} — ${grade.label.toLowerCase()} intensity`,
+      description: `${motif.desc} x ${theme.desc} x ${grade.label.toLowerCase()} intensity`,
     }))
   )
 );

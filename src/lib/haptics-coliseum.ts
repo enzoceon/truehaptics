@@ -21,15 +21,15 @@ const motifs: M[] = [
   {
     slug: "col-net-throw", label: "Net & Trident", desc: "retiarius casting net then striking with trident",
     pattern: [
-      // Circling — light footwork
+      // Circling x light footwork
       8, 18, 10, 15, 8, 20, 12, 14, 10, 16, 8, 20,
-      // Net spinning — building momentum
+      // Net spinning x building momentum
       5, 10, 8, 8, 10, 6, 12, 5, 15, 4, 18, 3, 20, 3,
-      // NET CAST — spreading through air
+      // NET CAST x spreading through air
       25, 2, 20, 3, 22, 2, 18, 4, 15, 5, 12, 6,
-      // Entanglement — prey caught
+      // Entanglement x prey caught
       30, 3, 25, 4, 35, 2, 28, 3, 32, 3,
-      // Trident strikes — triple point
+      // Trident strikes x triple point
       50, 5, 40, 8, 55, 4, 45, 6, 60, 3, 50, 5,
       // Victim struggling
       20, 5, 25, 4, 18, 6, 28, 3, 22, 5, 30, 3,
@@ -42,23 +42,23 @@ const motifs: M[] = [
   {
     slug: "col-chariot-race", label: "Chariot Race", desc: "seven-lap death race around the spina",
     pattern: [
-      // Gates opening — spring-loaded
+      // Gates opening x spring-loaded
       40, 3, 30, 5, 35, 4,
-      // Explosive start — four horses lunging
+      // Explosive start x four horses lunging
       25, 4, 28, 3, 30, 3, 33, 3, 35, 2, 38, 2, 40, 2,
-      // First turn — wheels screaming
+      // First turn x wheels screaming
       45, 3, 35, 4, 50, 2, 40, 3,
-      // Straightaway — full gallop rhythm
+      // Straightaway x full gallop rhythm
       20, 5, 20, 5, 22, 4, 22, 4, 24, 4, 24, 4, 26, 3, 26, 3,
-      // Rival ramming — wheel to wheel
+      // Rival ramming x wheel to wheel
       40, 2, 50, 2, 35, 3, 45, 2, 55, 2,
-      // Crash — chariot disintegrating
+      // Crash x chariot disintegrating
       80, 2, 60, 3, 70, 2, 50, 4, 40, 5,
       // Dodging wreckage
       30, 3, 20, 4, 35, 2, 25, 3, 30, 3,
-      // Final lap — sprint finish
+      // Final lap x sprint finish
       28, 3, 30, 2, 32, 2, 35, 2, 38, 2, 40, 2, 42, 2, 45, 2,
-      // Crossing finish line — victory
+      // Crossing finish line x victory
       55, 3, 50, 4, 45, 5, 40, 6, 35, 8,
       // Crowd eruption
       30, 4, 35, 3, 40, 2, 45, 2, 40, 3, 35, 4, 30, 5, 25, 8, 15, 15,
@@ -67,48 +67,48 @@ const motifs: M[] = [
   {
     slug: "col-shield-wall", label: "Shield Wall", desc: "legionary testudo formation under missile barrage",
     pattern: [
-      // Formation command — centurion shouting
+      // Formation command x centurion shouting
       30, 15, 35, 12,
-      // Shields locking — interlocking wall
+      // Shields locking x interlocking wall
       20, 8, 22, 8, 20, 8, 25, 6, 22, 8, 25, 6, 28, 5,
       // Overhead shields raising
       15, 10, 18, 8, 20, 6, 22, 5, 25, 4,
-      // Arrow volley hitting shields — rain of steel
+      // Arrow volley hitting shields x rain of steel
       10, 3, 12, 3, 8, 4, 15, 2, 10, 3, 12, 3, 8, 4, 15, 2, 10, 3,
-      // Second volley — heavier
+      // Second volley x heavier
       15, 2, 18, 2, 12, 3, 20, 2, 15, 2, 18, 2, 12, 3, 20, 2,
-      // Rock bombardment — catapult stones
+      // Rock bombardment x catapult stones
       50, 5, 40, 8, 55, 4, 45, 6,
-      // Advancing under fire — step by step
+      // Advancing under fire x step by step
       20, 15, 20, 15, 22, 14, 22, 14, 25, 12, 25, 12,
-      // Reaching enemy — formation breaking into charge
+      // Reaching enemy x formation breaking into charge
       30, 8, 35, 6, 40, 4, 45, 3, 50, 2, 55, 2, 60, 2,
-      // Melee — shield punching, gladius thrusting
+      // Melee x shield punching, gladius thrusting
       35, 3, 40, 2, 30, 4, 45, 2, 35, 3, 50, 2, 30, 4,
-      // Victory — formation reforms
+      // Victory x formation reforms
       25, 10, 20, 12, 25, 10, 20, 15, 15, 20,
     ],
   },
   {
     slug: "col-beast-hunt", label: "Beast Hunt", desc: "wild animal hunt spectacle in packed arena",
     pattern: [
-      // Trap doors opening — animals released
+      // Trap doors opening x animals released
       20, 10, 25, 8, 20, 12, 28, 6,
-      // Lion roar — deep vibration
+      // Lion roar x deep vibration
       40, 5, 50, 4, 60, 3, 50, 5, 40, 8,
-      // Beast charging — raw power
+      // Beast charging x raw power
       25, 5, 28, 4, 30, 3, 32, 3, 35, 2, 38, 2, 40, 2,
-      // Hunter dodging — acrobatic escape
+      // Hunter dodging x acrobatic escape
       15, 3, 20, 4, 10, 5, 25, 3, 12, 4,
-      // Spear throw — javelin flying
+      // Spear throw x javelin flying
       10, 8, 18, 5, 30, 3, 45, 2,
-      // Hit — beast wounded
+      // Hit x beast wounded
       60, 3, 45, 5, 50, 4, 40, 6,
-      // Beast frenzy — wounded rage
+      // Beast frenzy x wounded rage
       35, 2, 40, 2, 30, 3, 45, 2, 35, 2, 50, 2, 30, 3,
       // Final confrontation
       55, 2, 50, 3, 60, 2, 48, 3, 65, 2, 45, 4,
-      // Kill — crowd cheers
+      // Kill x crowd cheers
       80, 2, 60, 4, 70, 3, 50, 5,
       // Dragging body from arena
       25, 15, 20, 18, 15, 22, 10, 30, 8, 40,
@@ -117,46 +117,46 @@ const motifs: M[] = [
   {
     slug: "col-naval-battle", label: "Naumachia", desc: "flooded arena naval battle with real warships",
     pattern: [
-      // Arena flooding — water rushing in
+      // Arena flooding x water rushing in
       10, 10, 12, 8, 15, 6, 18, 5, 22, 4, 25, 3, 28, 3,
-      // Ships entering — oars splashing
+      // Ships entering x oars splashing
       15, 12, 15, 12, 18, 10, 18, 10, 20, 8, 20, 8,
-      // Ram approach — building speed
+      // Ram approach x building speed
       22, 8, 25, 6, 28, 5, 30, 4, 32, 3, 35, 3,
-      // RAM IMPACT — hull splintering
+      // RAM IMPACT x hull splintering
       80, 2, 60, 3, 75, 2, 55, 4, 70, 3,
-      // Boarding action — grappling hooks
+      // Boarding action x grappling hooks
       20, 5, 30, 4, 25, 5, 35, 3, 28, 4,
-      // Deck combat — sword clashing
+      // Deck combat x sword clashing
       35, 3, 30, 4, 40, 2, 35, 3, 45, 2, 30, 4,
-      // Ship sinking — timbers cracking
+      // Ship sinking x timbers cracking
       50, 4, 40, 6, 45, 5, 35, 8, 30, 10,
-      // Swimmers drowning — armor dragging down
+      // Swimmers drowning x armor dragging down
       15, 10, 12, 12, 10, 15, 8, 18, 5, 25,
-      // Victory ship — triumphant
+      // Victory ship x triumphant
       30, 8, 35, 6, 40, 5, 45, 4, 50, 3,
-      // Water draining — spectacle ends
+      // Water draining x spectacle ends
       20, 12, 15, 15, 12, 20, 8, 28, 5, 40,
     ],
   },
   {
     slug: "col-execution", label: "Damnatio", desc: "condemned prisoners facing elaborate execution",
     pattern: [
-      // Prisoner march — chains clanking
+      // Prisoner march x chains clanking
       10, 15, 8, 18, 10, 15, 12, 12, 10, 15, 8, 18,
-      // Crowd jeering — hostile energy
+      // Crowd jeering x hostile energy
       15, 5, 18, 4, 20, 3, 22, 3, 18, 5, 15, 6,
-      // Mechanism activating — elaborate trap
+      // Mechanism activating x elaborate trap
       8, 10, 10, 8, 12, 6, 15, 5, 18, 4, 22, 3,
-      // Dramatic pause — emperor's signal
+      // Dramatic pause x emperor's signal
       5, 50, 3, 60,
-      // Execution device — swift and brutal
+      // Execution device x swift and brutal
       60, 2, 50, 3, 70, 2, 45, 4,
       // Aftermath vibration
       30, 8, 25, 10, 20, 12, 15, 18, 10, 25,
-      // Next condemned — cycle repeating
+      // Next condemned x cycle repeating
       10, 15, 8, 18, 10, 15, 12, 12,
-      // Crowd reaction — mixed emotions
+      // Crowd reaction x mixed emotions
       20, 8, 15, 10, 25, 6, 18, 8, 22, 7,
       // Final ceremony
       30, 15, 25, 18, 20, 22, 15, 30, 10, 40,
@@ -165,96 +165,96 @@ const motifs: M[] = [
   {
     slug: "col-triumph", label: "Triumph Parade", desc: "victorious general's parade through Rome",
     pattern: [
-      // Trumpets announcing — brass fanfare
+      // Trumpets announcing x brass fanfare
       25, 20, 30, 18, 35, 15, 40, 12, 45, 10,
-      // Legions marching — synchronized steps
+      // Legions marching x synchronized steps
       18, 12, 18, 12, 20, 10, 20, 10, 22, 8, 22, 8, 25, 6,
-      // War spoils on wagons — treasure rattling
+      // War spoils on wagons x treasure rattling
       10, 8, 12, 6, 15, 5, 10, 8, 14, 6, 18, 4,
-      // Prisoners in chains — shuffling
+      // Prisoners in chains x shuffling
       8, 15, 8, 15, 8, 15, 10, 12, 10, 12, 10, 12,
-      // General's chariot — gold wheels on stone
+      // General's chariot x gold wheels on stone
       22, 10, 25, 8, 22, 12, 28, 6, 25, 8, 30, 5,
-      // Crowd throwing flowers — joyous celebration
+      // Crowd throwing flowers x joyous celebration
       5, 5, 8, 4, 5, 6, 10, 3, 8, 4, 12, 3, 10, 4,
-      // Temple of Jupiter — ascending steps
+      // Temple of Jupiter x ascending steps
       15, 20, 15, 18, 15, 16, 15, 14, 15, 12, 15, 10,
-      // Sacrifice at altar — bull
+      // Sacrifice at altar x bull
       40, 5, 35, 8, 45, 4, 38, 6, 50, 3,
-      // Gods appeased — thunder sign
+      // Gods appeased x thunder sign
       60, 3, 50, 5, 55, 4, 45, 6, 40, 8,
-      // Feast begins — entire city celebrating
+      // Feast begins x entire city celebrating
       20, 8, 25, 6, 30, 5, 28, 6, 22, 8, 18, 10, 12, 15,
     ],
   },
   {
     slug: "col-volcano-pompeii", label: "Vesuvius", desc: "eruption of Vesuvius burying Pompeii",
     pattern: [
-      // Normal day — city sounds
+      // Normal day x city sounds
       8, 15, 10, 12, 8, 18, 12, 10, 10, 14,
-      // First tremors — something wrong
+      // First tremors x something wrong
       15, 8, 12, 10, 18, 6, 14, 8, 20, 5,
-      // Column of smoke — eruption begins
+      // Column of smoke x eruption begins
       25, 5, 30, 4, 35, 3, 40, 3, 45, 2, 50, 2, 55, 2,
-      // Pumice rain — stones falling from sky
+      // Pumice rain x stones falling from sky
       15, 3, 18, 3, 20, 2, 15, 4, 22, 2, 18, 3, 25, 2,
-      // Pyroclastic surge — wall of death
+      // Pyroclastic surge x wall of death
       60, 2, 70, 2, 80, 2, 90, 2, 100, 2, 110, 2,
-      // Everything buried — instant preservation
+      // Everything buried x instant preservation
       120, 2, 100, 3, 110, 2, 90, 3, 80, 4,
-      // Falling roofs — buildings collapsing
+      // Falling roofs x buildings collapsing
       50, 3, 40, 5, 55, 3, 38, 5, 45, 4,
-      // Silence — entire city gone
+      // Silence x entire city gone
       20, 20, 15, 30, 10, 40, 5, 60, 3, 100,
-      // Ash settling — centuries of sleep
+      // Ash settling x centuries of sleep
       2, 150, 2, 200, 2, 300,
     ],
   },
   {
     slug: "col-spartacus", label: "Spartacus Revolt", desc: "gladiator uprising breaking free from bondage",
     pattern: [
-      // Chains breaking — freedom
+      // Chains breaking x freedom
       40, 3, 30, 5, 45, 2, 35, 4, 50, 2,
-      // Guards overwhelmed — surprise attack
+      // Guards overwhelmed x surprise attack
       35, 3, 40, 2, 30, 4, 45, 2, 38, 3,
       // Arming with gladiator weapons
       20, 8, 25, 6, 22, 8, 28, 5, 25, 6,
-      // Breaking out of ludus — gate smashing
+      // Breaking out of ludus x gate smashing
       60, 2, 50, 3, 55, 3, 45, 4, 50, 3,
-      // Running through streets — bare feet on stone
+      // Running through streets x bare feet on stone
       15, 5, 15, 5, 18, 4, 18, 4, 20, 3, 20, 3,
-      // Slave army growing — thousands joining
+      // Slave army growing x thousands joining
       10, 10, 12, 8, 15, 6, 18, 5, 22, 4, 25, 3, 30, 2,
-      // Battle with legions — outnumbered but fierce
+      // Battle with legions x outnumbered but fierce
       35, 3, 40, 2, 30, 4, 45, 2, 35, 3, 50, 2, 38, 3,
       // Victory after victory
       50, 3, 45, 4, 55, 2, 48, 3, 60, 2, 52, 3,
-      // Final battle — Crassus's legions
+      // Final battle x Crassus's legions
       40, 2, 50, 2, 35, 3, 55, 2, 40, 2, 60, 2, 35, 3,
-      // Defeat — crucifixion road
+      // Defeat x crucifixion road
       30, 10, 25, 15, 20, 20, 15, 30, 10, 40, 5, 60, 3, 100,
     ],
   },
   {
     slug: "col-arena-flood", label: "Arena Flood", desc: "coliseum flooding mechanism for sea battles",
     pattern: [
-      // Sluice gates opening — underground channels
+      // Sluice gates opening x underground channels
       12, 15, 15, 12, 18, 10, 22, 8, 25, 6,
       // Water rushing through hypogeum
       20, 5, 25, 4, 30, 3, 28, 4, 32, 3, 35, 2,
-      // Arena floor flooding — rising water level
+      // Arena floor flooding x rising water level
       15, 10, 18, 8, 20, 6, 22, 5, 25, 4, 28, 3,
-      // Ships lowered in — crane mechanisms
+      // Ships lowered in x crane mechanisms
       30, 8, 25, 10, 32, 6, 28, 8, 35, 5,
       // Water reaching battle depth
       18, 8, 20, 6, 18, 8, 22, 5, 20, 6, 18, 8,
-      // Battle commencing — oars and rams
+      // Battle commencing x oars and rams
       25, 4, 30, 3, 28, 4, 32, 3, 35, 2, 30, 3,
-      // Ship collision — dramatic impact
+      // Ship collision x dramatic impact
       60, 2, 50, 3, 55, 3, 45, 4,
       // Swimmers and fighters in water
       18, 5, 22, 4, 15, 6, 25, 3, 20, 5,
-      // Draining — spectacle complete
+      // Draining x spectacle complete
       20, 10, 15, 12, 12, 15, 10, 18, 8, 22, 5, 30, 3, 40,
     ],
   },
@@ -282,7 +282,7 @@ export const coliseumPresets: HapticPreset[] = themes.flatMap((theme, ti) =>
       label: `${theme.label} ${motif.label} ${grade.label}`,
       category: theme.category,
       pattern: build(motif.pattern, grade.vib, grade.gap, ti, mi),
-      description: `${motif.desc} — ${theme.desc} — ${grade.label.toLowerCase()} intensity`,
+      description: `${motif.desc} x ${theme.desc} x ${grade.label.toLowerCase()} intensity`,
     }))
   )
 );

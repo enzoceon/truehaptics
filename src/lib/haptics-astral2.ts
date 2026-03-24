@@ -63,7 +63,7 @@ export const astral2Presets: HapticPreset[] = themes.flatMap((t, ti) =>
       label: `${t.label} ${m.label} ${g.label}`,
       category: t.category,
       pattern: sc(m.pattern, g.scale + ti * 0.017 + mi * 0.005),
-      description: `${m.desc} — ${t.desc}`,
+      description: `${m.desc} x ${t.desc}`,
     }))
   )
 );

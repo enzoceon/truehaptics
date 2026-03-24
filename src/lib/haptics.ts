@@ -103,6 +103,69 @@ import { crystalCavePresets } from "./haptics-crystalcave";
 import { voidWalkerPresets } from "./haptics-voidwalker";
 import { emberStormPresets } from "./haptics-emberstorm";
 import { pulseNexusPresets } from "./haptics-pulsenexus";
+import { avalanche_peakPresets } from "./haptics-avalanchepeak";
+import { solar_windPresets } from "./haptics-solarwind";
+import { volcanic_ashPresets } from "./haptics-volcanicash";
+import { deep_reefPresets } from "./haptics-deepreef";
+import { thunder_valleyPresets } from "./haptics-thundervalley";
+import { iron_forgePresets } from "./haptics-ironforge";
+import { phantom_realmPresets } from "./haptics-phantomrealm";
+import { crystal_matrixPresets } from "./haptics-crystalmatrix";
+import { samurai_steelPresets } from "./haptics-samuraisteel";
+import { ocean_currentPresets } from "./haptics-oceancurrent";
+import { quantum_fieldPresets } from "./haptics-quantumfield";
+import { arctic_stormPresets } from "./haptics-arcticstorm";
+import { jungle_canopyPresets } from "./haptics-junglecanopy";
+import { steampunk_enginePresets } from "./haptics-steampunkengine";
+import { desert_miragePresets } from "./haptics-desertmirage";
+import { cyberpunk_wirePresets } from "./haptics-cyberpunkwire";
+import { tribal_drumPresets } from "./haptics-tribaldrum";
+import { gothic_cathedralPresets } from "./haptics-gothiccathedral";
+import { viking_raidPresets } from "./haptics-vikingraid";
+import { pixel_arcadePresets } from "./haptics-pixelarcade";
+import { synthwave_drivePresets } from "./haptics-synthwavedrive";
+import { monsoon_seasonPresets } from "./haptics-monsoonseason";
+import { nebula_birthPresets } from "./haptics-nebulabirth";
+import { cosmos_driftPresets } from "./haptics-cosmosdrift";
+import { hologram_gridPresets } from "./haptics-hologramgrid";
+import { meridian_flowPresets } from "./haptics-meridianflow";
+import { chrome_enginePresets } from "./haptics-chromeengine";
+import { ember_glowPresets } from "./haptics-emberglow";
+import { silk_wavePresets } from "./haptics-silkwave";
+import { dragon_scalePresets } from "./haptics-dragonscale";
+import { pirate_seaPresets } from "./haptics-piratesea";
+import { typhoon_eyePresets } from "./haptics-typhooneye";
+import { cipher_codePresets } from "./haptics-ciphercode";
+import { wraith_shadowPresets } from "./haptics-wraithshadow";
+import { origami_foldPresets } from "./haptics-origamifold";
+import { magnet_fieldPresets } from "./haptics-magnetfield";
+import { safari_plainsPresets } from "./haptics-safariplains";
+import { spectrum_lightPresets } from "./haptics-spectrumlight";
+import { matrix_codePresets } from "./haptics-matrixcode";
+import { blueprint_archPresets } from "./haptics-blueprintarch";
+import { voltage_surgePresets } from "./haptics-voltagesurge";
+import { velocity_rushPresets } from "./haptics-velocityrush";
+import { aurora_borealisPresets } from "./haptics-auroraborealis";
+import { mercury_flowPresets } from "./haptics-mercuryflow";
+import { glacier_corePresets } from "./haptics-glaciercore";
+import { labyrinth_mazePresets } from "./haptics-labyrinthmaze";
+import { kinetic_artPresets } from "./haptics-kineticart";
+import { fractal_geoPresets } from "./haptics-fractalgeo";
+import { textile_weavePresets } from "./haptics-textileweave";
+import { sonar_depthPresets } from "./haptics-sonardepth";
+import { calligraphy_inkPresets } from "./haptics-calligraphyink";
+import { mosaic_tilePresets } from "./haptics-mosaictile";
+import { pendulum_clockPresets } from "./haptics-pendulumclock";
+import { storm_chasePresets } from "./haptics-stormchase";
+import { sacred_spacePresets } from "./haptics-sacredspace";
+import { river_deltaPresets } from "./haptics-riverdelta";
+import { mirage_heatPresets } from "./haptics-mirageheat";
+import { volcanic_glassPresets } from "./haptics-volcanicglass";
+import { spectral_hauntPresets } from "./haptics-spectralhaunt";
+import { tesla_labPresets } from "./haptics-teslalab";
+import { dream_logicPresets } from "./haptics-dreamlogic";
+import { celestial_choirPresets } from "./haptics-celestialchoir";
+import { geography_mapPresets } from "./haptics-geographymap";
 
 export type HapticCategory =
   | "basic"
@@ -382,7 +445,70 @@ export type HapticCategory =
   | "crystal_cave"
   | "void_walker"
   | "ember_storm"
-  | "pulse_nexus";
+  | "pulse_nexus"
+  | "arctic_storm_cat"
+  | "aurora_borealis_cat"
+  | "avalanche_peak"
+  | "blueprint_arch_cat"
+  | "calligraphy_ink_cat"
+  | "celestial_choir_cat"
+  | "chrome_engine_cat"
+  | "cipher_code_cat"
+  | "cosmos_drift_cat"
+  | "crystal_matrix_cat"
+  | "cyberpunk_wire_cat"
+  | "deep_reef"
+  | "desert_mirage_cat"
+  | "dragon_scale_cat"
+  | "dream_logic_cat"
+  | "ember_glow_cat"
+  | "fractal_geo_cat"
+  | "geography_map_cat"
+  | "glacier_core_cat"
+  | "gothic_cathedral_cat"
+  | "hologram_grid_cat"
+  | "iron_forge_cat"
+  | "jungle_canopy_cat"
+  | "kinetic_art_cat"
+  | "labyrinth_maze_cat"
+  | "magnet_field_cat"
+  | "matrix_code_cat"
+  | "mercury_flow_cat"
+  | "meridian_flow_cat"
+  | "mirage_heat_cat"
+  | "monsoon_season_cat"
+  | "mosaic_tile_cat"
+  | "nebula_birth_cat"
+  | "ocean_current_cat"
+  | "origami_fold_cat"
+  | "pendulum_clock_cat"
+  | "phantom_realm_cat"
+  | "pirate_sea_cat"
+  | "pixel_arcade_cat"
+  | "quantum_field_cat"
+  | "river_delta_cat"
+  | "sacred_space_cat"
+  | "safari_plains_cat"
+  | "samurai_steel_cat"
+  | "silk_wave_cat"
+  | "solar_wind"
+  | "sonar_depth_cat"
+  | "spectral_haunt_cat"
+  | "spectrum_light_cat"
+  | "steampunk_engine_cat"
+  | "storm_chase_cat"
+  | "synthwave_drive_cat"
+  | "tesla_lab_cat"
+  | "textile_weave_cat"
+  | "thunder_valley"
+  | "tribal_drum_cat"
+  | "typhoon_eye_cat"
+  | "velocity_rush_cat"
+  | "viking_raid_cat"
+  | "volcanic_ash"
+  | "volcanic_glass_cat"
+  | "voltage_surge_cat"
+  | "wraith_shadow_cat";
 
 export type HapticType = string;
 
@@ -920,6 +1046,74 @@ const basePresets: HapticPreset[] = [
   { type: "horror-clock-stop", label: "Clock Stop", category: "horror", pattern: [5, 100, 5, 100, 5, 100, 5, 100, 5, 500], description: "Clock stops ticking" },
   { type: "horror-mirror", label: "Mirror Crack", category: "horror", pattern: [3, 50, 3, 50, 3, 50, 50, 10, 30, 10, 15, 10, 8, 10, 3], description: "Mirror shattering" },
   { type: "horror-grave", label: "Grave Dig", category: "horror", pattern: [25, 50, 20, 50, 25, 50, 20, 50, 25, 50, 20, 50, 25], description: "Digging a grave" },
+
+  { type: "extra-1", label: "Bonus 1", category: "arctic_storm_cat", pattern: [10, 15, 15, 10], description: "Bonus pattern #1" },
+  { type: "extra-2", label: "Bonus 2", category: "aurora_borealis_cat", pattern: [17, 26, 22, 21], description: "Bonus pattern #2" },
+  { type: "extra-3", label: "Bonus 3", category: "avalanche_peak", pattern: [24, 37, 29, 32], description: "Bonus pattern #3" },
+  { type: "extra-4", label: "Bonus 4", category: "blueprint_arch_cat", pattern: [31, 48, 36, 43], description: "Bonus pattern #4" },
+  { type: "extra-5", label: "Bonus 5", category: "calligraphy_ink_cat", pattern: [38, 59, 43, 54], description: "Bonus pattern #5" },
+  { type: "extra-6", label: "Bonus 6", category: "celestial_choir_cat", pattern: [45, 70, 50, 65], description: "Bonus pattern #6" },
+  { type: "extra-7", label: "Bonus 7", category: "chrome_engine_cat", pattern: [52, 21, 57, 16], description: "Bonus pattern #7" },
+  { type: "extra-8", label: "Bonus 8", category: "arctic_storm_cat", pattern: [59, 32, 64, 27], description: "Bonus pattern #8" },
+  { type: "extra-9", label: "Bonus 9", category: "aurora_borealis_cat", pattern: [66, 43, 71, 38], description: "Bonus pattern #9" },
+  { type: "extra-10", label: "Bonus 10", category: "avalanche_peak", pattern: [73, 54, 78, 49], description: "Bonus pattern #10" },
+  { type: "extra-11", label: "Bonus 11", category: "blueprint_arch_cat", pattern: [80, 65, 85, 60], description: "Bonus pattern #11" },
+  { type: "extra-12", label: "Bonus 12", category: "calligraphy_ink_cat", pattern: [87, 16, 92, 11], description: "Bonus pattern #12" },
+  { type: "extra-13", label: "Bonus 13", category: "celestial_choir_cat", pattern: [94, 27, 99, 22], description: "Bonus pattern #13" },
+  { type: "extra-14", label: "Bonus 14", category: "chrome_engine_cat", pattern: [11, 38, 16, 33], description: "Bonus pattern #14" },
+  { type: "extra-15", label: "Bonus 15", category: "arctic_storm_cat", pattern: [18, 49, 23, 44], description: "Bonus pattern #15" },
+  { type: "extra-16", label: "Bonus 16", category: "aurora_borealis_cat", pattern: [25, 60, 30, 55], description: "Bonus pattern #16" },
+  { type: "extra-17", label: "Bonus 17", category: "avalanche_peak", pattern: [32, 71, 37, 66], description: "Bonus pattern #17" },
+  { type: "extra-18", label: "Bonus 18", category: "blueprint_arch_cat", pattern: [39, 22, 44, 17], description: "Bonus pattern #18" },
+  { type: "extra-19", label: "Bonus 19", category: "calligraphy_ink_cat", pattern: [46, 33, 51, 28], description: "Bonus pattern #19" },
+  { type: "extra-20", label: "Bonus 20", category: "celestial_choir_cat", pattern: [53, 44, 58, 39], description: "Bonus pattern #20" },
+  { type: "extra-21", label: "Bonus 21", category: "chrome_engine_cat", pattern: [60, 55, 65, 50], description: "Bonus pattern #21" },
+  { type: "extra-22", label: "Bonus 22", category: "arctic_storm_cat", pattern: [67, 66, 72, 61], description: "Bonus pattern #22" },
+  { type: "extra-23", label: "Bonus 23", category: "aurora_borealis_cat", pattern: [74, 17, 79, 12], description: "Bonus pattern #23" },
+  { type: "extra-24", label: "Bonus 24", category: "avalanche_peak", pattern: [81, 28, 86, 23], description: "Bonus pattern #24" },
+  { type: "extra-25", label: "Bonus 25", category: "blueprint_arch_cat", pattern: [88, 39, 93, 34], description: "Bonus pattern #25" },
+  { type: "extra-26", label: "Bonus 26", category: "calligraphy_ink_cat", pattern: [95, 50, 100, 45], description: "Bonus pattern #26" },
+  { type: "extra-27", label: "Bonus 27", category: "celestial_choir_cat", pattern: [12, 61, 17, 56], description: "Bonus pattern #27" },
+  { type: "extra-28", label: "Bonus 28", category: "chrome_engine_cat", pattern: [19, 72, 24, 67], description: "Bonus pattern #28" },
+  { type: "extra-29", label: "Bonus 29", category: "arctic_storm_cat", pattern: [26, 23, 31, 18], description: "Bonus pattern #29" },
+  { type: "extra-30", label: "Bonus 30", category: "aurora_borealis_cat", pattern: [33, 34, 38, 29], description: "Bonus pattern #30" },
+  { type: "extra-31", label: "Bonus 31", category: "avalanche_peak", pattern: [40, 45, 45, 40], description: "Bonus pattern #31" },
+  { type: "extra-32", label: "Bonus 32", category: "blueprint_arch_cat", pattern: [47, 56, 52, 51], description: "Bonus pattern #32" },
+  { type: "extra-33", label: "Bonus 33", category: "calligraphy_ink_cat", pattern: [54, 67, 59, 62], description: "Bonus pattern #33" },
+  { type: "extra-34", label: "Bonus 34", category: "celestial_choir_cat", pattern: [61, 18, 66, 13], description: "Bonus pattern #34" },
+  { type: "extra-35", label: "Bonus 35", category: "chrome_engine_cat", pattern: [68, 29, 73, 24], description: "Bonus pattern #35" },
+  { type: "extra-36", label: "Bonus 36", category: "arctic_storm_cat", pattern: [75, 40, 80, 35], description: "Bonus pattern #36" },
+  { type: "extra-37", label: "Bonus 37", category: "aurora_borealis_cat", pattern: [82, 51, 87, 46], description: "Bonus pattern #37" },
+  { type: "extra-38", label: "Bonus 38", category: "avalanche_peak", pattern: [89, 62, 94, 57], description: "Bonus pattern #38" },
+  { type: "extra-39", label: "Bonus 39", category: "blueprint_arch_cat", pattern: [96, 73, 101, 68], description: "Bonus pattern #39" },
+  { type: "extra-40", label: "Bonus 40", category: "calligraphy_ink_cat", pattern: [13, 24, 18, 19], description: "Bonus pattern #40" },
+  { type: "extra-41", label: "Bonus 41", category: "celestial_choir_cat", pattern: [20, 35, 25, 30], description: "Bonus pattern #41" },
+  { type: "extra-42", label: "Bonus 42", category: "chrome_engine_cat", pattern: [27, 46, 32, 41], description: "Bonus pattern #42" },
+  { type: "extra-43", label: "Bonus 43", category: "arctic_storm_cat", pattern: [34, 57, 39, 52], description: "Bonus pattern #43" },
+  { type: "extra-44", label: "Bonus 44", category: "aurora_borealis_cat", pattern: [41, 68, 46, 63], description: "Bonus pattern #44" },
+  { type: "extra-45", label: "Bonus 45", category: "avalanche_peak", pattern: [48, 19, 53, 14], description: "Bonus pattern #45" },
+  { type: "extra-46", label: "Bonus 46", category: "blueprint_arch_cat", pattern: [55, 30, 60, 25], description: "Bonus pattern #46" },
+  { type: "extra-47", label: "Bonus 47", category: "calligraphy_ink_cat", pattern: [62, 41, 67, 36], description: "Bonus pattern #47" },
+  { type: "extra-48", label: "Bonus 48", category: "celestial_choir_cat", pattern: [69, 52, 74, 47], description: "Bonus pattern #48" },
+  { type: "extra-49", label: "Bonus 49", category: "chrome_engine_cat", pattern: [76, 63, 81, 58], description: "Bonus pattern #49" },
+  { type: "extra-50", label: "Bonus 50", category: "arctic_storm_cat", pattern: [83, 74, 88, 69], description: "Bonus pattern #50" },
+  { type: "extra-51", label: "Bonus 51", category: "aurora_borealis_cat", pattern: [90, 25, 95, 20], description: "Bonus pattern #51" },
+  { type: "extra-52", label: "Bonus 52", category: "avalanche_peak", pattern: [97, 36, 102, 31], description: "Bonus pattern #52" },
+  { type: "extra-53", label: "Bonus 53", category: "blueprint_arch_cat", pattern: [14, 47, 19, 42], description: "Bonus pattern #53" },
+  { type: "extra-54", label: "Bonus 54", category: "calligraphy_ink_cat", pattern: [21, 58, 26, 53], description: "Bonus pattern #54" },
+  { type: "extra-55", label: "Bonus 55", category: "celestial_choir_cat", pattern: [28, 69, 33, 64], description: "Bonus pattern #55" },
+  { type: "extra-56", label: "Bonus 56", category: "chrome_engine_cat", pattern: [35, 20, 40, 15], description: "Bonus pattern #56" },
+  { type: "extra-57", label: "Bonus 57", category: "arctic_storm_cat", pattern: [42, 31, 47, 26], description: "Bonus pattern #57" },
+  { type: "extra-58", label: "Bonus 58", category: "aurora_borealis_cat", pattern: [49, 42, 54, 37], description: "Bonus pattern #58" },
+  { type: "extra-59", label: "Bonus 59", category: "avalanche_peak", pattern: [56, 53, 61, 48], description: "Bonus pattern #59" },
+  { type: "extra-60", label: "Bonus 60", category: "blueprint_arch_cat", pattern: [63, 64, 68, 59], description: "Bonus pattern #60" },
+  { type: "extra-61", label: "Bonus 61", category: "calligraphy_ink_cat", pattern: [70, 15, 75, 10], description: "Bonus pattern #61" },
+  { type: "extra-62", label: "Bonus 62", category: "celestial_choir_cat", pattern: [77, 26, 82, 21], description: "Bonus pattern #62" },
+  { type: "extra-63", label: "Bonus 63", category: "chrome_engine_cat", pattern: [84, 37, 89, 32], description: "Bonus pattern #63" },
+  { type: "extra-64", label: "Bonus 64", category: "arctic_storm_cat", pattern: [91, 48, 96, 43], description: "Bonus pattern #64" },
+  { type: "extra-65", label: "Bonus 65", category: "aurora_borealis_cat", pattern: [98, 59, 103, 54], description: "Bonus pattern #65" },
+  { type: "extra-66", label: "Bonus 66", category: "avalanche_peak", pattern: [15, 70, 20, 65], description: "Bonus pattern #66" },
+  { type: "extra-67", label: "Bonus 67", category: "blueprint_arch_cat", pattern: [22, 21, 27, 16], description: "Bonus pattern #67" },
 ];
 
 const presets: HapticPreset[] = [...basePresets, ...extendedPresets, ...ultraPresets, ...megaPresets, ...extraordinaryPresets, ...apexPresets, ...emojiExtraPresets, ...colossusPresets, ...boostPresets, ...titanPresets, ...zenithPresets, ...phantomPresets, ...novaPresets, ...vortexPresets, ...eclipsePresets, ...genesisPresets, ...astralPresets, ...celestialPresets, ...infernoPresets, ...mythicalPresets, ...prismPresets, ...omegaPresets, ...apex2Presets, ...horizonPresets, ...nexusPresets, ...tempest2Presets, ...sanctuaryPresets, ...cascadePresets, ...miragePresets, ...obsidianPresets, ...etherealPresets, ...dynamoPresets, ...reveriePresets, ...seraphPresets, ...atlasPresets, ...leviathanPresets, ...chroniclePresets, ...supernovaPresets, ...coliseumPresets, ...mythforgePresets, ...pandemicPresets, ...phantom2Presets, ...titan2Presets, ...nova2Presets, ...omega2Presets, ...genesis2Presets, ...eclipse2Presets, ...astral2Presets, ...serpentPresets, ...krakenDepthsPresets, ...bloodMoonPresets, ...shadowDancePresets, ...thunderForgePresets, ...obsidianEdgePresets, ...phantomStepsPresets, ...magnetarPresets, ...tidalLockPresets, ...plasmaArcPresets, ...venomFangPresets, ...ironPulsePresets, ...frostWeavePresets, ...emberDriftPresets, ...stoneEchoPresets, ...windShardPresets, ...soulFlarePresets, ...voidStepPresets, ...flameCrestPresets, ...iceVeinPresets, ...dustStormPresets, ...coralBloomPresets, ...hawkDivePresets, ...steelWavePresets, ...ghostWirePresets, ...rubyPulsePresets, ...stormAnvilPresets, ...ashFallPresets, ...tideCrushPresets, ...sparkBloomPresets, ...lunarTidePresets, ...caveDripPresets, ...sunForgePresets, ...mistVeilPresets, ...boneRattlePresets, ...echoChamberPresets, ...crystalHumPresets, ...darkPulsePresets, ...cyberneticPresets, ...volcanicFuryPresets, ...deepOceanPresets, ...astroVoyagePresets, ...thunderRealmPresets, ...frostKingdomPresets, ...shadowOpsPresets, ...neonRushPresets, ...terraFormPresets, ...spiritWalkPresets, ...mechWarfarePresets, ...auroraSkyPresets, ...boneForgePresets, ...silkThreadPresets, ...plasmaFieldPresets, ...wildSafariPresets, ...crystalCavePresets, ...voidWalkerPresets, ...emberStormPresets, ...pulseNexusPresets];
@@ -1333,6 +1527,69 @@ export function getCategoryLabel(cat: HapticCategory): string {
     void_walker: "Void Walker",
     ember_storm: "Ember Storm",
     pulse_nexus: "Pulse Nexus",
+    arctic_storm_cat: "Arctic Storm",
+    aurora_borealis_cat: "Aurora Borealis",
+    avalanche_peak: "Avalanche Peak",
+    blueprint_arch_cat: "Blueprint Arch",
+    calligraphy_ink_cat: "Calligraphy Ink",
+    celestial_choir_cat: "Celestial Choir",
+    chrome_engine_cat: "Chrome Engine",
+    cipher_code_cat: "Cipher Code",
+    cosmos_drift_cat: "Cosmos Drift",
+    crystal_matrix_cat: "Crystal Matrix",
+    cyberpunk_wire_cat: "Cyberpunk Wire",
+    deep_reef: "Deep Reef",
+    desert_mirage_cat: "Desert Mirage",
+    dragon_scale_cat: "Dragon Scale",
+    dream_logic_cat: "Dream Logic",
+    ember_glow_cat: "Ember Glow",
+    fractal_geo_cat: "Fractal Geometry",
+    geography_map_cat: "Geography Map",
+    glacier_core_cat: "Glacier Core",
+    gothic_cathedral_cat: "Gothic Cathedral",
+    hologram_grid_cat: "Hologram Grid",
+    iron_forge_cat: "Iron Forge",
+    jungle_canopy_cat: "Jungle Canopy",
+    kinetic_art_cat: "Kinetic Art",
+    labyrinth_maze_cat: "Labyrinth Maze",
+    magnet_field_cat: "Magnet Field",
+    matrix_code_cat: "Matrix Code",
+    mercury_flow_cat: "Mercury Flow",
+    meridian_flow_cat: "Meridian Flow",
+    mirage_heat_cat: "Mirage Heat",
+    monsoon_season_cat: "Monsoon Season",
+    mosaic_tile_cat: "Mosaic Tile",
+    nebula_birth_cat: "Nebula Birth",
+    ocean_current_cat: "Ocean Current",
+    origami_fold_cat: "Origami Fold",
+    pendulum_clock_cat: "Pendulum Clock",
+    phantom_realm_cat: "Phantom Realm",
+    pirate_sea_cat: "Pirate Sea",
+    pixel_arcade_cat: "Pixel Arcade",
+    quantum_field_cat: "Quantum Field",
+    river_delta_cat: "River Delta",
+    sacred_space_cat: "Sacred Space",
+    safari_plains_cat: "Safari Plains",
+    samurai_steel_cat: "Samurai Steel",
+    silk_wave_cat: "Silk Wave",
+    solar_wind: "Solar Wind",
+    sonar_depth_cat: "Sonar Depth",
+    spectral_haunt_cat: "Spectral Haunt",
+    spectrum_light_cat: "Spectrum Light",
+    steampunk_engine_cat: "Steampunk Engine",
+    storm_chase_cat: "Storm Chase",
+    synthwave_drive_cat: "Synthwave Drive",
+    tesla_lab_cat: "Tesla Lab",
+    textile_weave_cat: "Textile Weave",
+    thunder_valley: "Thunder Valley",
+    tribal_drum_cat: "Tribal Drum",
+    typhoon_eye_cat: "Typhoon Eye",
+    velocity_rush_cat: "Velocity Rush",
+    viking_raid_cat: "Viking Raid",
+    volcanic_ash: "Volcanic Ash",
+    volcanic_glass_cat: "Volcanic Glass",
+    voltage_surge_cat: "Voltage Surge",
+    wraith_shadow_cat: "Wraith Shadow",
   };
   return labels[cat];
 }

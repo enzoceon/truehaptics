@@ -1,8 +1,8 @@
 import type { HapticCategory, HapticPreset } from "./haptics";
 
 /**
- * Extraordinary haptic presets — 504 unique, lengthy, immersive patterns.
- * Generated from 12 themes × 7 motifs × 6 intensity profiles.
+ * Extraordinary haptic presets x 504 unique, lengthy, immersive patterns.
+ * Generated from 12 themes x 7 motifs x 6 intensity profiles.
  * Each base motif is a long, hand-crafted sequence designed to feel cinematic.
  */
 
@@ -31,13 +31,13 @@ const motifs: Motif[] = [
     label: "Odyssey",
     desc: "epic multi-chapter voyage",
     pattern: [
-      // Act 1 — Departure
+      // Act 1 x Departure
       5, 80, 8, 60, 12, 50, 18, 40, 25, 35, 35, 30, 45, 25, 55, 20,
-      // Act 2 — Rising tension
+      // Act 2 x Rising tension
       60, 15, 70, 12, 80, 10, 90, 8, 100, 6, 90, 10, 75, 15,
-      // Act 3 — Climax
+      // Act 3 x Climax
       120, 8, 100, 5, 120, 5, 100, 5, 130, 5, 110, 5, 140, 10,
-      // Act 4 — Resolution
+      // Act 4 x Resolution
       80, 30, 60, 40, 40, 50, 25, 60, 15, 80, 8, 120, 5, 200,
     ],
   },
@@ -69,7 +69,7 @@ const motifs: Motif[] = [
       35, 10, 10, 50,
       // Narrow passage
       8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 10, 6, 12, 6, 14, 6, 16, 6,
-      // Dead end — impact
+      // Dead end x impact
       60, 80,
       // Backtrack
       16, 6, 14, 6, 12, 6, 10, 8, 8, 10,
@@ -126,13 +126,13 @@ const motifs: Motif[] = [
       25, 20, 30, 18, 35, 15, 40, 12, 45, 10, 50, 8,
       // Fall
       55, 5, 50, 8, 40, 12, 30, 18, 20, 25, 10, 40, 5, 60,
-      // Ashes — barely there
+      // Ashes x barely there
       2, 80, 2, 100, 2, 120, 2, 150, 2, 200,
       // Ember sparks
       5, 40, 8, 35, 5, 45, 10, 30, 8, 40, 12, 25,
       // Ignition
       15, 15, 20, 12, 30, 10, 45, 8, 60, 6, 80, 5, 100, 4,
-      // REBIRTH — full power
+      // REBIRTH x full power
       120, 5, 130, 4, 140, 3, 150, 3, 140, 4, 120, 5, 100, 8,
       // Soaring
       80, 15, 60, 20, 45, 25, 35, 30, 25, 40, 15, 60, 10, 100,
@@ -199,7 +199,7 @@ export const extraordinaryPresets: HapticPreset[] = themes.flatMap((theme, ti) =
         label: `${theme.label} ${motif.label} ${intensity.label}`,
         category: theme.category,
         pattern,
-        description: `${motif.desc} — ${theme.desc} — ${intensity.label.toLowerCase()} intensity`,
+        description: `${motif.desc} x ${theme.desc} x ${intensity.label.toLowerCase()} intensity`,
       };
     })
   )

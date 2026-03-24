@@ -1,9 +1,9 @@
 import type { HapticCategory, HapticPreset } from "./haptics";
 
 /**
- * GENESIS COLLECTION — 504 unique haptic presets
- * 12 themes × 7 motifs × 6 intensity grades = 504 presets
- * Creation myths — birth of worlds, life, and consciousness.
+ * GENESIS COLLECTION x 504 unique haptic presets
+ * 12 themes x 7 motifs x 6 intensity grades = 504 presets
+ * Creation myths x birth of worlds, life, and consciousness.
  */
 
 type Theme = { category: HapticCategory; slug: string; label: string; desc: string };
@@ -20,7 +20,7 @@ const themes: Theme[] = [
   { category: "forge", slug: "anvil", label: "Anvil", desc: "white-hot metal shaping" },
   { category: "tempest", slug: "monsoon", label: "Monsoon", desc: "seasonal deluge arrival" },
   { category: "ancient", slug: "colosseum", label: "Colosseum", desc: "gladiatorial combat arena" },
-  { category: "dream", slug: "déjà-vu", label: "Déjà Vu", desc: "uncanny moment of recognition" },
+  { category: "dream", slug: "dxjx-vu", label: "Dxjx Vu", desc: "uncanny moment of recognition" },
   { category: "forge", slug: "crucible", label: "Crucible", desc: "extreme heat transformation" },
   { category: "tempest", slug: "blizzard", label: "Blizzard", desc: "whiteout winter storm" },
 ];
@@ -117,7 +117,7 @@ export const genesisPresets: HapticPreset[] = themes.flatMap((theme, ti) =>
       label: `${theme.label} ${motif.label} ${grade.label}`,
       category: theme.category,
       pattern: build(motif.pattern, grade.vib, grade.gap, ti, mi),
-      description: `${motif.desc} — ${theme.desc} — ${grade.label.toLowerCase()} intensity`,
+      description: `${motif.desc} x ${theme.desc} x ${grade.label.toLowerCase()} intensity`,
     }))
   )
 );

@@ -25,7 +25,7 @@ const motifs: M[] = [
   { slug: "rev-nightmare", label: "Night Terror", desc: "sudden terrifying awakening", pattern: [3, 100, 80, 5, 60, 8, 40, 12, 25, 18, 80, 5, 50, 10] },
   { slug: "rev-morpheus", label: "Morpheus", desc: "god of dreams sending visions", pattern: [15, 35, 20, 30, 25, 25, 20, 30, 15, 35, 10, 40, 15, 35, 20, 30] },
   { slug: "rev-liminal", label: "Liminal", desc: "threshold between states", pattern: [8, 25, 10, 23, 12, 21, 10, 23, 8, 25, 10, 23, 12, 21, 10, 23] },
-  { slug: "rev-deja-vu", label: "Déjà Vu", desc: "sensation of having lived this before", pattern: [20, 15, 20, 15, 8, 40, 20, 15, 20, 15, 8, 40, 20, 15] },
+  { slug: "rev-deja-vu", label: "Dxjx Vu", desc: "sensation of having lived this before", pattern: [20, 15, 20, 15, 8, 40, 20, 15, 20, 15, 8, 40, 20, 15] },
   { slug: "rev-somnolent", label: "Somnolent", desc: "heavy drowsiness onset", pattern: [12, 30, 10, 35, 8, 40, 6, 50, 5, 60, 4, 70, 3, 80] },
   { slug: "rev-wake", label: "Wake Signal", desc: "alarm pulling from deep sleep", pattern: [5, 40, 10, 30, 20, 20, 30, 15, 40, 10, 30, 15, 20, 20, 10, 30] },
 ];
@@ -52,7 +52,7 @@ export const reveriePresets: HapticPreset[] = themes.flatMap((theme, ti) =>
       label: `${theme.label} ${motif.label} ${grade.label}`,
       category: theme.category,
       pattern: build(motif.pattern, grade.vib, grade.gap, ti, mi),
-      description: `${motif.desc} — ${theme.desc} — ${grade.label.toLowerCase()} intensity`,
+      description: `${motif.desc} x ${theme.desc} x ${grade.label.toLowerCase()} intensity`,
     }))
   )
 );
