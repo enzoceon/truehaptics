@@ -76,9 +76,11 @@ export type Database = {
           gradient: string | null
           icon: string | null
           id: string
+          is_system: boolean
           label: string
           slug: string
           sort_order: number | null
+          source_slug: string | null
           updated_at: string | null
         }
         Insert: {
@@ -88,9 +90,11 @@ export type Database = {
           gradient?: string | null
           icon?: string | null
           id?: string
+          is_system?: boolean
           label: string
           slug: string
           sort_order?: number | null
+          source_slug?: string | null
           updated_at?: string | null
         }
         Update: {
@@ -100,9 +104,11 @@ export type Database = {
           gradient?: string | null
           icon?: string | null
           id?: string
+          is_system?: boolean
           label?: string
           slug?: string
           sort_order?: number | null
+          source_slug?: string | null
           updated_at?: string | null
         }
         Relationships: []
@@ -114,9 +120,11 @@ export type Database = {
           created_by: string | null
           description: string | null
           id: string
+          is_system: boolean
           label: string
           pattern: number[]
           sort_order: number | null
+          source_type: string | null
           type: string
           updated_at: string | null
         }
@@ -126,9 +134,11 @@ export type Database = {
           created_by?: string | null
           description?: string | null
           id?: string
+          is_system?: boolean
           label: string
           pattern?: number[]
           sort_order?: number | null
+          source_type?: string | null
           type: string
           updated_at?: string | null
         }
@@ -138,9 +148,11 @@ export type Database = {
           created_by?: string | null
           description?: string | null
           id?: string
+          is_system?: boolean
           label?: string
           pattern?: number[]
           sort_order?: number | null
+          source_type?: string | null
           type?: string
           updated_at?: string | null
         }
