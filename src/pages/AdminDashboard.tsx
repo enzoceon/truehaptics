@@ -563,7 +563,7 @@ function LibraryTab() {
             <Button size="sm" variant="ghost" onClick={() => setShowNewCategory(false)} className="text-xs">Cancel</Button>
           </div>
         </div>
-      </div>
+      )}
 
       <input
         type="text"
