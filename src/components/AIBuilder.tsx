@@ -722,8 +722,9 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
 
       {/* Input — connected bar */}
       <div className="border-t border-border/50 p-3 glass flex-shrink-0">
-        <div className="flex items-end rounded-xl border border-border bg-card overflow-hidden">
-          <textarea
+        <div className="flex items-end gap-2">
+          <div className="flex-1 flex items-end rounded-xl border border-border bg-card overflow-hidden">
+            <textarea
             ref={textareaRef}
             value={input}
             onChange={(e) => { setInput(e.target.value); resizeTextarea(); }}
@@ -731,28 +732,27 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
             placeholder="Describe the haptic..."
             rows={1}
             className="flex-1 min-h-[40px] max-h-[96px] px-3 py-2.5 bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none font-body resize-none scrollbar-hide"
-            style={{ lineHeight: "1.4" }}
-          />
-
-          {/* Voice input */}
-          {hasSpeechRecognition && (
-            <button
-              onClick={toggleVoiceInput}
-              className={`h-10 w-10 flex items-center justify-center flex-shrink-0 transition-colors ${
-                isListening 
-                  ? "text-destructive" 
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
-            </button>
-          )}
-
+              style={{ lineHeight: "1.4" }}
+            />
+            {/* Voice input */}
+            {hasSpeechRecognition && (
+              <button
+                onClick={toggleVoiceInput}
+                className={`h-10 w-10 flex items-center justify-center flex-shrink-0 transition-colors ${
+                  isListening 
+                    ? "text-destructive" 
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+              </button>
+            )}
+          </div>
           <button
             onClick={handleSend}
             disabled={!input.trim() || isLoading}
             data-ai-send
-            className="h-10 w-10 gradient-primary flex items-center justify-center disabled:opacity-50 flex-shrink-0 rounded-r-xl"
+            className="h-10 w-10 rounded-xl gradient-primary flex items-center justify-center disabled:opacity-50 flex-shrink-0"
           >
             <Send className="w-4 h-4 text-primary-foreground" />
           </button>
