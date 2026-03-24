@@ -13,13 +13,40 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { useAdmin } from "@/hooks/useAdmin";
 import { supabase } from "@/integrations/supabase/client";
+import { useCustomPresets, type CustomCategoryData } from "@/hooks/useCustomPresets";
 import { toast } from "sonner";
-import { trigger as haptic } from "@/lib/haptics";
+import { getAllCategories, getAllPresets, getCategoryLabel, trigger as haptic, triggerCustom, stopVibration, type HapticCategory } from "@/lib/haptics";
 import AdminPresets from "@/components/AdminPresets";
-import { triggerCustom, stopVibration } from "@/lib/haptics";
-import { supabase } from "@/integrations/supabase/client";
 
 type Tab = "overview" | "admins" | "ai" | "presets" | "library";
+
+interface LibraryPresetData {
+  type: string;
+  label: string;
+  description: string;
+  pattern: number | number[];
+  category: string;
+}
+
+interface CategoryDraft {
+  label: string;
+  description: string;
+  icon: string;
+  gradient: string;
+}
+
+const CATEGORY_GRADIENTS = [
+  "gradient-primary",
+  "gradient-accent",
+  "gradient-success",
+  "gradient-warning",
+  "gradient-info",
+];
+
+const CATEGORY_ICON_SUGGESTIONS = [
+  "Zap", "Layers", "Waves", "Bell", "Sparkles", "Compass", "Cog", "Music", "Gamepad2", "TreePine",
+  "Cloud", "Rocket", "Sun", "Moon", "Skull", "HeartPulse", "BookOpen", "Camera", "Lock", "CircleDot",
+];
 
 interface AIProvider {
   id: string;
@@ -215,10 +242,12 @@ function OverviewTab({ user }: { user: { email?: string } }) {
 }
 
 /* ─── Library Tab ─── */
-function LibraryPresetItemInline({ preset }: { preset: any }) {
+function LibraryPresetItemInline({ preset, onSave }: { preset: LibraryPresetData; onSave: (payload: { label: string; description: string; pattern: number[] }) => Promise<void> }) {
   const [editing, setEditing] = useState(false);
   const [label, setLabel] = useState(preset.label);
   const [desc, setDesc] = useState(preset.description || "");
+  const [patternText, setPatternText] = useState((Array.isArray(preset.pattern) ? preset.pattern : [preset.pattern]).join(", "));
+  const [saving, setSaving] = useState(false);
   const [playing, setPlaying] = useState(false);
   const patArr = Array.isArray(preset.pattern) ? preset.pattern : [preset.pattern];
   const dur = patArr.reduce((a: number, b: number) => a + b, 0);
@@ -231,16 +260,20 @@ function LibraryPresetItemInline({ preset }: { preset: any }) {
   };
 
   const handleSave = async () => {
-    await supabase.from("custom_presets").upsert({
-      type: preset.type,
-      label,
-      description: desc,
-      pattern: patArr,
-      category_id: preset.category,
-      source_type: preset.type,
-      is_system: true,
-    } as any, { onConflict: "type" });
-    toast.success("Override saved");
+    const nextPattern = patternText
+      .split(",")
+      .map((value) => Number(value.trim()))
+      .filter((value) => Number.isFinite(value) && value > 0)
+      .map((value) => Math.max(1, Math.min(10000, Math.round(value))));
+
+    if (!nextPattern.length) {
+      toast.error("Enter a valid comma-separated pattern");
+      return;
+    }
+
+    setSaving(true);
+    await onSave({ label: label.trim() || preset.label, description: desc.trim(), pattern: nextPattern });
+    setSaving(false);
     setEditing(false);
   };
 
@@ -257,8 +290,12 @@ function LibraryPresetItemInline({ preset }: { preset: any }) {
             <Input value={desc} onChange={e => setDesc(e.target.value)} className="text-xs mt-0.5" />
           </div>
         </div>
+        <div>
+          <Label className="text-[9px] uppercase text-muted-foreground">Pattern</Label>
+          <Input value={patternText} onChange={e => setPatternText(e.target.value)} className="text-xs mt-0.5" placeholder="20, 40, 20" />
+        </div>
         <div className="flex gap-2">
-          <Button size="sm" onClick={handleSave} className="text-xs gradient-primary text-primary-foreground">
+          <Button size="sm" onClick={handleSave} disabled={saving} className="text-xs gradient-primary text-primary-foreground">
             <Save className="w-3 h-3 mr-1" /> Save
           </Button>
           <Button size="sm" variant="ghost" onClick={() => setEditing(false)} className="text-xs">Cancel</Button>
@@ -287,37 +324,246 @@ function LibraryPresetItemInline({ preset }: { preset: any }) {
 }
 
 function LibraryTab() {
-  const allPresets = useMemo(() => {
-    const { getAllPresets, getAllCategories, getCategoryLabel } = require("@/lib/haptics");
-    return { presets: getAllPresets() as any[], categories: getAllCategories() as string[], getCategoryLabel };
-  }, []);
-
+  const basePresets = useMemo(() => getAllPresets() as LibraryPresetData[], []);
+  const baseCategories = useMemo(() => getAllCategories() as string[], []);
+  const { categories: customCategoryRows, hapticPresets: customPresets, refetch } = useCustomPresets();
   const [expandedCat, setExpandedCat] = useState<string | null>(null);
   const [searchQ, setSearchQ] = useState("");
+  const [editingCategory, setEditingCategory] = useState<string | null>(null);
+  const [categoryDrafts, setCategoryDrafts] = useState<Record<string, CategoryDraft>>({});
+  const [showNewCategory, setShowNewCategory] = useState(false);
+  const [creatingCategory, setCreatingCategory] = useState(false);
+  const [newCategory, setNewCategory] = useState({ label: "", slug: "", description: "", icon: "Zap", gradient: "gradient-primary" });
+
+  const allPresets = useMemo(() => {
+    const overrideMap = new Map(customPresets.map((preset) => [preset.type, preset as LibraryPresetData]));
+    const mergedBase = basePresets.map((preset) => overrideMap.get(preset.type) ?? preset);
+    const extraCustom = (customPresets as LibraryPresetData[]).filter((preset) => !basePresets.some((basePreset) => basePreset.type === preset.type));
+    return mergedBase.concat(extraCustom);
+  }, [basePresets, customPresets]);
+
+  const categoryRowsByKey = useMemo(() => {
+    const map = new Map<string, CustomCategoryData>();
+    customCategoryRows.forEach((row) => {
+      map.set(row.slug, row);
+      if (row.source_slug) map.set(row.source_slug, row);
+    });
+    return map;
+  }, [customCategoryRows]);
+
+  const allCategories = useMemo(() => Array.from(new Set([...baseCategories, ...customCategoryRows.map((row) => row.slug)])), [baseCategories, customCategoryRows]);
+
+  const getCategoryMeta = useCallback((slug: string) => {
+    const row = categoryRowsByKey.get(slug);
+    return {
+      row,
+      label: row?.label || getCategoryLabel(slug as HapticCategory),
+      description: row?.description || "",
+      icon: row?.icon || "Zap",
+      gradient: row?.gradient || "gradient-primary",
+      isCustom: !baseCategories.includes(slug),
+    };
+  }, [baseCategories, categoryRowsByKey]);
+
+  const getDraft = useCallback((slug: string): CategoryDraft => {
+    const meta = getCategoryMeta(slug);
+    return categoryDrafts[slug] || {
+      label: meta.label,
+      description: meta.description,
+      icon: meta.icon,
+      gradient: meta.gradient,
+    };
+  }, [categoryDrafts, getCategoryMeta]);
+
+  const normalizeSlug = (value: string) => value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 40);
+
+  const ensureCategoryRecord = useCallback(async (slug: string) => {
+    const existing = categoryRowsByKey.get(slug);
+    if (existing) return existing.id;
+
+    const meta = getCategoryMeta(slug);
+    const payload = {
+      slug,
+      label: meta.label,
+      description: meta.description,
+      icon: meta.icon,
+      gradient: meta.gradient,
+      source_slug: baseCategories.includes(slug) ? slug : null,
+      is_system: baseCategories.includes(slug),
+      sort_order: Math.max(0, allCategories.indexOf(slug)),
+    };
+
+    const { data, error } = await supabase.from("custom_categories").insert(payload as any).select().single();
+    if (error) {
+      toast.error(error.message || "Failed to create category override");
+      return null;
+    }
+    await refetch();
+    return data.id as string;
+  }, [allCategories, baseCategories, categoryRowsByKey, getCategoryMeta, refetch]);
 
   const catCounts = useMemo(() => {
     const counts: Record<string, number> = {};
-    allPresets.presets.forEach((p: any) => {
+    allPresets.forEach((p: LibraryPresetData) => {
       counts[p.category] = (counts[p.category] || 0) + 1;
     });
     return counts;
-  }, [allPresets.presets]);
+  }, [allPresets]);
 
   const filteredCats = searchQ
-    ? allPresets.categories.filter((c: string) =>
-        allPresets.getCategoryLabel(c).toLowerCase().includes(searchQ.toLowerCase()) ||
+    ? allCategories.filter((c: string) =>
+        getCategoryMeta(c).label.toLowerCase().includes(searchQ.toLowerCase()) ||
         c.includes(searchQ.toLowerCase())
       )
-    : allPresets.categories;
+    : allCategories;
+
+  const handleCategoryDraftChange = (slug: string, field: keyof CategoryDraft, value: string) => {
+    setCategoryDrafts((prev) => ({
+      ...prev,
+      [slug]: { ...getDraft(slug), [field]: value },
+    }));
+  };
+
+  const handleSaveCategory = async (slug: string) => {
+    const draft = getDraft(slug);
+    const existing = categoryRowsByKey.get(slug);
+    const payload = {
+      slug,
+      label: draft.label.trim() || getCategoryMeta(slug).label,
+      description: draft.description.trim(),
+      icon: draft.icon.trim() || "Zap",
+      gradient: draft.gradient,
+      source_slug: baseCategories.includes(slug) ? slug : null,
+      is_system: baseCategories.includes(slug),
+      sort_order: Math.max(0, allCategories.indexOf(slug)),
+    };
+
+    const query = existing
+      ? supabase.from("custom_categories").update(payload as any).eq("id", existing.id)
+      : supabase.from("custom_categories").insert(payload as any);
+
+    const { error } = await query;
+    if (error) {
+      toast.error(error.message || "Failed to save category");
+      return;
+    }
+
+    toast.success("Category saved");
+    setEditingCategory(null);
+    await refetch();
+  };
+
+  const handleCreateCategory = async () => {
+    const slug = normalizeSlug(newCategory.slug || newCategory.label);
+    if (!slug || !newCategory.label.trim()) {
+      toast.error("Add a tab name first");
+      return;
+    }
+
+    setCreatingCategory(true);
+    const { error } = await supabase.from("custom_categories").insert({
+      slug,
+      label: newCategory.label.trim(),
+      description: newCategory.description.trim(),
+      icon: newCategory.icon.trim() || "Zap",
+      gradient: newCategory.gradient,
+      is_system: false,
+      source_slug: null,
+      sort_order: allCategories.length,
+    } as any);
+    setCreatingCategory(false);
+
+    if (error) {
+      toast.error(error.message || "Failed to create tab");
+      return;
+    }
+
+    toast.success("New tab created");
+    setNewCategory({ label: "", slug: "", description: "", icon: "Zap", gradient: "gradient-primary" });
+    setShowNewCategory(false);
+    setExpandedCat(slug);
+    await refetch();
+  };
+
+  const handleSavePreset = async (preset: LibraryPresetData, payload: { label: string; description: string; pattern: number[] }) => {
+    const categoryId = await ensureCategoryRecord(preset.category);
+    if (!categoryId) return;
+
+    const { error } = await supabase.from("custom_presets").upsert({
+      category_id: categoryId,
+      type: preset.type,
+      label: payload.label,
+      description: payload.description,
+      pattern: payload.pattern,
+      source_type: preset.type,
+      is_system: true,
+    } as any, { onConflict: "type" });
+
+    if (error) {
+      toast.error(error.message || "Failed to save preset override");
+      return;
+    }
+
+    toast.success("Preset saved");
+    await refetch();
+  };
 
   return (
     <div className="space-y-4">
-      <div>
+      <div className="flex items-start justify-between gap-3">
         <h2 className="font-heading text-lg font-bold text-foreground">Built-in Library</h2>
-        <p className="text-xs text-muted-foreground mt-1">
-          {allPresets.presets.length.toLocaleString()} presets across {allPresets.categories.length} categories — tap to edit
-        </p>
+        <Button size="sm" onClick={() => setShowNewCategory((value) => !value)} className="gradient-primary text-primary-foreground font-heading text-xs">
+          <Plus className="w-3.5 h-3.5" /> New Tab
+        </Button>
       </div>
+
+      <p className="text-xs text-muted-foreground -mt-2">
+        {allPresets.length.toLocaleString()} presets across {allCategories.length} categories — edit tabs, icons, descriptions, and patterns here.
+      </p>
+
+      {showNewCategory && (
+        <div className="rounded-xl border border-border bg-card p-3 space-y-3">
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <Label className="text-[10px] uppercase text-muted-foreground">Tab name</Label>
+              <Input value={newCategory.label} onChange={(e) => setNewCategory((prev) => ({ ...prev, label: e.target.value, slug: prev.slug || normalizeSlug(e.target.value) }))} className="mt-1 text-xs" />
+            </div>
+            <div>
+              <Label className="text-[10px] uppercase text-muted-foreground">Slug</Label>
+              <Input value={newCategory.slug} onChange={(e) => setNewCategory((prev) => ({ ...prev, slug: normalizeSlug(e.target.value) }))} className="mt-1 text-xs" />
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <Label className="text-[10px] uppercase text-muted-foreground">Icon</Label>
+              <Input value={newCategory.icon} onChange={(e) => setNewCategory((prev) => ({ ...prev, icon: e.target.value }))} className="mt-1 text-xs" />
+            </div>
+            <div>
+              <Label className="text-[10px] uppercase text-muted-foreground">Gradient</Label>
+              <select value={newCategory.gradient} onChange={(e) => setNewCategory((prev) => ({ ...prev, gradient: e.target.value }))} className="mt-1 h-10 w-full rounded-md border border-input bg-background px-3 text-xs text-foreground">
+                {CATEGORY_GRADIENTS.map((gradient) => <option key={gradient} value={gradient}>{gradient}</option>)}
+              </select>
+            </div>
+          </div>
+          <div>
+            <Label className="text-[10px] uppercase text-muted-foreground">Description</Label>
+            <textarea value={newCategory.description} onChange={(e) => setNewCategory((prev) => ({ ...prev, description: e.target.value }))} className="mt-1 min-h-20 w-full rounded-md border border-input bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" placeholder="What this tab is for" />
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {CATEGORY_ICON_SUGGESTIONS.map((icon) => (
+              <button key={icon} onClick={() => setNewCategory((prev) => ({ ...prev, icon }))} className="rounded-md border border-border px-2 py-1 text-[10px] font-heading text-muted-foreground hover:text-foreground hover:border-primary/30">
+                {icon}
+              </button>
+            ))}
+          </div>
+          <div className="flex gap-2">
+            <Button size="sm" onClick={handleCreateCategory} disabled={creatingCategory} className="gradient-primary text-primary-foreground text-xs font-heading">
+              {creatingCategory ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />} Create Tab
+            </Button>
+            <Button size="sm" variant="ghost" onClick={() => setShowNewCategory(false)} className="text-xs">Cancel</Button>
+          </div>
+        </div>
+      )}
 
       <input
         type="text"
@@ -329,11 +575,12 @@ function LibraryTab() {
 
       <div className="space-y-2 max-h-[calc(100vh-240px)] overflow-y-auto scrollbar-hide">
         {filteredCats.map((cat: string) => {
-          const label = allPresets.getCategoryLabel(cat);
+          const meta = getCategoryMeta(cat);
+          const draft = getDraft(cat);
           const count = catCounts[cat] || 0;
           const isExpanded = expandedCat === cat;
           const catPresets = isExpanded
-            ? allPresets.presets.filter((p: any) => p.category === cat)
+            ? allPresets.filter((p: LibraryPresetData) => p.category === cat)
             : [];
 
           return (
@@ -344,16 +591,63 @@ function LibraryTab() {
               >
                 <div className="flex items-center gap-2 min-w-0">
                   <Vibrate className="w-4 h-4 text-primary flex-shrink-0" />
-                  <span className="font-heading font-semibold text-xs text-foreground truncate">{label}</span>
+                  <span className="font-heading font-semibold text-xs text-foreground truncate">{meta.label}</span>
                 </div>
                 <span className="text-[10px] text-muted-foreground font-heading flex-shrink-0 ml-2">{count} presets</span>
               </button>
 
               {isExpanded && catPresets.length > 0 && (
                 <div className="px-3 pb-3 space-y-1 border-t border-border/50 pt-2 max-h-64 overflow-y-auto scrollbar-hide">
-                  {catPresets.map((p: any, i: number) => {
-                    return <LibraryPresetItemInline key={i} preset={p} />;
-                  })}
+                  <div className="rounded-lg border border-border/70 bg-background p-3 space-y-3 mb-2">
+                    {editingCategory === cat ? (
+                      <>
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>
+                            <Label className="text-[9px] uppercase text-muted-foreground">Tab name</Label>
+                            <Input value={draft.label} onChange={(e) => handleCategoryDraftChange(cat, "label", e.target.value)} className="mt-1 text-xs" />
+                          </div>
+                          <div>
+                            <Label className="text-[9px] uppercase text-muted-foreground">Icon</Label>
+                            <Input value={draft.icon} onChange={(e) => handleCategoryDraftChange(cat, "icon", e.target.value)} className="mt-1 text-xs" />
+                          </div>
+                        </div>
+                        <div>
+                          <Label className="text-[9px] uppercase text-muted-foreground">Description</Label>
+                          <textarea value={draft.description} onChange={(e) => handleCategoryDraftChange(cat, "description", e.target.value)} className="mt-1 min-h-20 w-full rounded-md border border-input bg-background px-3 py-2 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+                        </div>
+                        <div>
+                          <Label className="text-[9px] uppercase text-muted-foreground">Gradient</Label>
+                          <select value={draft.gradient} onChange={(e) => handleCategoryDraftChange(cat, "gradient", e.target.value)} className="mt-1 h-10 w-full rounded-md border border-input bg-background px-3 text-xs text-foreground">
+                            {CATEGORY_GRADIENTS.map((gradient) => <option key={gradient} value={gradient}>{gradient}</option>)}
+                          </select>
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {CATEGORY_ICON_SUGGESTIONS.map((icon) => (
+                            <button key={icon} onClick={() => handleCategoryDraftChange(cat, "icon", icon)} className="rounded-md border border-border px-2 py-1 text-[10px] font-heading text-muted-foreground hover:text-foreground hover:border-primary/30">
+                              {icon}
+                            </button>
+                          ))}
+                        </div>
+                        <div className="flex gap-2">
+                          <Button size="sm" onClick={() => handleSaveCategory(cat)} className="text-xs gradient-primary text-primary-foreground"><Save className="w-3 h-3 mr-1" />Save Tab</Button>
+                          <Button size="sm" variant="ghost" onClick={() => setEditingCategory(null)} className="text-xs">Cancel</Button>
+                        </div>
+                      </>
+                    ) : (
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="font-heading text-[11px] font-semibold text-foreground truncate">{meta.label}</p>
+                          <p className="text-[10px] text-muted-foreground leading-relaxed">{meta.description || (meta.isCustom ? "Custom tab" : "Built-in tab override available")}</p>
+                        </div>
+                        <Button size="sm" variant="outline" onClick={() => setEditingCategory(cat)} className="text-xs shrink-0">
+                          <Pencil className="w-3 h-3 mr-1" /> Edit Tab
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                  {catPresets.map((p: LibraryPresetData, i: number) => (
+                    <LibraryPresetItemInline key={i} preset={p} onSave={(payload) => handleSavePreset(p, payload)} />
+                  ))}
                 </div>
               )}
             </div>
