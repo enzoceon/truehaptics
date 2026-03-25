@@ -107,25 +107,21 @@ export default function AdminDashboard() {
   return (
     <div className="fixed inset-0 flex bg-background">
       {/* Sidebar overlay for mobile */}
-      <AnimatePresence>
-        {sidebarOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setSidebarOpen(false)}
-            className="fixed inset-0 bg-black/50 z-40 lg:hidden"
-          />
-        )}
-      </AnimatePresence>
+      {sidebarOpen && (
+        <div
+          onClick={() => setSidebarOpen(false)}
+          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+          style={{ transition: "opacity 0.15s ease" }}
+        />
+      )}
 
       {/* Sidebar */}
-      <motion.aside
-        initial={false}
-        animate={{ x: sidebarOpen ? 0 : -280 }}
-        transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-        className="fixed top-0 left-0 bottom-0 w-[260px] bg-card border-r border-border z-50 flex flex-col lg:relative lg:translate-x-0 transform-gpu will-change-transform"
-        style={{ transform: undefined }}
+      <aside
+        className="fixed top-0 left-0 bottom-0 w-[260px] bg-card border-r border-border z-50 flex flex-col transform-gpu will-change-transform lg:relative lg:z-auto"
+        style={{
+          transform: sidebarOpen ? "translateX(0)" : "translateX(-100%)",
+          transition: "transform 0.18s cubic-bezier(0.22, 1, 0.36, 1)",
+        }}
       >
         {/* Sidebar header */}
         <div className="flex items-center gap-2 px-4 h-14 border-b border-border/50 flex-shrink-0">
@@ -171,7 +167,7 @@ export default function AdminDashboard() {
             Back to App
           </Button>
         </div>
-      </motion.aside>
+      </aside>
 
       {/* Main content */}
       <div className="flex-1 flex flex-col min-w-0">

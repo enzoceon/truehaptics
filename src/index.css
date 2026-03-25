@@ -192,12 +192,13 @@
   }
 
   .glass {
-    background: hsl(var(--card) / 0.7);
+    background: hsl(var(--card) / 0.75);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
     border: 1px solid hsl(var(--border) / 0.5);
     transform: translateZ(0);
-    will-change: transform, backdrop-filter;
+    will-change: transform;
+    transition: background 0.3s ease, border-color 0.3s ease;
   }
 
   .gradient-text {
@@ -303,7 +304,8 @@
 }
 
 html.theme-transitioning .glass {
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  background: hsl(var(--card) / 0.82);
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  background: hsl(var(--card) / 0.85) !important;
+  transition: none !important;
 }
