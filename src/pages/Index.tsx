@@ -164,10 +164,6 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
     setShowProfileSheet(false);
   };
 
-  if (showOnboarding) {
-    return <Onboarding onComplete={completeOnboarding} />;
-  }
-
   const AVATAR_PRESETS: { id: string; label: string; url: string; bg: string }[] = [
     { id: "avatar_blue", label: "Blue", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=blue&backgroundColor=b6e3f4", bg: "bg-blue-500/20" },
     { id: "avatar_orange", label: "Orange", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=orange&backgroundColor=ffdfbf", bg: "bg-orange-500/20" },
@@ -242,6 +238,10 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
     if (typeof window === "undefined") return undefined;
     return `${window.location.origin}${location.pathname}${location.search}${location.hash}`;
   }, [location.hash, location.pathname, location.search]);
+
+  if (showOnboarding) {
+    return <Onboarding onComplete={completeOnboarding} />;
+  }
 
   const ProfileContent = () => (
     <div className="space-y-5">
