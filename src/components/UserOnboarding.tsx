@@ -70,6 +70,8 @@ function OnboardingContent({ onComplete, userId }: { onComplete: () => void; use
     if (error) {
       toast.error("Failed to save profile");
       console.error(error);
+      setSaving(false);
+      return;
     } else {
       haptic("success");
       toast.success("Welcome aboard! 🎉");
@@ -77,6 +79,13 @@ function OnboardingContent({ onComplete, userId }: { onComplete: () => void; use
     setSaving(false);
     onComplete();
   };
+
+  const canContinue =
+    (step === 0 && name.trim().length > 0) ||
+    (step === 1 && !!avatar) ||
+    (step === 2 && !!useCase) ||
+    (step === 3 && !!experience) ||
+    step === 4;
 
   const slides = [
     // Step 0: Name
@@ -243,7 +252,7 @@ function OnboardingContent({ onComplete, userId }: { onComplete: () => void; use
             if (isLast) handleFinish();
             else setStep(s => s + 1);
           }}
-          disabled={saving}
+          disabled={saving || !canContinue}
           className="flex-1 gradient-primary text-primary-foreground font-heading"
         >
           {saving ? (
@@ -256,11 +265,6 @@ function OnboardingContent({ onComplete, userId }: { onComplete: () => void; use
         </Button>
       </div>
 
-      {!isLast && (
-        <button onClick={onComplete} className="block mx-auto text-[10px] text-muted-foreground/60 font-heading hover:text-muted-foreground">
-          Skip for now
-        </button>
-      )}
     </div>
   );
 }
@@ -270,8 +274,8 @@ export function UserOnboarding({ open, onComplete, userId }: UserOnboardingProps
 
   if (isMobile) {
     return (
-      <Drawer open={open} onOpenChange={(o) => !o && onComplete()}>
-        <DrawerContent className="px-6 pb-8">
+      <Drawer open={open} onOpenChange={() => undefined}>
+        <DrawerContent className="px-6 pb-8 max-h-[92dvh] overflow-y-auto">
           <DrawerHeader className="px-0">
             <DrawerTitle className="sr-only">Welcome</DrawerTitle>
           </DrawerHeader>
@@ -282,8 +286,8 @@ export function UserOnboarding({ open, onComplete, userId }: UserOnboardingProps
   }
 
   return (
-    <Dialog open={open} onOpenChange={(o) => !o && onComplete()}>
-      <DialogContent className="sm:max-w-md">
+    <Dialog open={open} onOpenChange={() => undefined}>
+      <DialogContent className="sm:max-w-md max-h-[88vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="sr-only">Welcome</DialogTitle>
         </DialogHeader>

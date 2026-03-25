@@ -15,6 +15,7 @@ import { trigger as haptic } from "@/lib/haptics";
 interface AuthDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  redirectTo?: string;
 }
 
 const INVALID_FEEDBACK_MS = 850;
@@ -155,7 +156,7 @@ function OtpVerificationForm({
   );
 }
 
-function AuthForm({ onSuccess }: { onSuccess?: () => void }) {
+function AuthForm({ onSuccess, redirectTo }: { onSuccess?: () => void; redirectTo?: string }) {
   const { signInWithGoogle, sendOtp } = useAdmin();
   const [step, setStep] = useState<"email" | "otp">("email");
   const [loading, setLoading] = useState(false);
@@ -179,7 +180,7 @@ function AuthForm({ onSuccess }: { onSuccess?: () => void }) {
     setGoogleLoading(true);
     setInlineError("");
     haptic("click");
-    const { error } = await signInWithGoogle();
+    const { error } = await signInWithGoogle(redirectTo);
     if (error) {
       setInlineError(error);
       toast.error(error);
@@ -289,7 +290,7 @@ function AuthForm({ onSuccess }: { onSuccess?: () => void }) {
   );
 }
 
-export function AuthDialog({ open, onOpenChange }: AuthDialogProps) {
+export function AuthDialog({ open, onOpenChange, redirectTo }: AuthDialogProps) {
   const isMobile = useIsMobile();
   const handleSuccess = () => onOpenChange(false);
 
@@ -301,7 +302,7 @@ export function AuthDialog({ open, onOpenChange }: AuthDialogProps) {
             <DrawerTitle className="sr-only">Login</DrawerTitle>
             <DrawerDescription className="sr-only">Sign in with Google or email OTP.</DrawerDescription>
           </DrawerHeader>
-          <AuthForm onSuccess={handleSuccess} />
+          <AuthForm onSuccess={handleSuccess} redirectTo={redirectTo} />
         </DrawerContent>
       </Drawer>
     );
@@ -314,7 +315,7 @@ export function AuthDialog({ open, onOpenChange }: AuthDialogProps) {
           <DialogTitle className="sr-only">Login</DialogTitle>
           <DialogDescription className="sr-only">Sign in with Google or email OTP.</DialogDescription>
         </DialogHeader>
-        <AuthForm onSuccess={handleSuccess} />
+        <AuthForm onSuccess={handleSuccess} redirectTo={redirectTo} />
       </DialogContent>
     </Dialog>
   );

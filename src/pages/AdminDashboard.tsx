@@ -123,8 +123,8 @@ export default function AdminDashboard() {
       <motion.aside
         initial={false}
         animate={{ x: sidebarOpen ? 0 : -280 }}
-        transition={{ type: "spring", stiffness: 400, damping: 35 }}
-        className="fixed top-0 left-0 bottom-0 w-[260px] bg-card border-r border-border z-50 flex flex-col lg:relative lg:translate-x-0"
+        transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+        className="fixed top-0 left-0 bottom-0 w-[260px] bg-card border-r border-border z-50 flex flex-col lg:relative lg:translate-x-0 transform-gpu will-change-transform"
         style={{ transform: undefined }}
       >
         {/* Sidebar header */}

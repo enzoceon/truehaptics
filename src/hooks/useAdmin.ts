@@ -7,46 +7,75 @@ export function useAdmin() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
-      const u = session?.user ?? null;
-      setUser(u);
-      if (u) {
-        const { data } = await supabase
-          .from("user_roles")
-          .select("role")
-          .eq("user_id", u.id)
-          .eq("role", "admin")
-          .maybeSingle();
-        setIsAdmin(!!data);
-      } else {
+  const resolveAdminState = useCallback(async (sessionUser: User | null) => {
+    setUser(sessionUser);
+
+    if (!sessionUser) {
+      setIsAdmin(false);
+      setLoading(false);
+      return;
+    }
+
+    try {
+      if (sessionUser.email) {
+        await supabase.rpc("sync_admin_role_from_email", {
+          _user_id: sessionUser.id,
+          _email: sessionUser.email,
+        });
+      }
+
+      const { data, error } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", sessionUser.id)
+        .eq("role", "admin")
+        .maybeSingle();
+
+      if (error) {
+        console.error("Failed to resolve admin role", error);
         setIsAdmin(false);
-      }
-      setLoading(false);
-    });
-
-    supabase.auth.getSession().then(async ({ data: { session } }) => {
-      const u = session?.user ?? null;
-      setUser(u);
-      if (u) {
-        const { data } = await supabase
-          .from("user_roles")
-          .select("role")
-          .eq("user_id", u.id)
-          .eq("role", "admin")
-          .maybeSingle();
+      } else {
         setIsAdmin(!!data);
       }
+    } catch (error) {
+      console.error("Unexpected admin auth error", error);
+      setIsAdmin(false);
+    } finally {
       setLoading(false);
-    });
-
-    return () => subscription.unsubscribe();
+    }
   }, []);
 
-  const signInWithGoogle = useCallback(async () => {
+  useEffect(() => {
+    let mounted = true;
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
+      if (!mounted) return;
+      await resolveAdminState(session?.user ?? null);
+    });
+
+    supabase.auth.getSession()
+      .then(async ({ data: { session } }) => {
+        if (!mounted) return;
+        await resolveAdminState(session?.user ?? null);
+      })
+      .catch((error) => {
+        console.error("Failed to restore admin session", error);
+        if (!mounted) return;
+        setUser(null);
+        setIsAdmin(false);
+        setLoading(false);
+      });
+
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
+  }, [resolveAdminState]);
+
+  const signInWithGoogle = useCallback(async (redirectTo?: string) => {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: `${window.location.origin}/admin/dashboard` },
+      options: { redirectTo: redirectTo || window.location.href },
     });
     return { error: error?.message || null };
   }, []);
@@ -65,6 +94,18 @@ export function useAdmin() {
       token,
       type: "email",
     });
+
+    if (!error) {
+      const { data: { session } } = await supabase.auth.getSession();
+      const sessionUser = session?.user;
+      if (sessionUser?.email) {
+        await supabase.rpc("sync_admin_role_from_email", {
+          _user_id: sessionUser.id,
+          _email: sessionUser.email,
+        });
+      }
+    }
+
     return { error: error?.message || null };
   }, []);
 

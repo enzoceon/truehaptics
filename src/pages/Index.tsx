@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Copy, Check, Zap, Terminal, Layers, Globe, Smartphone, Tablet, Monitor, Code2, Gauge, Palette, Activity, Vibrate, User, LogOut, Pencil, Camera, Loader2 } from "lucide-react";
 import HapticPlayground from "@/components/HapticPlayground";
@@ -13,7 +13,6 @@ import { AuthDialog } from "@/components/AuthDialog";
 import { UserOnboarding } from "@/components/UserOnboarding";
 import { useHaptics } from "@/hooks/useHaptics";
 import { useAuth } from "@/hooks/useAuth";
-import { getAllPresets, getAllCategories } from "@/lib/haptics";
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -60,6 +59,12 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
   const [savingName, setSavingName] = useState(false);
   const [savingAvatarId, setSavingAvatarId] = useState<string | null>(null);
   const [deviceType, setDeviceType] = useState<"mobile" | "tablet" | "desktop">("mobile");
+  const [visitedTabs, setVisitedTabs] = useState<Record<TabId, boolean>>({
+    playground: (initialTab || TAB_ROUTE_MAP[location.pathname] || "playground") === "playground",
+    builder: false,
+    ai: false,
+    docs: false,
+  });
 
   useEffect(() => {
     setTempName(profile?.display_name || "");
@@ -94,6 +99,7 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
   // Sync URL when tab changes
   const handleTabChange = useCallback((tab: TabId) => {
     setActiveTab(tab);
+    setVisitedTabs((prev) => (prev[tab] ? prev : { ...prev, [tab]: true }));
     const route = ROUTE_TAB_MAP[tab];
     if (route && location.pathname !== route) {
       navigate(route, { replace: true });
@@ -139,6 +145,10 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
     }
   }, [activeTab]);
 
+  useEffect(() => {
+    setVisitedTabs((prev) => (prev[activeTab] ? prev : { ...prev, [activeTab]: true }));
+  }, [activeTab]);
+
   const handleProfileClick = () => {
     haptic("click");
     if (user) {
@@ -153,10 +163,6 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
     await signOut();
     setShowProfileSheet(false);
   };
-
-  if (showOnboarding) {
-    return <Onboarding onComplete={completeOnboarding} />;
-  }
 
   const AVATAR_PRESETS: { id: string; label: string; url: string; bg: string }[] = [
     { id: "avatar_blue", label: "Blue", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=blue&backgroundColor=b6e3f4", bg: "bg-blue-500/20" },
@@ -228,6 +234,14 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
   const StatusIcon = deviceType === "desktop" ? Monitor : deviceType === "tablet" ? Tablet : Smartphone;
   const statusText = !isSupported ? "Unsupported" : deviceType === "desktop" ? "Visual Mode" : hapticMobile ? "Haptics Active" : "Visual Mode";
   const statusDotClass = !isSupported || deviceType === "desktop" ? "bg-destructive" : "bg-success";
+  const currentAuthRedirect = useMemo(() => {
+    if (typeof window === "undefined") return undefined;
+    return `${window.location.origin}${location.pathname}${location.search}${location.hash}`;
+  }, [location.hash, location.pathname, location.search]);
+
+  if (showOnboarding) {
+    return <Onboarding onComplete={completeOnboarding} />;
+  }
 
   const ProfileContent = () => (
     <div className="space-y-5">
@@ -294,7 +308,9 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
             onClick={handleProfileClick}
             className="w-7 h-7 rounded-[8px] border border-border bg-card flex items-center justify-center hover:border-primary/30 transition-colors"
           >
-            {user ? (
+            {user && userAvatarUrl ? (
+              <img src={userAvatarUrl} alt="Profile avatar" className="w-full h-full object-cover rounded-[8px]" />
+            ) : user ? (
               <span className="text-[10px] font-heading font-bold text-primary">
                 {(profile?.display_name || user.email || "U")[0].toUpperCase()}
               </span>
@@ -314,7 +330,7 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
           style={{ display: activeTab === "playground" ? "block" : "none" }}
           className="h-full overflow-y-auto overflow-x-hidden overscroll-y-contain touch-pan-y scrollbar-hide pb-16"
         >
-          <PlaygroundTab />
+          {visitedTabs.playground && <PlaygroundTab />}
         </div>
 
         {/* Editor */}
@@ -322,7 +338,7 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
           style={{ display: activeTab === "builder" ? "block" : "none" }}
           className="h-full overflow-y-auto overflow-x-hidden overscroll-y-contain touch-pan-y scrollbar-hide pb-16"
         >
-          <EditorTab />
+          {visitedTabs.builder && <EditorTab />}
         </div>
 
         {/* AI Builder */}
@@ -335,7 +351,7 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
             <span className="text-sm text-muted-foreground ml-1.5">— describe what you need</span>
           </div>
           <div className="flex-1 min-h-0">
-            <AIBuilder onRequestLogin={() => setShowAuthDialog(true)} />
+            {visitedTabs.ai && <AIBuilder onRequestLogin={() => setShowAuthDialog(true)} />}
           </div>
         </div>
 
@@ -344,7 +360,7 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
           style={{ display: activeTab === "docs" ? "block" : "none" }}
           className="h-full overflow-y-auto overflow-x-hidden overscroll-y-contain touch-pan-y scrollbar-hide pb-16"
         >
-          <DocsTab />
+          {visitedTabs.docs && <DocsTab />}
         </div>
       </div>
 
@@ -352,7 +368,7 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
       <BottomTabs active={activeTab} onChange={handleTabChange} visible={tabsVisible} onDoubleTap={handleDoubleTap} />
 
       {/* Auth Dialog */}
-      <AuthDialog open={showAuthDialog} onOpenChange={setShowAuthDialog} />
+      <AuthDialog open={showAuthDialog} onOpenChange={setShowAuthDialog} redirectTo={currentAuthRedirect} />
 
       {/* User Onboarding */}
       {user && (
@@ -387,10 +403,10 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
       )}
 
       <Drawer open={showNameSheet} onOpenChange={setShowNameSheet}>
-        <DrawerContent className="px-6 pb-8">
+        <DrawerContent className="px-6 pb-8 max-h-[52dvh]">
           <DrawerHeader className="px-0 text-left">
             <DrawerTitle>Edit name</DrawerTitle>
-            <DrawerDescription className="sr-only">Update your display name.</DrawerDescription>
+            <DrawerDescription>Update the name shown across your profile and AI experience.</DrawerDescription>
           </DrawerHeader>
           <div className="space-y-4">
             <Input
@@ -411,10 +427,10 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
       </Drawer>
 
       <Drawer open={showAvatarSheet} onOpenChange={setShowAvatarSheet}>
-        <DrawerContent className="px-6 pb-8">
+        <DrawerContent className="px-6 pb-8 max-h-[72dvh] overflow-y-auto">
           <DrawerHeader className="px-0 text-left">
             <DrawerTitle>Choose avatar</DrawerTitle>
-            <DrawerDescription className="sr-only">Choose your profile avatar.</DrawerDescription>
+            <DrawerDescription>Pick the profile image that should appear in your header and profile sheet.</DrawerDescription>
           </DrawerHeader>
           <div className="grid grid-cols-4 gap-3">
             {AVATAR_PRESETS.map((av) => (
