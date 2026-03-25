@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { memo } from "react";
 import { Vibrate, Wrench, BookOpen, Bot } from "lucide-react";
 import { useHaptics } from "@/hooks/useHaptics";
 
@@ -18,24 +18,24 @@ interface BottomTabsProps {
   onDoubleTap?: (tab: TabId) => void;
 }
 
-export default function BottomTabs({ active, onChange, visible = true, onDoubleTap }: BottomTabsProps) {
+function BottomTabsInner({ active, onChange, visible = true, onDoubleTap }: BottomTabsProps) {
   const { trigger } = useHaptics();
 
   return (
-    <motion.div
+    <div
       className="fixed bottom-0 left-0 right-0 z-40 glass border-t border-border/50 transform-gpu will-change-transform"
-      style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
-      initial={false}
-      animate={{ y: visible ? 0 : 80 }}
-      transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+      style={{
+        paddingBottom: "env(safe-area-inset-bottom)",
+        transform: visible ? "translateY(0)" : "translateY(80px)",
+        transition: "transform 0.25s cubic-bezier(0.16, 1, 0.3, 1)",
+      }}
     >
       <div className="flex items-center justify-around h-14 max-w-lg mx-auto relative">
         {tabs.map((tab) => {
           const isActive = active === tab.id;
           return (
-            <motion.button
+            <button
               key={tab.id}
-              whileTap={{ scale: 0.85 }}
               onClick={() => {
                 if (isActive && onDoubleTap) {
                   onDoubleTap(tab.id);
@@ -44,32 +44,32 @@ export default function BottomTabs({ active, onChange, visible = true, onDoubleT
                   onChange(tab.id);
                 }
               }}
-              className="flex flex-col items-center justify-center gap-0.5 flex-1 h-full relative"
+              className="flex flex-col items-center justify-center gap-0.5 flex-1 h-full relative active:scale-90 transition-transform duration-150"
             >
               {isActive && (
-                <motion.div
-                  layoutId="tab-indicator"
+                <div
                   className="absolute top-0 left-2 right-2 h-[2px] rounded-full bg-primary"
-                  transition={{ type: "spring", stiffness: 500, damping: 35 }}
-                  style={{ originX: 0.5 }}
+                  style={{ transition: "all 0.2s ease" }}
                 />
               )}
               <tab.icon
-                className={`w-5 h-5 transition-colors duration-200 ${
+                className={`w-5 h-5 transition-colors duration-150 ${
                   isActive ? "text-primary" : "text-muted-foreground"
                 }`}
               />
               <span
-                className={`text-[10px] font-heading font-semibold transition-colors duration-200 ${
+                className={`text-[10px] font-heading font-semibold transition-colors duration-150 ${
                   isActive ? "text-primary" : "text-muted-foreground"
                 }`}
               >
                 {tab.label}
               </span>
-            </motion.button>
+            </button>
           );
         })}
       </div>
-    </motion.div>
+    </div>
   );
 }
+
+export default memo(BottomTabsInner);

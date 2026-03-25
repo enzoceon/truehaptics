@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { User } from "@supabase/supabase-js";
 
@@ -14,6 +14,7 @@ export function useAuth() {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
+  const initializedRef = useRef(false);
 
   const fetchProfile = useCallback(async (uid: string) => {
     try {
@@ -36,42 +37,42 @@ export function useAuth() {
     }
   }, []);
 
-  const syncSession = useCallback(async (sessionUser: User | null) => {
-    setUser(sessionUser);
-    if (sessionUser) {
-      await fetchProfile(sessionUser.id);
-    } else {
-      setProfile(null);
-    }
-    setLoading(false);
-  }, [fetchProfile]);
-
   useEffect(() => {
     let mounted = true;
+
+    const syncSession = async (sessionUser: User | null) => {
+      if (!mounted) return;
+      setUser(sessionUser);
+      if (sessionUser) {
+        await fetchProfile(sessionUser.id);
+      } else {
+        setProfile(null);
+      }
+      setLoading(false);
+    };
+
+    // Only restore session once
+    if (!initializedRef.current) {
+      initializedRef.current = true;
+      supabase.auth.getSession()
+        .then(({ data: { session } }) => {
+          if (mounted) syncSession(session?.user ?? null);
+        })
+        .catch(() => {
+          if (mounted) { setUser(null); setProfile(null); setLoading(false); }
+        });
+    }
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
       if (!mounted) return;
       await syncSession(session?.user ?? null);
     });
 
-    supabase.auth.getSession()
-      .then(async ({ data: { session } }) => {
-        if (!mounted) return;
-        await syncSession(session?.user ?? null);
-      })
-      .catch((error) => {
-        console.error("Failed to restore auth session", error);
-        if (!mounted) return;
-        setUser(null);
-        setProfile(null);
-        setLoading(false);
-      });
-
     return () => {
       mounted = false;
       subscription.unsubscribe();
     };
-  }, [syncSession]);
+  }, [fetchProfile]);
 
   const signOut = useCallback(async () => {
     await supabase.auth.signOut();
@@ -95,27 +96,35 @@ export function useAuth() {
       ...patch,
     };
 
+    // Optimistically update local state first
+    setProfile(nextProfile);
+
     try {
       const { data, error } = await supabase
         .from("profiles")
-        .upsert({
-          id: user.id,
+        .update({
           display_name: nextProfile.display_name,
           use_case: nextProfile.use_case,
           experience_level: nextProfile.experience_level,
           onboarded: nextProfile.onboarded,
           avatar: nextProfile.avatar,
           updated_at: new Date().toISOString(),
-        } as any)
+        })
+        .eq("id", user.id)
         .select("display_name, use_case, experience_level, onboarded, avatar")
         .single();
 
-      if (error) return { error: error.message || null };
+      if (error) {
+        // Revert optimistic update
+        setProfile(profile);
+        return { error: error.message || null };
+      }
 
-      setProfile((data as Profile | null) ?? nextProfile);
+      setProfile(data as Profile);
       return { error: null };
     } catch (error) {
       console.error("Unexpected profile update error", error);
+      setProfile(profile);
       return { error: "Failed to update profile" };
     }
   }, [user, profile]);
