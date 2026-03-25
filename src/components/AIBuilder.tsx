@@ -5,6 +5,7 @@ import ReactMarkdown from "react-markdown";
 import { useHaptics } from "@/hooks/useHaptics";
 import { triggerCustom, stopVibration } from "@/lib/haptics";
 import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 
 interface PatternResult {
@@ -113,30 +114,15 @@ function getLoadingMessages(input: string): string[] {
   if (isMusic) return ["Analyzing rhythm...", "Syncing to beat...", "Building musical pattern...", "Matching tempo..."];
   const isGame = /game|damage|health|power-up|level|achievement|combo|fps|rpg/.test(lower);
   if (isGame) return ["Designing game haptic...", "Building interaction feedback...", "Crafting game feel..."];
-  const isAccessibility = /accessibility|blind|deaf|hearing|impair|a11y/.test(lower);
-  if (isAccessibility) return ["Designing accessible feedback...", "Optimizing for clarity...", "Building inclusive pattern..."];
-  const isChain = /chain|sequence|combine|merge|mix|layer/.test(lower);
-  if (isChain) return ["Chaining patterns...", "Building sequence...", "Layering feedback..."];
-  const isExport = /export|download|save|file/.test(lower);
-  if (isExport) return ["Preparing export...", "Packaging pattern..."];
-  const isRepeat = /repeat|loop|continuous/.test(lower);
-  if (isRepeat) return ["Setting up loop...", "Configuring repeat..."];
-  const isTexture = /texture|rough|smooth|bumpy|silky|velvet/.test(lower);
-  if (isTexture) return ["Simulating texture...", "Crafting tactile surface...", "Building touch feel..."];
-  const isBreathing = /breath|meditat|relax|wellness|calm/.test(lower);
-  if (isBreathing) return ["Designing breathing pattern...", "Calibrating rhythm...", "Creating calm flow..."];
   return ["Processing request...", "Working on it...", "Generating response..."];
 }
 
-// Track used loading messages to prevent repetition within a session
 let lastUsedLoadingMsgs: string[] = [];
 function getUniqueLoadingMessages(input: string): string[] {
   const msgs = getLoadingMessages(input);
-  // Filter out recently used ones
   const fresh = msgs.filter(m => !lastUsedLoadingMsgs.includes(m));
   const result = fresh.length > 0 ? fresh : msgs;
   lastUsedLoadingMsgs = [...result];
-  // Only keep last 6 used messages in memory
   if (lastUsedLoadingMsgs.length > 6) lastUsedLoadingMsgs = lastUsedLoadingMsgs.slice(-6);
   return result;
 }
@@ -157,6 +143,8 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
   const [repeatPattern, setRepeatPattern] = useState<number[] | null>(null);
   const [prevUser, setPrevUser] = useState(user);
   const [isListening, setIsListening] = useState(false);
+  const [threadId, setThreadId] = useState<string | null>(null);
+  const [chatLoaded, setChatLoaded] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const playTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const abortRef = useRef<AbortController | null>(null);
@@ -165,6 +153,91 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
   const pendingSendRef = useRef<string | null>(null);
   const recognitionRef = useRef<any>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  // Load chat history from database
+  useEffect(() => {
+    if (!user || chatLoaded) return;
+    
+    const loadHistory = async () => {
+      try {
+        // Get the most recent thread
+        const { data: threads } = await supabase
+          .from("ai_chat_threads")
+          .select("id")
+          .eq("user_id", user.id)
+          .order("updated_at", { ascending: false })
+          .limit(1);
+
+        if (threads && threads.length > 0) {
+          const tid = threads[0].id;
+          setThreadId(tid);
+
+          // Load messages for this thread
+          const { data: dbMessages } = await supabase
+            .from("ai_chat_messages")
+            .select("id, role, content, created_at")
+            .eq("thread_id", tid)
+            .eq("user_id", user.id)
+            .order("created_at", { ascending: true })
+            .limit(100);
+
+          if (dbMessages && dbMessages.length > 0) {
+            const restored: Message[] = dbMessages.map((m) => ({
+              id: m.id,
+              role: m.role as "user" | "assistant",
+              content: m.content,
+              patterns: m.role === "assistant" ? extractPatterns(m.content) : undefined,
+              actions: m.role === "assistant" ? extractActions(m.content) : undefined,
+              isStreaming: false,
+            }));
+            setMessages(restored);
+          }
+        }
+      } catch (e) {
+        console.error("Failed to load chat history:", e);
+      }
+      setChatLoaded(true);
+    };
+
+    loadHistory();
+  }, [user, chatLoaded]);
+
+  // Reset chatLoaded when user changes
+  useEffect(() => {
+    setChatLoaded(false);
+    setThreadId(null);
+    setMessages([]);
+  }, [user?.id]);
+
+  // Persist message to database
+  const persistMessage = useCallback(async (role: string, content: string) => {
+    if (!user) return;
+
+    try {
+      let tid = threadId;
+      if (!tid) {
+        const { data: newThread } = await supabase
+          .from("ai_chat_threads")
+          .insert({ user_id: user.id, title: content.slice(0, 60) })
+          .select("id")
+          .single();
+        if (newThread) {
+          tid = newThread.id;
+          setThreadId(tid);
+        }
+      }
+      if (!tid) return;
+
+      await supabase.from("ai_chat_messages").insert({
+        thread_id: tid,
+        user_id: user.id,
+        role,
+        content,
+      });
+    } catch (e) {
+      console.error("Failed to persist message:", e);
+    }
+  }, [user, threadId]);
 
   // Detect login event — show welcome message
   useEffect(() => {
@@ -289,7 +362,6 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
         transcript += event.results[i][0].transcript;
       }
       setInput(transcript);
-      // Do NOT auto-send — just populate the input
       if (event.results[0]?.isFinal) {
         setIsListening(false);
       }
@@ -307,7 +379,7 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
     const el = textareaRef.current;
     if (!el) return;
     el.style.height = "auto";
-    const maxH = 96; // ~4 lines
+    const maxH = 96;
     el.style.height = Math.min(el.scrollHeight, maxH) + "px";
   }, []);
 
@@ -402,7 +474,7 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
 
     trigger("click" as any);
 
-    // If not logged in, show login prompt with typing delay
+    // If not logged in, show login prompt
     if (!user) {
       const userMsg: Message = { id: `msg-${++msgId}`, role: "user", content: text };
       setMessages(prev => [...prev, userMsg]);
@@ -428,6 +500,9 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
     setInput("");
     setIsLoading(true);
 
+    // Persist user message
+    persistMessage("user", text);
+
     const conversationHistory = [
       ...messages.filter(m => !m.isStreaming || m.content).map(m => ({ role: m.role, content: m.content })),
       { role: "user", content: text },
@@ -446,6 +521,10 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
         }
         return prev;
       });
+
+      // Persist assistant message
+      persistMessage("assistant", finalContent);
+
       // Auto-execute actions
       for (const action of actions) {
         executeAction(action);
@@ -460,7 +539,7 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
     } finally {
       setIsLoading(false);
     }
-  }, [input, isLoading, trigger, messages, streamChat, user, onRequestLogin, executeAction]);
+  }, [input, isLoading, trigger, messages, streamChat, user, onRequestLogin, executeAction, persistMessage]);
 
   const handlePlay = useCallback((patternKey: string, pattern: number[]) => {
     if (playingPattern === patternKey) {
@@ -617,14 +696,13 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
             </p>
             <div className="grid grid-cols-2 gap-2 w-full max-w-sm">
               {SUGGESTIONS.map((s, i) => (
-                <motion.button
+                <button
                   key={i}
-                  whileTap={{ scale: 0.95 }}
                   onClick={() => { pendingSendRef.current = s; setInput(s); trigger("click" as any); }}
-                  className="text-left p-2.5 rounded-xl border border-border bg-card hover:border-primary/30 transition-colors"
+                  className="text-left p-2.5 rounded-xl border border-border bg-card hover:border-primary/30 transition-colors active:scale-95"
                 >
                   <span className="text-[11px] font-heading text-foreground leading-snug">{s}</span>
-                </motion.button>
+                </button>
               ))}
             </div>
           </div>
@@ -634,10 +712,8 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
           const isLoginPrompt = !user && msg.role === "assistant" && msg.content.includes("log in");
 
           return (
-          <motion.div
+          <div
             key={msg.id}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
             className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}
           >
             <div className={`max-w-[88%] ${msg.role === "user" ? "gradient-primary text-primary-foreground rounded-2xl rounded-br-md px-4 py-2.5" : ""}`}>
@@ -678,30 +754,22 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
                 </div>
               )}
             </div>
-          </motion.div>
+          </div>
           );
         })}
 
         {isLoading && messages[messages.length - 1]?.role === "user" && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex items-center gap-2 px-1">
+          <div className="flex items-center gap-2 px-1">
             <div className="w-5 h-5 rounded-[6px] gradient-accent flex items-center justify-center">
               <Bot className="w-3 h-3 text-accent-foreground" />
             </div>
             <div className="flex items-center gap-1.5">
               <Loader2 className="w-3.5 h-3.5 text-primary animate-spin" />
-              <AnimatePresence mode="wait">
-                <motion.span
-                  key={loadingMsgIndex}
-                  initial={{ opacity: 0, y: 5 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -5 }}
-                  className="text-xs text-muted-foreground font-heading"
-                >
-                  {activeLoadingMsgs[loadingMsgIndex % activeLoadingMsgs.length]}
-                </motion.span>
-              </AnimatePresence>
+              <span className="text-xs text-muted-foreground font-heading">
+                {activeLoadingMsgs[loadingMsgIndex % activeLoadingMsgs.length]}
+              </span>
             </div>
-          </motion.div>
+          </div>
         )}
         <div ref={messagesEndRef} />
       </div>
@@ -713,14 +781,14 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
             <Repeat className="w-3.5 h-3.5 text-primary animate-spin" />
             <span className="text-[11px] font-heading font-semibold text-primary">Repeating pattern</span>
           </div>
-          <motion.button whileTap={{ scale: 0.9 }} onClick={stopRepeat}
-            className="text-[10px] font-heading font-semibold text-muted-foreground hover:text-foreground px-2 py-1 rounded-lg border border-border">
+          <button onClick={stopRepeat}
+            className="text-[10px] font-heading font-semibold text-muted-foreground hover:text-foreground px-2 py-1 rounded-lg border border-border active:scale-95 transition-transform">
             Stop
-          </motion.button>
+          </button>
         </div>
       )}
 
-      {/* Input — connected bar */}
+      {/* Input */}
       <div className="border-t border-border/50 p-3 glass flex-shrink-0">
         <div className="flex items-end gap-2">
           <div className="flex-1 flex items-end rounded-xl border border-border bg-card overflow-hidden">
@@ -734,7 +802,6 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
             className="flex-1 min-h-[40px] max-h-[96px] px-3 py-2.5 bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none font-body resize-none scrollbar-hide"
               style={{ lineHeight: "1.4" }}
             />
-            {/* Voice input */}
             {hasSpeechRecognition && (
               <button
                 onClick={toggleVoiceInput}
@@ -752,7 +819,7 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
             onClick={handleSend}
             disabled={!input.trim() || isLoading}
             data-ai-send
-            className="h-10 w-10 rounded-xl gradient-primary flex items-center justify-center disabled:opacity-50 flex-shrink-0"
+            className="h-10 w-10 rounded-xl gradient-primary flex items-center justify-center disabled:opacity-50 flex-shrink-0 active:scale-90 transition-transform"
           >
             <Send className="w-4 h-4 text-primary-foreground" />
           </button>
