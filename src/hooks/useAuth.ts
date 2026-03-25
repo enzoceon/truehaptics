@@ -16,37 +16,62 @@ export function useAuth() {
   const [loading, setLoading] = useState(true);
 
   const fetchProfile = useCallback(async (uid: string) => {
-    const { data } = await supabase
-      .from("profiles")
-      .select("display_name, use_case, experience_level, onboarded, avatar")
-      .eq("id", uid)
-      .maybeSingle();
-    setProfile(data as Profile | null);
+    try {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("display_name, use_case, experience_level, onboarded, avatar")
+        .eq("id", uid)
+        .maybeSingle();
+
+      if (error) {
+        console.error("Failed to fetch profile", error);
+        setProfile(null);
+        return;
+      }
+
+      setProfile(data as Profile | null);
+    } catch (error) {
+      console.error("Unexpected profile fetch error", error);
+      setProfile(null);
+    }
   }, []);
 
-  useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
-      const u = session?.user ?? null;
-      setUser(u);
-      if (u) {
-        await fetchProfile(u.id);
-      } else {
-        setProfile(null);
-      }
-      setLoading(false);
-    });
-
-    supabase.auth.getSession().then(async ({ data: { session } }) => {
-      const u = session?.user ?? null;
-      setUser(u);
-      if (u) {
-        await fetchProfile(u.id);
-      }
-      setLoading(false);
-    });
-
-    return () => subscription.unsubscribe();
+  const syncSession = useCallback(async (sessionUser: User | null) => {
+    setUser(sessionUser);
+    if (sessionUser) {
+      await fetchProfile(sessionUser.id);
+    } else {
+      setProfile(null);
+    }
+    setLoading(false);
   }, [fetchProfile]);
+
+  useEffect(() => {
+    let mounted = true;
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
+      if (!mounted) return;
+      await syncSession(session?.user ?? null);
+    });
+
+    supabase.auth.getSession()
+      .then(async ({ data: { session } }) => {
+        if (!mounted) return;
+        await syncSession(session?.user ?? null);
+      })
+      .catch((error) => {
+        console.error("Failed to restore auth session", error);
+        if (!mounted) return;
+        setUser(null);
+        setProfile(null);
+        setLoading(false);
+      });
+
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
+  }, [syncSession]);
 
   const signOut = useCallback(async () => {
     await supabase.auth.signOut();
@@ -70,19 +95,29 @@ export function useAuth() {
       ...patch,
     };
 
-    const { error } = await supabase.from("profiles").upsert({
-      id: user.id,
-      display_name: nextProfile.display_name,
-      use_case: nextProfile.use_case,
-      experience_level: nextProfile.experience_level,
-      onboarded: nextProfile.onboarded,
-      avatar: nextProfile.avatar,
-      updated_at: new Date().toISOString(),
-    } as any);
+    try {
+      const { data, error } = await supabase
+        .from("profiles")
+        .upsert({
+          id: user.id,
+          display_name: nextProfile.display_name,
+          use_case: nextProfile.use_case,
+          experience_level: nextProfile.experience_level,
+          onboarded: nextProfile.onboarded,
+          avatar: nextProfile.avatar,
+          updated_at: new Date().toISOString(),
+        } as any)
+        .select("display_name, use_case, experience_level, onboarded, avatar")
+        .single();
 
-    if (!error) setProfile(nextProfile);
+      if (error) return { error: error.message || null };
 
-    return { error: error?.message || null };
+      setProfile((data as Profile | null) ?? nextProfile);
+      return { error: null };
+    } catch (error) {
+      console.error("Unexpected profile update error", error);
+      return { error: "Failed to update profile" };
+    }
   }, [user, profile]);
 
   return { user, profile, loading, signOut, refreshProfile, updateProfile, needsOnboarding: user && profile && !profile.onboarded };
