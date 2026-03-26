@@ -811,7 +811,28 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
-                {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+                {isListening ? (
+                  <div className="flex items-center gap-[2px] h-4">
+                    {[0, 1, 2, 3, 4].map(i => (
+                      <div
+                        key={i}
+                        className="w-[3px] rounded-full bg-destructive"
+                        style={{
+                          animation: `voiceBar 0.6s ease-in-out ${i * 0.1}s infinite alternate`,
+                          height: '4px',
+                        }}
+                      />
+                    ))}
+                    <style>{`
+                      @keyframes voiceBar {
+                        0% { height: 4px; }
+                        100% { height: 16px; }
+                      }
+                    `}</style>
+                  </div>
+                ) : (
+                  <Mic className="w-4 h-4" />
+                )}
               </button>
             )}
           </div>
