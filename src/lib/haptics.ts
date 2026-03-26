@@ -166,6 +166,28 @@ import { tesla_labPresets } from "./haptics-teslalab";
 import { dream_logicPresets } from "./haptics-dreamlogic";
 import { celestial_choirPresets } from "./haptics-celestialchoir";
 import { geography_mapPresets } from "./haptics-geographymap";
+import { galacticTidePresets } from "./haptics-galactictide";
+import { runeMagicPresets } from "./haptics-runemagic";
+import { seismicCorePresets } from "./haptics-seismiccore";
+import { neonCircuitPresets } from "./haptics-neoncircuit";
+import { shadowFlamePresets } from "./haptics-shadowflame";
+import { frostBloomPresets } from "./haptics-frostbloom";
+import { titanForgePresets } from "./haptics-titanforge";
+import { spiritEchoPresets } from "./haptics-spiritecho";
+import { plasmaTidePresets } from "./haptics-plasmatide";
+import { lunarDustPresets } from "./haptics-lunardust";
+import { thunderHawkPresets } from "./haptics-thunderhawk";
+import { coralPulsePresets } from "./haptics-coralpulse";
+import { ironStormPresets } from "./haptics-ironstorm";
+import { mysticGrovePresets } from "./haptics-mysticgrove";
+import { solarCrestPresets } from "./haptics-solarcrest";
+import { venomTidePresets } from "./haptics-venomtide";
+import { crystalForgePresets } from "./haptics-crystalforge";
+import { phantomWavePresets } from "./haptics-phantomwave";
+import { emberClawPresets } from "./haptics-emberclaw";
+import { arcticHowlPresets } from "./haptics-arctichowl";
+import { voidPulsePresets } from "./haptics-voidpulse";
+import { stormBladePresets } from "./haptics-stormblade";
 
 export type HapticCategory =
   | "basic"
@@ -508,7 +530,29 @@ export type HapticCategory =
   | "volcanic_ash"
   | "volcanic_glass_cat"
   | "voltage_surge_cat"
-  | "wraith_shadow_cat";
+  | "wraith_shadow_cat"
+  | "galactic_tide"
+  | "rune_magic"
+  | "seismic_core"
+  | "neon_circuit"
+  | "shadow_flame"
+  | "frost_bloom"
+  | "titan_forge"
+  | "spirit_echo"
+  | "plasma_tide"
+  | "lunar_dust"
+  | "thunder_hawk"
+  | "coral_pulse"
+  | "iron_storm"
+  | "mystic_grove"
+  | "solar_crest"
+  | "venom_tide"
+  | "crystal_forge"
+  | "phantom_wave"
+  | "ember_claw"
+  | "arctic_howl"
+  | "void_pulse"
+  | "storm_blade";
 
 export type HapticType = string;
 
@@ -1116,9 +1160,9 @@ const basePresets: HapticPreset[] = [
   { type: "extra-67", label: "Bonus 67", category: "blueprint_arch_cat", pattern: [22, 21, 27, 16], description: "Bonus pattern #67" },
 ];
 
-export const TARGET_PRESET_COUNT = 50000;
+export const TARGET_PRESET_COUNT = 60000;
 
-const presetSeed: HapticPreset[] = [...basePresets, ...extendedPresets, ...ultraPresets, ...megaPresets, ...extraordinaryPresets, ...apexPresets, ...emojiExtraPresets, ...colossusPresets, ...boostPresets, ...titanPresets, ...zenithPresets, ...phantomPresets, ...novaPresets, ...vortexPresets, ...eclipsePresets, ...genesisPresets, ...astralPresets, ...celestialPresets, ...infernoPresets, ...mythicalPresets, ...prismPresets, ...omegaPresets, ...apex2Presets, ...horizonPresets, ...nexusPresets, ...tempest2Presets, ...sanctuaryPresets, ...cascadePresets, ...miragePresets, ...obsidianPresets, ...etherealPresets, ...dynamoPresets, ...reveriePresets, ...seraphPresets, ...atlasPresets, ...leviathanPresets, ...chroniclePresets, ...supernovaPresets, ...coliseumPresets, ...mythforgePresets, ...pandemicPresets, ...phantom2Presets, ...titan2Presets, ...nova2Presets, ...omega2Presets, ...genesis2Presets, ...eclipse2Presets, ...astral2Presets, ...serpentPresets, ...krakenDepthsPresets, ...bloodMoonPresets, ...shadowDancePresets, ...thunderForgePresets, ...obsidianEdgePresets, ...phantomStepsPresets, ...magnetarPresets, ...tidalLockPresets, ...plasmaArcPresets, ...venomFangPresets, ...ironPulsePresets, ...frostWeavePresets, ...emberDriftPresets, ...stoneEchoPresets, ...windShardPresets, ...soulFlarePresets, ...voidStepPresets, ...flameCrestPresets, ...iceVeinPresets, ...dustStormPresets, ...coralBloomPresets, ...hawkDivePresets, ...steelWavePresets, ...ghostWirePresets, ...rubyPulsePresets, ...stormAnvilPresets, ...ashFallPresets, ...tideCrushPresets, ...sparkBloomPresets, ...lunarTidePresets, ...caveDripPresets, ...sunForgePresets, ...mistVeilPresets, ...boneRattlePresets, ...echoChamberPresets, ...crystalHumPresets, ...darkPulsePresets, ...cyberneticPresets, ...volcanicFuryPresets, ...deepOceanPresets, ...astroVoyagePresets, ...thunderRealmPresets, ...frostKingdomPresets, ...shadowOpsPresets, ...neonRushPresets, ...terraFormPresets, ...spiritWalkPresets, ...mechWarfarePresets, ...auroraSkyPresets, ...boneForgePresets, ...silkThreadPresets, ...plasmaFieldPresets, ...wildSafariPresets, ...crystalCavePresets, ...voidWalkerPresets, ...emberStormPresets, ...pulseNexusPresets];
+const presetSeed: HapticPreset[] = [...basePresets, ...extendedPresets, ...ultraPresets, ...megaPresets, ...extraordinaryPresets, ...apexPresets, ...emojiExtraPresets, ...colossusPresets, ...boostPresets, ...titanPresets, ...zenithPresets, ...phantomPresets, ...novaPresets, ...vortexPresets, ...eclipsePresets, ...genesisPresets, ...astralPresets, ...celestialPresets, ...infernoPresets, ...mythicalPresets, ...prismPresets, ...omegaPresets, ...apex2Presets, ...horizonPresets, ...nexusPresets, ...tempest2Presets, ...sanctuaryPresets, ...cascadePresets, ...miragePresets, ...obsidianPresets, ...etherealPresets, ...dynamoPresets, ...reveriePresets, ...seraphPresets, ...atlasPresets, ...leviathanPresets, ...chroniclePresets, ...supernovaPresets, ...coliseumPresets, ...mythforgePresets, ...pandemicPresets, ...phantom2Presets, ...titan2Presets, ...nova2Presets, ...omega2Presets, ...genesis2Presets, ...eclipse2Presets, ...astral2Presets, ...serpentPresets, ...krakenDepthsPresets, ...bloodMoonPresets, ...shadowDancePresets, ...thunderForgePresets, ...obsidianEdgePresets, ...phantomStepsPresets, ...magnetarPresets, ...tidalLockPresets, ...plasmaArcPresets, ...venomFangPresets, ...ironPulsePresets, ...frostWeavePresets, ...emberDriftPresets, ...stoneEchoPresets, ...windShardPresets, ...soulFlarePresets, ...voidStepPresets, ...flameCrestPresets, ...iceVeinPresets, ...dustStormPresets, ...coralBloomPresets, ...hawkDivePresets, ...steelWavePresets, ...ghostWirePresets, ...rubyPulsePresets, ...stormAnvilPresets, ...ashFallPresets, ...tideCrushPresets, ...sparkBloomPresets, ...lunarTidePresets, ...caveDripPresets, ...sunForgePresets, ...mistVeilPresets, ...boneRattlePresets, ...echoChamberPresets, ...crystalHumPresets, ...darkPulsePresets, ...cyberneticPresets, ...volcanicFuryPresets, ...deepOceanPresets, ...astroVoyagePresets, ...thunderRealmPresets, ...frostKingdomPresets, ...shadowOpsPresets, ...neonRushPresets, ...terraFormPresets, ...spiritWalkPresets, ...mechWarfarePresets, ...auroraSkyPresets, ...boneForgePresets, ...silkThreadPresets, ...plasmaFieldPresets, ...wildSafariPresets, ...crystalCavePresets, ...voidWalkerPresets, ...emberStormPresets, ...pulseNexusPresets, ...galacticTidePresets, ...runeMagicPresets, ...seismicCorePresets, ...neonCircuitPresets, ...shadowFlamePresets, ...frostBloomPresets, ...titanForgePresets, ...spiritEchoPresets, ...plasmaTidePresets, ...lunarDustPresets, ...thunderHawkPresets, ...coralPulsePresets, ...ironStormPresets, ...mysticGrovePresets, ...solarCrestPresets, ...venomTidePresets, ...crystalForgePresets, ...phantomWavePresets, ...emberClawPresets, ...arcticHowlPresets, ...voidPulsePresets, ...stormBladePresets];
 
 const toPatternArray = (pattern: number | number[]) => typeof pattern === "number" ? [pattern] : pattern;
 const clampPatternMs = (value: number) => Math.max(1, Math.min(10000, Math.round(value)));
@@ -1647,6 +1691,28 @@ export function getCategoryLabel(cat: HapticCategory): string {
     volcanic_glass_cat: "Volcanic Glass",
     voltage_surge_cat: "Voltage Surge",
     wraith_shadow_cat: "Wraith Shadow",
+    galactic_tide: "Galactic Tide",
+    rune_magic: "Rune Magic",
+    seismic_core: "Seismic Core",
+    neon_circuit: "Neon Circuit",
+    shadow_flame: "Shadow Flame",
+    frost_bloom: "Frost Bloom",
+    titan_forge: "Titan Forge",
+    spirit_echo: "Spirit Echo",
+    plasma_tide: "Plasma Tide",
+    lunar_dust: "Lunar Dust",
+    thunder_hawk: "Thunder Hawk",
+    coral_pulse: "Coral Pulse",
+    iron_storm: "Iron Storm",
+    mystic_grove: "Mystic Grove",
+    solar_crest: "Solar Crest",
+    venom_tide: "Venom Tide",
+    crystal_forge: "Crystal Forge",
+    phantom_wave: "Phantom Wave",
+    ember_claw: "Ember Claw",
+    arctic_howl: "Arctic Howl",
+    void_pulse: "Void Pulse",
+    storm_blade: "Storm Blade",
   };
   return labels[cat];
 }
