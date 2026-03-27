@@ -1345,6 +1345,11 @@ export function getAllCategories(): HapticCategory[] {
     "frost_kingdom", "shadow_ops", "neon_rush", "terra_form", "spirit_walk",
     "mech_warfare", "aurora_sky", "bone_forge", "silk_thread", "plasma_field",
     "wild_safari", "crystal_cave", "void_walker", "ember_storm", "pulse_nexus",
+    "galactic_tide", "rune_magic", "seismic_core", "neon_circuit", "shadow_flame",
+    "frost_bloom", "titan_forge", "spirit_echo", "plasma_tide", "lunar_dust",
+    "thunder_hawk", "coral_pulse", "iron_storm", "mystic_grove", "solar_crest",
+    "venom_tide", "crystal_forge", "phantom_wave", "ember_claw", "arctic_howl",
+    "void_pulse", "storm_blade",
   ];
 }
 

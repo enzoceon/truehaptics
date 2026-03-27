@@ -382,7 +382,7 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
       {/* Profile Sheet */}
       {isMobile ? (
         <Drawer open={showProfileSheet} onOpenChange={setShowProfileSheet}>
-          <DrawerContent className="px-6 pb-8">
+          <DrawerContent className="max-h-[58dvh] overflow-y-auto px-6 pb-8">
             <DrawerHeader className="px-0">
               <DrawerTitle className="sr-only">Profile</DrawerTitle>
               <DrawerDescription className="sr-only">Manage your profile details.</DrawerDescription>
@@ -403,7 +403,7 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
       )}
 
       <Drawer open={showNameSheet} onOpenChange={setShowNameSheet}>
-        <DrawerContent className="px-6 pb-8 max-h-[52dvh]">
+        <DrawerContent className="px-6 pb-8 max-h-[42dvh] overflow-y-auto">
           <DrawerHeader className="px-0 text-left">
             <DrawerTitle>Edit name</DrawerTitle>
             <DrawerDescription>Update the name shown across your profile and AI experience.</DrawerDescription>
@@ -411,7 +411,7 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
           <div className="space-y-4">
             <Input
               value={tempName}
-              onChange={(e) => setTempName(e.target.value.replace(/[^a-zA-Z0-9 ]/g, "").slice(0, 20))}
+              onChange={(e) => setTempName(e.target.value.slice(0, 20))}
               maxLength={20}
               placeholder="Enter your name"
               className="font-heading"
@@ -427,7 +427,7 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
       </Drawer>
 
       <Drawer open={showAvatarSheet} onOpenChange={setShowAvatarSheet}>
-        <DrawerContent className="px-6 pb-8 max-h-[72dvh] overflow-y-auto">
+        <DrawerContent className="px-6 pb-8 max-h-[86dvh] overflow-y-auto">
           <DrawerHeader className="px-0 text-left">
             <DrawerTitle>Choose avatar</DrawerTitle>
             <DrawerDescription>Pick the profile image that should appear in your header and profile sheet.</DrawerDescription>

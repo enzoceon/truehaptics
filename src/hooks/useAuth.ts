@@ -102,15 +102,15 @@ export function useAuth() {
     try {
       const { data, error } = await supabase
         .from("profiles")
-        .update({
+        .upsert({
+          id: user.id,
           display_name: nextProfile.display_name,
           use_case: nextProfile.use_case,
           experience_level: nextProfile.experience_level,
           onboarded: nextProfile.onboarded,
           avatar: nextProfile.avatar,
           updated_at: new Date().toISOString(),
-        })
-        .eq("id", user.id)
+        }, { onConflict: "id" })
         .select("display_name, use_case, experience_level, onboarded, avatar")
         .single();
 
