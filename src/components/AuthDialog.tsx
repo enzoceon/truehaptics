@@ -276,7 +276,7 @@ export function AuthDialog({ open, onOpenChange, redirectTo }: AuthDialogProps) 
   if (isMobile) {
     return (
       <Drawer open={open} onOpenChange={onOpenChange}>
-        <DrawerContent className="px-6 pb-8">
+        <DrawerContent className="max-h-[88dvh] overflow-y-auto px-6 pb-8">
           <DrawerHeader className="text-left px-0">
             <DrawerTitle className="sr-only">Login</DrawerTitle>
             <DrawerDescription className="sr-only">Sign in with Google or email OTP.</DrawerDescription>

@@ -802,6 +802,41 @@ type ComplexityFilter = "all" | "simple" | "moderate" | "complex" | "ultra" | "e
 type SortOption = "default" | "name" | "duration-asc" | "duration-desc" | "segments";
 type GridMode = 2 | 3 | 1;
 
+function seededRandom(seed: number) {
+  let value = seed % 2147483647;
+  if (value <= 0) value += 2147483646;
+
+  return () => {
+    value = value * 16807 % 2147483647;
+    return (value - 1) / 2147483646;
+  };
+}
+
+function buildPresetWindow<T extends { type: string }>(items: T[], count: number, seed: number, lockedType?: string | null) {
+  if (items.length <= count) return items;
+
+  const selected: T[] = [];
+  const used = new Set<number>();
+
+  if (lockedType) {
+    const lockedIndex = items.findIndex((item) => item.type === lockedType);
+    if (lockedIndex >= 0) {
+      selected.push(items[lockedIndex]);
+      used.add(lockedIndex);
+    }
+  }
+
+  const random = seededRandom(seed);
+  while (selected.length < count && used.size < items.length) {
+    const index = Math.floor(random() * items.length);
+    if (used.has(index)) continue;
+    used.add(index);
+    selected.push(items[index]);
+  }
+
+  return selected;
+}
+
 /* ─── Improved Waveform ─── */
 function Waveform({ pattern, isActive, height = 40 }: {pattern: number[];isActive: boolean;height?: number;}) {
   const maxVal = Math.max(...pattern, 1);
@@ -855,6 +890,8 @@ export default function HapticPlayground() {
   const [gridMode, setGridMode] = useState<GridMode>(2);
   const [visibleCount, setVisibleCount] = useState(120);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [allRotationSeed, setAllRotationSeed] = useState(() => Date.now());
+  const [allRotationPauseUntil, setAllRotationPauseUntil] = useState(0);
   const [, startTransition] = useTransition();
   const timeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const repeatRef = useRef<ReturnType<typeof setInterval>>();
@@ -945,6 +982,11 @@ export default function HapticPlayground() {
   const deferredSortOption = useDeferredValue(sortOption);
 
   const activeFilterCount = (durationFilter !== "all" ? 1 : 0) + (complexityFilter !== "all" ? 1 : 0) + (sortOption !== "default" ? 1 : 0);
+  const isDynamicAllMode = deferredSelectedCategory === "all"
+    && deferredSearchQuery.trim().length === 0
+    && deferredDurationFilter === "all"
+    && deferredComplexityFilter === "all"
+    && deferredSortOption === "default";
 
   const filteredPresets = useMemo(() => {
     const query = deferredSearchQuery.trim().toLowerCase();
@@ -1011,6 +1053,22 @@ export default function HapticPlayground() {
     setVisibleCount(120);
   }, [deferredSelectedCategory, deferredSearchQuery, deferredDurationFilter, deferredComplexityFilter, deferredSortOption]);
 
+  const pauseAllRotation = useCallback((durationMs = 6000) => {
+    setAllRotationPauseUntil(Date.now() + durationMs);
+  }, []);
+
+  useEffect(() => {
+    if (!isDynamicAllMode) return;
+
+    const rotationInterval = window.setInterval(() => {
+      if (activePattern || repeatMode || expandedPreset) return;
+      if (Date.now() < allRotationPauseUntil) return;
+      setAllRotationSeed((seed) => seed + 7919);
+    }, 4800);
+
+    return () => window.clearInterval(rotationInterval);
+  }, [isDynamicAllMode, activePattern, repeatMode, expandedPreset, allRotationPauseUntil]);
+
   const handleSidebarScroll = useCallback(() => {
     const el = sidebarScrollRef.current;
     if (!el) return;
@@ -1058,13 +1116,17 @@ export default function HapticPlayground() {
     setSidebarScrollState({ atTop, atBottom });
   }, [sidebarOpen]);
 
-  const visiblePresets = useMemo(() => filteredPresets.slice(0, visibleCount), [filteredPresets, visibleCount]);
+  const visiblePresets = useMemo(() => {
+    if (!isDynamicAllMode) return filteredPresets.slice(0, visibleCount);
+    return buildPresetWindow(filteredPresets, visibleCount, allRotationSeed, activePattern);
+  }, [filteredPresets, visibleCount, isDynamicAllMode, allRotationSeed, activePattern]);
   const columnsPerRow = gridMode;
 
   const handleTrigger = useCallback((type: string) => {
     if (activePattern === type) {
       clearPlayback();
       setActivePattern(null);
+      if (isDynamicAllMode) pauseAllRotation(6000);
       trigger("click" as any);
       return;
     }
@@ -1074,6 +1136,7 @@ export default function HapticPlayground() {
     setActivePattern(type);
 
     const duration = getPatternDuration(type);
+    if (isDynamicAllMode) pauseAllRotation(duration + 6000);
     if (repeatMode) {
       const interval = Math.max(duration + 180, 320);
       repeatRef.current = setInterval(() => {
@@ -1083,12 +1146,13 @@ export default function HapticPlayground() {
     }
 
     timeoutRef.current = setTimeout(() => setActivePattern(null), Math.max(duration + 80, 240));
-  }, [trigger, repeatMode, activePattern, clearPlayback]);
+  }, [trigger, repeatMode, activePattern, clearPlayback, isDynamicAllMode, pauseAllRotation]);
 
   const stopRepeat = useCallback(() => {
     clearPlayback();
     setActivePattern(null);
-  }, [clearPlayback]);
+    if (isDynamicAllMode) pauseAllRotation(6000);
+  }, [clearPlayback, isDynamicAllMode, pauseAllRotation]);
 
   const handleCopy = useCallback((type: string) => {
     const code = getPatternCode(type);
@@ -1568,7 +1632,7 @@ export default function HapticPlayground() {
           All ({allPresets.length})
         </motion.button>
         {categories.map((cat) => {
-          const Icon = categoryIcons[cat];
+          const Icon = getIcon(cat);
           const count = categoryCounts[cat] ?? 0;
           return (
             <motion.button

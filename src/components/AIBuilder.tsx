@@ -141,10 +141,10 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
   const [loadingMsgIndex, setLoadingMsgIndex] = useState(0);
   const [activeLoadingMsgs, setActiveLoadingMsgs] = useState<string[]>(["Typing..."]);
   const [repeatPattern, setRepeatPattern] = useState<number[] | null>(null);
-  const [prevUser, setPrevUser] = useState(user);
   const [isListening, setIsListening] = useState(false);
   const [threadId, setThreadId] = useState<string | null>(null);
-  const [chatLoaded, setChatLoaded] = useState(false);
+  const [voiceLevels, setVoiceLevels] = useState<number[]>(() => Array.from({ length: 20 }, () => 0.16));
+  const [voiceError, setVoiceError] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const playTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const abortRef = useRef<AbortController | null>(null);
@@ -152,106 +152,202 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
   const repeatIntervalRef = useRef<ReturnType<typeof setInterval>>();
   const pendingSendRef = useRef<string | null>(null);
   const recognitionRef = useRef<any>(null);
+  const mediaStreamRef = useRef<MediaStream | null>(null);
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const analyserRef = useRef<AnalyserNode | null>(null);
+  const animationFrameRef = useRef<number>();
+  const loadedUserIdRef = useRef<string | null>(null);
+  const threadPromiseRef = useRef<Promise<string | null> | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  // Load chat history from database
+  const stopVoiceVisualizer = useCallback(() => {
+    if (animationFrameRef.current) {
+      cancelAnimationFrame(animationFrameRef.current);
+      animationFrameRef.current = undefined;
+    }
+
+    analyserRef.current?.disconnect();
+    analyserRef.current = null;
+
+    if (audioContextRef.current) {
+      void audioContextRef.current.close().catch(() => undefined);
+      audioContextRef.current = null;
+    }
+
+    mediaStreamRef.current?.getTracks().forEach((track) => track.stop());
+    mediaStreamRef.current = null;
+    setVoiceLevels(Array.from({ length: 20 }, () => 0.16));
+  }, []);
+
+  const startVoiceVisualizer = useCallback(async () => {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: {
+        echoCancellation: true,
+        noiseSuppression: true,
+        autoGainControl: true,
+      },
+    });
+
+    mediaStreamRef.current = stream;
+
+    const AudioContextCtor = window.AudioContext || (window as any).webkitAudioContext;
+    if (!AudioContextCtor) return;
+
+    const context = new AudioContextCtor();
+    const analyser = context.createAnalyser();
+    analyser.fftSize = 128;
+    analyser.smoothingTimeConstant = 0.82;
+
+    const source = context.createMediaStreamSource(stream);
+    source.connect(analyser);
+
+    audioContextRef.current = context;
+    analyserRef.current = analyser;
+
+    const frequencyData = new Uint8Array(analyser.frequencyBinCount);
+    const sample = () => {
+      if (!analyserRef.current) return;
+
+      analyserRef.current.getByteFrequencyData(frequencyData);
+      const bucketSize = Math.max(1, Math.floor(frequencyData.length / 20));
+      const nextLevels = Array.from({ length: 20 }, (_, index) => {
+        const start = index * bucketSize;
+        const slice = frequencyData.slice(start, start + bucketSize);
+        const average = slice.reduce((sum, value) => sum + value, 0) / Math.max(slice.length, 1);
+        return Math.max(0.14, average / 255);
+      });
+
+      setVoiceLevels(nextLevels);
+      animationFrameRef.current = requestAnimationFrame(sample);
+    };
+
+    sample();
+  }, []);
+
   useEffect(() => {
-    if (!user || chatLoaded) return;
-    
+    let cancelled = false;
+
+    if (!user) {
+      loadedUserIdRef.current = null;
+      threadPromiseRef.current = null;
+      setThreadId(null);
+      setMessages([]);
+      return;
+    }
+
+    if (loadedUserIdRef.current === user.id) return;
+    loadedUserIdRef.current = user.id;
+
     const loadHistory = async () => {
       try {
-        // Get the most recent thread
-        const { data: threads } = await supabase
+        const { data: threads, error: threadError } = await supabase
           .from("ai_chat_threads")
           .select("id")
           .eq("user_id", user.id)
           .order("updated_at", { ascending: false })
           .limit(1);
 
-        if (threads && threads.length > 0) {
-          const tid = threads[0].id;
-          setThreadId(tid);
+        if (threadError) throw threadError;
 
-          // Load messages for this thread
-          const { data: dbMessages } = await supabase
+        let latestThreadId: string | null = null;
+        let restoredMessages: Message[] = [];
+
+        if (threads?.length) {
+          latestThreadId = threads[0].id;
+          const { data: dbMessages, error: messageError } = await supabase
             .from("ai_chat_messages")
             .select("id, role, content, created_at")
-            .eq("thread_id", tid)
+            .eq("thread_id", latestThreadId)
             .eq("user_id", user.id)
             .order("created_at", { ascending: true })
             .limit(100);
 
-          if (dbMessages && dbMessages.length > 0) {
-            const restored: Message[] = dbMessages.map((m) => ({
-              id: m.id,
-              role: m.role as "user" | "assistant",
-              content: m.content,
-              patterns: m.role === "assistant" ? extractPatterns(m.content) : undefined,
-              actions: m.role === "assistant" ? extractActions(m.content) : undefined,
-              isStreaming: false,
-            }));
-            setMessages(restored);
-          }
+          if (messageError) throw messageError;
+
+          restoredMessages = (dbMessages ?? []).map((message) => ({
+            id: message.id,
+            role: message.role as "user" | "assistant",
+            content: message.content,
+            patterns: message.role === "assistant" ? extractPatterns(message.content) : undefined,
+            actions: message.role === "assistant" ? extractActions(message.content) : undefined,
+            isStreaming: false,
+          }));
         }
-      } catch (e) {
-        console.error("Failed to load chat history:", e);
+
+        if (cancelled) return;
+
+        setThreadId(latestThreadId);
+        setMessages(
+          restoredMessages.length > 0
+            ? restoredMessages
+            : [{
+                id: `msg-${++msgId}`,
+                role: "assistant",
+                content: `You're logged in as **${user.email || "your account"}** — start chatting and I'll remember this thread for you.`,
+                isStreaming: false,
+              }],
+        );
+      } catch (error) {
+        console.error("Failed to load chat history:", error);
+        if (cancelled) return;
+        setThreadId(null);
+        setMessages([]);
       }
-      setChatLoaded(true);
     };
 
     loadHistory();
-  }, [user, chatLoaded]);
 
-  // Reset chatLoaded when user changes
-  useEffect(() => {
-    setChatLoaded(false);
-    setThreadId(null);
-    setMessages([]);
-  }, [user?.id]);
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
 
-  // Persist message to database
+  const ensureThread = useCallback(async (title: string) => {
+    if (!user) return null;
+    if (threadId) return threadId;
+    if (threadPromiseRef.current) return threadPromiseRef.current;
+
+    threadPromiseRef.current = (async () => {
+      try {
+        const { data, error } = await supabase
+          .from("ai_chat_threads")
+          .insert({ user_id: user.id, title: title.slice(0, 60) })
+          .select("id")
+          .single();
+
+        if (error) throw error;
+        setThreadId(data.id);
+        return data.id;
+      } catch (error) {
+        console.error("Failed to create chat thread:", error);
+        return null;
+      } finally {
+        threadPromiseRef.current = null;
+      }
+    })();
+
+    return threadPromiseRef.current;
+  }, [user, threadId]);
+
   const persistMessage = useCallback(async (role: string, content: string) => {
     if (!user) return;
 
     try {
-      let tid = threadId;
-      if (!tid) {
-        const { data: newThread } = await supabase
-          .from("ai_chat_threads")
-          .insert({ user_id: user.id, title: content.slice(0, 60) })
-          .select("id")
-          .single();
-        if (newThread) {
-          tid = newThread.id;
-          setThreadId(tid);
-        }
-      }
+      const tid = await ensureThread(content);
       if (!tid) return;
 
-      await supabase.from("ai_chat_messages").insert({
+      const { error } = await supabase.from("ai_chat_messages").insert({
         thread_id: tid,
         user_id: user.id,
         role,
         content,
       });
-    } catch (e) {
-      console.error("Failed to persist message:", e);
-    }
-  }, [user, threadId]);
 
-  // Detect login event — show welcome message
-  useEffect(() => {
-    if (!prevUser && user) {
-      const welcomeMsg: Message = {
-        id: `msg-${++msgId}`,
-        role: "assistant",
-        content: `Welcome back, **${user.email?.split("@")[0] || "friend"}**! 🎉 You're all set. Ask me to create any haptic pattern — I'll design, play, and export it for you.`,
-        isStreaming: false,
-      };
-      setMessages(prev => [...prev, welcomeMsg]);
+      if (error) throw error;
+    } catch (error) {
+      console.error("Failed to persist message:", error);
     }
-    setPrevUser(user);
-  }, [user]);
+  }, [ensureThread, user]);
 
   // Handle pending send after suggestion click
   useEffect(() => {
@@ -274,8 +370,9 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
       stopVibration();
       abortRef.current?.abort();
       if (recognitionRef.current) { try { recognitionRef.current.stop(); } catch {} }
+      stopVoiceVisualizer();
     };
-  }, []);
+  }, [stopVoiceVisualizer]);
 
   // Rotate loading messages
   useEffect(() => {
@@ -340,13 +437,27 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
   }, []);
 
   // Voice input
-  const toggleVoiceInput = useCallback(() => {
+  const toggleVoiceInput = useCallback(async () => {
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    if (!SpeechRecognition) return;
+    if (!SpeechRecognition) {
+      setVoiceError("Voice input is not supported on this device.");
+      return;
+    }
 
     if (isListening && recognitionRef.current) {
-      recognitionRef.current.stop();
+      try { recognitionRef.current.stop(); } catch {}
       setIsListening(false);
+      stopVoiceVisualizer();
+      return;
+    }
+
+    setVoiceError(null);
+
+    try {
+      await startVoiceVisualizer();
+    } catch {
+      setVoiceError("Microphone permission is blocked. Please allow access and try again.");
+      stopVoiceVisualizer();
       return;
     }
 
@@ -364,15 +475,23 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
       setInput(transcript);
       if (event.results[0]?.isFinal) {
         setIsListening(false);
+        stopVoiceVisualizer();
       }
     };
 
-    recognition.onerror = () => setIsListening(false);
-    recognition.onend = () => setIsListening(false);
+    recognition.onerror = () => {
+      setVoiceError("Voice capture stopped. Try again.");
+      setIsListening(false);
+      stopVoiceVisualizer();
+    };
+    recognition.onend = () => {
+      setIsListening(false);
+      stopVoiceVisualizer();
+    };
     recognition.start();
     setIsListening(true);
     trigger("click" as any);
-  }, [isListening, trigger]);
+  }, [isListening, trigger, startVoiceVisualizer, stopVoiceVisualizer]);
 
   // Auto-resize textarea
   const resizeTextarea = useCallback(() => {
@@ -500,8 +619,7 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
     setInput("");
     setIsLoading(true);
 
-    // Persist user message
-    persistMessage("user", text);
+    await persistMessage("user", text);
 
     const conversationHistory = [
       ...messages.filter(m => !m.isStreaming || m.content).map(m => ({ role: m.role, content: m.content })),
@@ -522,8 +640,7 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
         return prev;
       });
 
-      // Persist assistant message
-      persistMessage("assistant", finalContent);
+      await persistMessage("assistant", finalContent);
 
       // Auto-execute actions
       for (const action of actions) {
@@ -785,6 +902,48 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
             className="text-[10px] font-heading font-semibold text-muted-foreground hover:text-foreground px-2 py-1 rounded-lg border border-border active:scale-95 transition-transform">
             Stop
           </button>
+        </div>
+      )}
+
+      {isListening && (
+        <div className="border-t border-border/30 bg-primary/5 px-4 py-3">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2">
+                <Mic className="h-3.5 w-3.5 text-primary" />
+                <span className="text-[11px] font-heading font-semibold text-primary">Listening… turn your voice into text</span>
+              </div>
+              <p className="mt-1 text-[11px] text-muted-foreground line-clamp-2">
+                {input.trim() || "Speak naturally — your transcript will appear here live."}
+              </p>
+            </div>
+
+            <button
+              onClick={toggleVoiceInput}
+              className="rounded-lg border border-border bg-background px-2 py-1 text-[10px] font-heading font-semibold text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <span className="inline-flex items-center gap-1">
+                <MicOff className="h-3 w-3" />
+                Stop
+              </span>
+            </button>
+          </div>
+
+          <div className="mt-3 flex h-10 items-end gap-1 rounded-xl border border-border/50 bg-background/70 px-2 py-2">
+            {voiceLevels.map((level, index) => (
+              <div
+                key={`${index}-${Math.round(level * 100)}`}
+                className="flex-1 rounded-full bg-primary/80 transition-[height] duration-100 ease-out"
+                style={{ height: `${Math.max(18, Math.min(100, level * 100))}%` }}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+
+      {voiceError && !isListening && (
+        <div className="border-t border-border/30 px-4 py-2">
+          <p className="text-[11px] text-destructive">{voiceError}</p>
         </div>
       )}
 
