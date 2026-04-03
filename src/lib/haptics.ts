@@ -198,6 +198,18 @@ import { temporalPresets } from "./haptics-temporal";
 import { metropolisPresets } from "./haptics-metropolis";
 import { mineralPresets } from "./haptics-mineral";
 import { symbiosisPresets } from "./haptics-symbiosis";
+import { obsidianRiftPresets } from "./haptics-obsidianrift";
+import { thunderPeakPresets } from "./haptics-thunderpeak";
+import { coralDeepPresets } from "./haptics-coraldeep";
+import { solarFluxPresets } from "./haptics-solarflux";
+import { shadowRealmPresets } from "./haptics-shadowrealm";
+import { mechCorePresets } from "./haptics-mechcore";
+import { celestialDawnPresets } from "./haptics-celestialdawn";
+import { abyssalVaultPresets } from "./haptics-abyssalvault";
+import { prismLightPresets } from "./haptics-prismlight";
+import { volcanicHeartPresets } from "./haptics-volcanicheart";
+import { glacialRiftPresets } from "./haptics-glacialrift";
+import { quantumEchoPresets } from "./haptics-quantumecho";
 
 export type HapticCategory =
   | "basic"
@@ -613,7 +625,97 @@ export type HapticCategory =
   | "parasite"
   | "mycorrhiza"
   | "pollinator"
-  | "ecosystem";
+  | "ecosystem"
+  | "abyss_vault"
+  | "abyss_chamber"
+  | "abyss_well"
+  | "abyss_crypt"
+  | "abyss_tunnel"
+  | "abyss_hollow"
+  | "dawn_aurora"
+  | "dawn_horizon"
+  | "dawn_starfade"
+  | "dawn_dew"
+  | "dawn_mist"
+  | "dawn_chorus"
+  | "dawn_warmth"
+  | "dawn_frost_melt"
+  | "dawn_cloud"
+  | "coral_lagoon"
+  | "coral_atoll"
+  | "coral_trench"
+  | "coral_polyp"
+  | "coral_shoal"
+  | "coral_kelp"
+  | "coral_anemone"
+  | "coral_barnacle"
+  | "coral_urchin"
+  | "glacial_crevasse_rift"
+  | "glacial_serac"
+  | "glacial_moraine"
+  | "glacial_erratic"
+  | "glacial_cirque"
+  | "glacial_drumlin"
+  | "glacial_esker"
+  | "glacial_kettle"
+  | "mech_piston"
+  | "mech_turbine"
+  | "mech_hydraulic"
+  | "mech_gear_train"
+  | "mech_crankshaft"
+  | "mech_flywheel_core"
+  | "mech_cam"
+  | "mech_spring"
+  | "obsidian_rift"
+  | "obsidian_chasm"
+  | "obsidian_shard"
+  | "obsidian_mirror"
+  | "obsidian_pillar"
+  | "obsidian_vein"
+  | "obsidian_throne"
+  | "prism_red"
+  | "prism_orange"
+  | "prism_yellow"
+  | "prism_green_beam"
+  | "prism_blue_beam"
+  | "prism_indigo"
+  | "prism_violet"
+  | "prism_uv"
+  | "quantum_entangle"
+  | "quantum_superpos"
+  | "quantum_tunnel_fx"
+  | "quantum_decohere"
+  | "quantum_spin"
+  | "quantum_foam"
+  | "quantum_leap_fx"
+  | "shadow_void_realm"
+  | "shadow_penumbra"
+  | "shadow_umbra"
+  | "shadow_silhouette"
+  | "shadow_eclipse_realm"
+  | "shadow_twilight"
+  | "shadow_gloom"
+  | "solar_corona_fx"
+  | "solar_prominence"
+  | "solar_spot"
+  | "solar_granule"
+  | "solar_filament"
+  | "solar_spicule"
+  | "thunder_summit"
+  | "thunder_ridge"
+  | "thunder_gorge"
+  | "thunder_spire"
+  | "thunder_cliff"
+  | "thunder_basin"
+  | "thunder_crag"
+  | "thunder_mesa"
+  | "volcanic_magma_core"
+  | "volcanic_caldera"
+  | "volcanic_vent"
+  | "volcanic_tephra"
+  | "volcanic_lahar"
+  | "volcanic_fumarole"
+  | "volcanic_obsidian_flow";
 
 export type HapticType = string;
 
@@ -1221,9 +1323,9 @@ const basePresets: HapticPreset[] = [
   { type: "extra-67", label: "Bonus 67", category: "blueprint_arch_cat", pattern: [22, 21, 27, 16], description: "Bonus pattern #67" },
 ];
 
-export const TARGET_PRESET_COUNT = 70000;
+export const TARGET_PRESET_COUNT = 80000;
 
-const presetSeed: HapticPreset[] = [...basePresets, ...extendedPresets, ...ultraPresets, ...megaPresets, ...extraordinaryPresets, ...apexPresets, ...emojiExtraPresets, ...colossusPresets, ...boostPresets, ...titanPresets, ...zenithPresets, ...phantomPresets, ...novaPresets, ...vortexPresets, ...eclipsePresets, ...genesisPresets, ...astralPresets, ...celestialPresets, ...infernoPresets, ...mythicalPresets, ...prismPresets, ...omegaPresets, ...apex2Presets, ...horizonPresets, ...nexusPresets, ...tempest2Presets, ...sanctuaryPresets, ...cascadePresets, ...miragePresets, ...obsidianPresets, ...etherealPresets, ...dynamoPresets, ...reveriePresets, ...seraphPresets, ...atlasPresets, ...leviathanPresets, ...chroniclePresets, ...supernovaPresets, ...coliseumPresets, ...mythforgePresets, ...pandemicPresets, ...phantom2Presets, ...titan2Presets, ...nova2Presets, ...omega2Presets, ...genesis2Presets, ...eclipse2Presets, ...astral2Presets, ...serpentPresets, ...krakenDepthsPresets, ...bloodMoonPresets, ...shadowDancePresets, ...thunderForgePresets, ...obsidianEdgePresets, ...phantomStepsPresets, ...magnetarPresets, ...tidalLockPresets, ...plasmaArcPresets, ...venomFangPresets, ...ironPulsePresets, ...frostWeavePresets, ...emberDriftPresets, ...stoneEchoPresets, ...windShardPresets, ...soulFlarePresets, ...voidStepPresets, ...flameCrestPresets, ...iceVeinPresets, ...dustStormPresets, ...coralBloomPresets, ...hawkDivePresets, ...steelWavePresets, ...ghostWirePresets, ...rubyPulsePresets, ...stormAnvilPresets, ...ashFallPresets, ...tideCrushPresets, ...sparkBloomPresets, ...lunarTidePresets, ...caveDripPresets, ...sunForgePresets, ...mistVeilPresets, ...boneRattlePresets, ...echoChamberPresets, ...crystalHumPresets, ...darkPulsePresets, ...cyberneticPresets, ...volcanicFuryPresets, ...deepOceanPresets, ...astroVoyagePresets, ...thunderRealmPresets, ...frostKingdomPresets, ...shadowOpsPresets, ...neonRushPresets, ...terraFormPresets, ...spiritWalkPresets, ...mechWarfarePresets, ...auroraSkyPresets, ...boneForgePresets, ...silkThreadPresets, ...plasmaFieldPresets, ...wildSafariPresets, ...crystalCavePresets, ...voidWalkerPresets, ...emberStormPresets, ...pulseNexusPresets, ...galacticTidePresets, ...runeMagicPresets, ...seismicCorePresets, ...neonCircuitPresets, ...shadowFlamePresets, ...frostBloomPresets, ...titanForgePresets, ...spiritEchoPresets, ...plasmaTidePresets, ...lunarDustPresets, ...thunderHawkPresets, ...coralPulsePresets, ...ironStormPresets, ...mysticGrovePresets, ...solarCrestPresets, ...venomTidePresets, ...crystalForgePresets, ...phantomWavePresets, ...emberClawPresets, ...arcticHowlPresets, ...voidPulsePresets, ...stormBladePresets, ...archipelagoPresets, ...clocktowerPresets, ...wildernessPresets, ...folklorePresets, ...botanicalPresets, ...predatorPresets, ...temporalPresets, ...metropolisPresets, ...mineralPresets, ...symbiosisPresets];
+const presetSeed: HapticPreset[] = [...basePresets, ...extendedPresets, ...ultraPresets, ...megaPresets, ...extraordinaryPresets, ...apexPresets, ...emojiExtraPresets, ...colossusPresets, ...boostPresets, ...titanPresets, ...zenithPresets, ...phantomPresets, ...novaPresets, ...vortexPresets, ...eclipsePresets, ...genesisPresets, ...astralPresets, ...celestialPresets, ...infernoPresets, ...mythicalPresets, ...prismPresets, ...omegaPresets, ...apex2Presets, ...horizonPresets, ...nexusPresets, ...tempest2Presets, ...sanctuaryPresets, ...cascadePresets, ...miragePresets, ...obsidianPresets, ...etherealPresets, ...dynamoPresets, ...reveriePresets, ...seraphPresets, ...atlasPresets, ...leviathanPresets, ...chroniclePresets, ...supernovaPresets, ...coliseumPresets, ...mythforgePresets, ...pandemicPresets, ...phantom2Presets, ...titan2Presets, ...nova2Presets, ...omega2Presets, ...genesis2Presets, ...eclipse2Presets, ...astral2Presets, ...serpentPresets, ...krakenDepthsPresets, ...bloodMoonPresets, ...shadowDancePresets, ...thunderForgePresets, ...obsidianEdgePresets, ...phantomStepsPresets, ...magnetarPresets, ...tidalLockPresets, ...plasmaArcPresets, ...venomFangPresets, ...ironPulsePresets, ...frostWeavePresets, ...emberDriftPresets, ...stoneEchoPresets, ...windShardPresets, ...soulFlarePresets, ...voidStepPresets, ...flameCrestPresets, ...iceVeinPresets, ...dustStormPresets, ...coralBloomPresets, ...hawkDivePresets, ...steelWavePresets, ...ghostWirePresets, ...rubyPulsePresets, ...stormAnvilPresets, ...ashFallPresets, ...tideCrushPresets, ...sparkBloomPresets, ...lunarTidePresets, ...caveDripPresets, ...sunForgePresets, ...mistVeilPresets, ...boneRattlePresets, ...echoChamberPresets, ...crystalHumPresets, ...darkPulsePresets, ...cyberneticPresets, ...volcanicFuryPresets, ...deepOceanPresets, ...astroVoyagePresets, ...thunderRealmPresets, ...frostKingdomPresets, ...shadowOpsPresets, ...neonRushPresets, ...terraFormPresets, ...spiritWalkPresets, ...mechWarfarePresets, ...auroraSkyPresets, ...boneForgePresets, ...silkThreadPresets, ...plasmaFieldPresets, ...wildSafariPresets, ...crystalCavePresets, ...voidWalkerPresets, ...emberStormPresets, ...pulseNexusPresets, ...galacticTidePresets, ...runeMagicPresets, ...seismicCorePresets, ...neonCircuitPresets, ...shadowFlamePresets, ...frostBloomPresets, ...titanForgePresets, ...spiritEchoPresets, ...plasmaTidePresets, ...lunarDustPresets, ...thunderHawkPresets, ...coralPulsePresets, ...ironStormPresets, ...mysticGrovePresets, ...solarCrestPresets, ...venomTidePresets, ...crystalForgePresets, ...phantomWavePresets, ...emberClawPresets, ...arcticHowlPresets, ...voidPulsePresets, ...stormBladePresets, ...archipelagoPresets, ...clocktowerPresets, ...wildernessPresets, ...folklorePresets, ...botanicalPresets, ...predatorPresets, ...temporalPresets, ...metropolisPresets, ...mineralPresets, ...symbiosisPresets, ...obsidianRiftPresets, ...thunderPeakPresets, ...coralDeepPresets, ...solarFluxPresets, ...shadowRealmPresets, ...mechCorePresets, ...celestialDawnPresets, ...abyssalVaultPresets, ...prismLightPresets, ...volcanicHeartPresets, ...glacialRiftPresets, ...quantumEchoPresets];
 
 const toPatternArray = (pattern: number | number[]) => typeof pattern === "number" ? [pattern] : pattern;
 const clampPatternMs = (value: number) => Math.max(1, Math.min(10000, Math.round(value)));
@@ -1421,6 +1523,7 @@ export function getAllCategories(): HapticCategory[] {
     "subway", "skyscraper", "neon_city", "harbor", "bazaar", "rooftop",
     "gemstone", "alloy", "ite_mineral", "ore_vein",
     "symbiont", "parasite", "mycorrhiza", "pollinator", "ecosystem",
+    "abyss_vault", "abyss_chamber", "abyss_well", "abyss_crypt", "abyss_tunnel", "abyss_hollow", "dawn_aurora", "dawn_horizon", "dawn_starfade", "dawn_dew", "dawn_mist", "dawn_chorus", "dawn_warmth", "dawn_frost_melt", "dawn_cloud", "coral_lagoon", "coral_atoll", "coral_trench", "coral_polyp", "coral_shoal", "coral_kelp", "coral_anemone", "coral_barnacle", "coral_urchin", "glacial_crevasse_rift", "glacial_serac", "glacial_moraine", "glacial_erratic", "glacial_cirque", "glacial_drumlin", "glacial_esker", "glacial_kettle", "mech_piston", "mech_turbine", "mech_hydraulic", "mech_gear_train", "mech_crankshaft", "mech_flywheel_core", "mech_cam", "mech_spring", "obsidian_rift", "obsidian_chasm", "obsidian_shard", "obsidian_mirror", "obsidian_pillar", "obsidian_vein", "obsidian_throne", "prism_red", "prism_orange", "prism_yellow", "prism_green_beam", "prism_blue_beam", "prism_indigo", "prism_violet", "prism_uv", "quantum_entangle", "quantum_superpos", "quantum_tunnel_fx", "quantum_decohere", "quantum_spin", "quantum_foam", "quantum_leap_fx", "shadow_void_realm", "shadow_penumbra", "shadow_umbra", "shadow_silhouette", "shadow_eclipse_realm", "shadow_twilight", "shadow_gloom", "solar_corona_fx", "solar_prominence", "solar_spot", "solar_granule", "solar_filament", "solar_spicule", "thunder_summit", "thunder_ridge", "thunder_gorge", "thunder_spire", "thunder_cliff", "thunder_basin", "thunder_crag", "thunder_mesa", "volcanic_magma_core", "volcanic_caldera", "volcanic_vent", "volcanic_tephra", "volcanic_lahar", "volcanic_fumarole", "volcanic_obsidian_flow",
   ];
 }
 
@@ -1840,6 +1943,96 @@ export function getCategoryLabel(cat: HapticCategory): string {
     mycorrhiza: "Mycorrhiza",
     pollinator: "Pollinator",
     ecosystem: "Ecosystem",
+    abyss_vault: "Vault Echo",
+    abyss_chamber: "Chamber Dark",
+    abyss_well: "Well Drop",
+    abyss_crypt: "Crypt Seal",
+    abyss_tunnel: "Tunnel Bore",
+    abyss_hollow: "Hollow Void",
+    dawn_aurora: "Aurora Rise",
+    dawn_horizon: "Horizon Glow",
+    dawn_starfade: "Star Fade",
+    dawn_dew: "Dew Sparkle",
+    dawn_mist: "Mist Lift",
+    dawn_chorus: "Bird Song",
+    dawn_warmth: "Warm Ray",
+    dawn_frost_melt: "Frost Drip",
+    dawn_cloud: "Cloud Gold",
+    coral_lagoon: "Lagoon Hum",
+    coral_atoll: "Atoll Pulse",
+    coral_trench: "Trench Flow",
+    coral_polyp: "Polyp Bloom",
+    coral_shoal: "Shoal Drift",
+    coral_kelp: "Kelp Sway",
+    coral_anemone: "Anemone Pulse",
+    coral_barnacle: "Barnacle Click",
+    coral_urchin: "Urchin Spike",
+    glacial_crevasse_rift: "Crevasse Deep",
+    glacial_serac: "Serac Tower",
+    glacial_moraine: "Moraine Pile",
+    glacial_erratic: "Erratic Stone",
+    glacial_cirque: "Cirque Bowl",
+    glacial_drumlin: "Drumlin Hill",
+    glacial_esker: "Esker Ridge",
+    glacial_kettle: "Kettle Lake",
+    mech_piston: "Piston Fire",
+    mech_turbine: "Turbine Spin",
+    mech_hydraulic: "Hydraulic Press",
+    mech_gear_train: "Gear Mesh",
+    mech_crankshaft: "Crank Turn",
+    mech_flywheel_core: "Flywheel Spin",
+    mech_cam: "Cam Lobe",
+    mech_spring: "Spring Coil",
+    obsidian_rift: "Void Crack",
+    obsidian_chasm: "Abyss Call",
+    obsidian_shard: "Glass Edge",
+    obsidian_mirror: "Dark Reflect",
+    obsidian_pillar: "Stone Column",
+    obsidian_vein: "Magma Thread",
+    obsidian_throne: "Dark Seat",
+    prism_red: "Red Beam",
+    prism_orange: "Orange Ray",
+    prism_yellow: "Yellow Flash",
+    prism_green_beam: "Green Wave",
+    prism_blue_beam: "Blue Arc",
+    prism_indigo: "Indigo Deep",
+    prism_violet: "Violet Tip",
+    prism_uv: "UV Edge",
+    quantum_entangle: "Entangle Pair",
+    quantum_superpos: "Superposition",
+    quantum_tunnel_fx: "Tunnel Pass",
+    quantum_decohere: "Decoherence",
+    quantum_spin: "Spin Flip",
+    quantum_foam: "Foam Bubble",
+    quantum_leap_fx: "Quantum Leap",
+    shadow_void_realm: "Void Dark",
+    shadow_penumbra: "Penumbra Edge",
+    shadow_umbra: "Umbra Core",
+    shadow_silhouette: "Silhouette Form",
+    shadow_eclipse_realm: "Eclipse Dark",
+    shadow_twilight: "Twilight Fade",
+    shadow_gloom: "Gloom Deep",
+    solar_corona_fx: "Corona Burst",
+    solar_prominence: "Prominence Arc",
+    solar_spot: "Spot Cycle",
+    solar_granule: "Granule Boil",
+    solar_filament: "Filament Thread",
+    solar_spicule: "Spicule Jet",
+    thunder_summit: "Summit Bolt",
+    thunder_ridge: "Ridge Flash",
+    thunder_gorge: "Gorge Boom",
+    thunder_spire: "Spire Crack",
+    thunder_cliff: "Cliff Roar",
+    thunder_basin: "Basin Rumble",
+    thunder_crag: "Crag Strike",
+    thunder_mesa: "Mesa Echo",
+    volcanic_magma_core: "Magma Pulse",
+    volcanic_caldera: "Caldera Rim",
+    volcanic_vent: "Vent Steam",
+    volcanic_tephra: "Tephra Fall",
+    volcanic_lahar: "Lahar Flow",
+    volcanic_fumarole: "Fumarole Hiss",
+    volcanic_obsidian_flow: "Obsidian Cool",
   };
   return labels[cat];
 }

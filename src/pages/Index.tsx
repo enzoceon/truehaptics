@@ -458,7 +458,7 @@ function PlaygroundTab() {
     <div className="px-4 py-5">
       <div className="mb-5">
         <h1 className="font-heading text-2xl font-bold text-foreground">Haptic Playground</h1>
-        <p className="mt-1 text-xs text-muted-foreground whitespace-nowrap overflow-hidden text-ellipsis">70,000 patterns across 350+ categories. Tap to feel.</p>
+        <p className="mt-1 text-xs text-muted-foreground whitespace-nowrap overflow-hidden text-ellipsis">80,000 patterns across 500+ categories. Tap to feel.</p>
       </div>
       <HapticPlayground />
     </div>
@@ -504,12 +504,12 @@ navigator.vibrate([20, 30, 20, 30, 40]);`;
   const integrationSteps = [
     { step: "1", title: "Copy the utility", desc: "Drop haptics.ts into your project. Zero dependencies.", icon: Copy },
     { step: "2", title: "Import & trigger", desc: "Call trigger() on user interactions.", icon: Terminal },
-    { step: "3", title: "Choose patterns", desc: "Pick from 70,000+ presets or build custom.", icon: Layers },
+    { step: "3", title: "Choose patterns", desc: "Pick from 80,000+ presets or build custom.", icon: Layers },
     { step: "4", title: "Ship it", desc: "Works on Android. Graceful fallback elsewhere.", icon: Globe },
   ];
 
   const features = [
-    { icon: Vibrate, title: "70,000+ Patterns", desc: "Pre-built haptic patterns across many categories", gradient: "gradient-primary" },
+    { icon: Vibrate, title: "80,000+ Patterns", desc: "Pre-built haptic patterns across many categories", gradient: "gradient-primary" },
     { icon: Smartphone, title: "Mobile-First", desc: "Optimized for touch with safe-area support", gradient: "gradient-accent" },
     { icon: Code2, title: "Copy & Use", desc: "One tap to copy, ready for production", gradient: "gradient-success" },
     { icon: Gauge, title: "Zero Dependencies", desc: "Native Vibration API. No bloat", gradient: "gradient-warning" },

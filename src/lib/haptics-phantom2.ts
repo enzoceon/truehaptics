@@ -44,17 +44,7 @@ const grades: Grade[] = [
   { slug: "balanced", label: "Balanced", scale: 1.56 },
   { slug: "firm", label: "Firm", scale: 1.7 },
   { slug: "strong", label: "Strong", scale: 1.86 },
-  { slug: "heavy", label: "Heavy", scale: 2.04 },
-  { slug: "intense", label: "Intense", scale: 2.24 },
-  { slug: "powerful", label: "Powerful", scale: 2.48 },
-  { slug: "deep", label: "Deep", scale: 2.74 },
-  { slug: "massive", label: "Massive", scale: 3.02 },
-  { slug: "colossal", label: "Colossal", scale: 3.34 },
-  { slug: "extreme", label: "Extreme", scale: 3.7 },
-  { slug: "ultra", label: "Ultra", scale: 4.1 },
-  { slug: "mega", label: "Mega", scale: 4.56 },
-  { slug: "supreme", label: "Supreme", scale: 5.08 },
-  { slug: "legendary", label: "Legendary", scale: 5.66 },
+  { slug: "heavy", label: "Heavy", scale: 2.04 }
 ];
 
 const clamp = (v: number) => Math.max(2, Math.min(1400, Math.round(v)));
