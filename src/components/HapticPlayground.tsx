@@ -1494,14 +1494,16 @@ export default function HapticPlayground() {
               const gradientClass = getColor(preset.category as HapticCategory);
               const CatIcon = getIcon(preset.category as HapticCategory);
 
+              const cardIdx = rowIdx * columnsPerRow + row.indexOf(preset);
               return (
                 <div
                   key={preset.type}
-                  className={`relative rounded-xl border overflow-hidden transition-all duration-200 ${
+                  className={`relative rounded-xl border overflow-hidden transition-all duration-200 animate-fade-in ${
                   isActive ?
                   "border-primary/50 shadow-lg shadow-primary/10" :
                   "border-border/50 hover:border-primary/20"} bg-card`
-                  }>
+                  }
+                  style={{ animationDelay: `${Math.min(cardIdx * 30, 300)}ms`, animationFillMode: 'both' }}>
                   
                   <button
                     onClick={() => handleTrigger(preset.type)}
