@@ -25,7 +25,7 @@ const motifs: Motif[] = [
   { slug: "runecarve", label: "Rune Carve", pattern: [6, 10, 6, 10, 6, 10, 6, 10, 6, 10, 6, 10, 6, 10, 6], desc: "rune inscription etch" },
 ];
 
-const grades: Grade[
+const grades: Grade[] = [
   { slug: "whisper", label: "Whisper", scale: 0.55 },
   { slug: "feather", label: "Feather", scale: 0.64 },
   { slug: "light", label: "Light", scale: 0.73 },

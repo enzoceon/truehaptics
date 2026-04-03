@@ -25,7 +25,7 @@ const motifs: Motif[] = [
   { slug: "hornrush", label: "Horn Rush", pattern: [12, 6, 18, 6, 26, 6, 36, 6, 48, 6, 62, 8, 48, 10, 36], desc: "minotaur horn assault" },
 ];
 
-const grades: Grade[
+const grades: Grade[] = [
   { slug: "whisper", label: "Whisper", scale: 0.55 },
   { slug: "feather", label: "Feather", scale: 0.64 },
   { slug: "light", label: "Light", scale: 0.73 },

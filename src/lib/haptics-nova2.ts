@@ -31,7 +31,7 @@ const motifs: Motif[] = [
   { slug: "radiance", label: "Radiance Bloom", pattern: [2, 12, 6, 12, 12, 12, 20, 12, 30, 12, 42, 12, 56, 12, 42], desc: "radiance bloom expansion" },
 ];
 
-const grades: Grade[
+const grades: Grade[] = [
   { slug: "whisper", label: "Whisper", scale: 0.6 },
   { slug: "feather", label: "Feather", scale: 0.72 },
   { slug: "light", label: "Light", scale: 0.84 },

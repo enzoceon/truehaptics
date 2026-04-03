@@ -25,7 +25,7 @@ const motifs: Motif[] = [
   { slug: "chainfree", label: "Chain Free", pattern: [20, 10, 16, 10, 20, 10, 16, 10, 30, 6, 40, 4, 50, 4, 60], desc: "chains breaking loose" },
 ];
 
-const grades: Grade[
+const grades: Grade[] = [
   { slug: "whisper", label: "Whisper", scale: 0.55 },
   { slug: "feather", label: "Feather", scale: 0.64 },
   { slug: "light", label: "Light", scale: 0.73 },

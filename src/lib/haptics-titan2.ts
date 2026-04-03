@@ -31,7 +31,7 @@ const motifs: Motif[] = [
   { slug: "eruption", label: "Eruption Blast", pattern: [4, 8, 8, 8, 16, 8, 32, 8, 64, 10, 48, 12, 32, 14, 16], desc: "volcanic eruption blast" },
 ];
 
-const grades: Grade[
+const grades: Grade[] = [
   { slug: "whisper", label: "Whisper", scale: 0.6 },
   { slug: "feather", label: "Feather", scale: 0.72 },
   { slug: "light", label: "Light", scale: 0.84 },

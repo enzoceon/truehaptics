@@ -25,7 +25,7 @@ const motifs: Motif[] = [
   { slug: "hellgate", label: "Hell Gate", pattern: [14, 18, 20, 16, 28, 14, 38, 12, 50, 10, 38, 12, 28, 14, 20], desc: "underworld gate open" },
 ];
 
-const grades: Grade[
+const grades: Grade[] = [
   { slug: "whisper", label: "Whisper", scale: 0.55 },
   { slug: "feather", label: "Feather", scale: 0.64 },
   { slug: "light", label: "Light", scale: 0.73 },
