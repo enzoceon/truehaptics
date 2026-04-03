@@ -25,7 +25,7 @@ const motifs: Motif[] = [
   { slug: "runecarve", label: "Rune Carve", pattern: [6, 10, 6, 10, 6, 10, 6, 10, 6, 10, 6, 10, 6, 10, 6], desc: "rune inscription etch" },
 ];
 
-const grades: Grade[] = [
+const grades: Grade[
   { slug: "whisper", label: "Whisper", scale: 0.55 },
   { slug: "feather", label: "Feather", scale: 0.64 },
   { slug: "light", label: "Light", scale: 0.73 },
@@ -43,14 +43,7 @@ const grades: Grade[] = [
   { slug: "powerful", label: "Powerful", scale: 2.33 },
   { slug: "deep", label: "Deep", scale: 2.56 },
   { slug: "massive", label: "Massive", scale: 2.81 },
-  { slug: "colossal", label: "Colossal", scale: 3.09 },
-  { slug: "extreme", label: "Extreme", scale: 3.4 },
-  { slug: "ultra", label: "Ultra", scale: 3.74 },
-  { slug: "mega", label: "Mega", scale: 4.11 },
-  { slug: "supreme", label: "Supreme", scale: 4.52 },
-  { slug: "legendary", label: "Legendary", scale: 4.97 },
-  { slug: "mythic", label: "Mythic", scale: 5.47 },
-  { slug: "godlike", label: "Godlike", scale: 6.02 },
+  { slug: "colossal", label: "Colossal", scale: 3.09 }
 ];
 
 const clamp = (v: number) => Math.max(2, Math.min(1400, Math.round(v)));
