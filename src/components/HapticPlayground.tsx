@@ -1755,6 +1755,7 @@ export default function HapticPlayground() {
             </motion.button>);
 
         })}
+        </div>
       </div>
 
       {/* Controls bar */}
