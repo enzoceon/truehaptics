@@ -188,6 +188,16 @@ import { emberClawPresets } from "./haptics-emberclaw";
 import { arcticHowlPresets } from "./haptics-arctichowl";
 import { voidPulsePresets } from "./haptics-voidpulse";
 import { stormBladePresets } from "./haptics-stormblade";
+import { archipelagoPresets } from "./haptics-archipelago";
+import { clocktowerPresets } from "./haptics-clocktower";
+import { wildernessPresets } from "./haptics-wilderness";
+import { folklorePresets } from "./haptics-folklore";
+import { botanicalPresets } from "./haptics-botanical";
+import { predatorPresets } from "./haptics-predator";
+import { temporalPresets } from "./haptics-temporal";
+import { metropolisPresets } from "./haptics-metropolis";
+import { mineralPresets } from "./haptics-mineral";
+import { symbiosisPresets } from "./haptics-symbiosis";
 
 export type HapticCategory =
   | "basic"
@@ -552,7 +562,58 @@ export type HapticCategory =
   | "ember_claw"
   | "arctic_howl"
   | "void_pulse"
-  | "storm_blade";
+  | "storm_blade"
+  | "atoll"
+  | "islet"
+  | "tropic_shore"
+  | "sea_cave"
+  | "mangrove_coast"
+  | "horology"
+  | "sundial"
+  | "carillon"
+  | "chronograph"
+  | "tundra_wild"
+  | "savanna_wild"
+  | "rainforest"
+  | "alpine_meadow"
+  | "wetland"
+  | "steppe"
+  | "fairy_tale"
+  | "legend"
+  | "fable"
+  | "parable"
+  | "epic_tale"
+  | "myth_origin"
+  | "orchid"
+  | "bamboo"
+  | "fern"
+  | "cactus"
+  | "vine_climb"
+  | "raptor_bird"
+  | "big_cat"
+  | "apex_shark"
+  | "wolf_pack"
+  | "viper_strike"
+  | "raptor_dino"
+  | "warp_time"
+  | "paradox"
+  | "epoch"
+  | "moment"
+  | "subway"
+  | "skyscraper"
+  | "neon_city"
+  | "harbor"
+  | "bazaar"
+  | "rooftop"
+  | "gemstone"
+  | "alloy"
+  | "ite_mineral"
+  | "ore_vein"
+  | "symbiont"
+  | "parasite"
+  | "mycorrhiza"
+  | "pollinator"
+  | "ecosystem";
 
 export type HapticType = string;
 
@@ -1160,9 +1221,9 @@ const basePresets: HapticPreset[] = [
   { type: "extra-67", label: "Bonus 67", category: "blueprint_arch_cat", pattern: [22, 21, 27, 16], description: "Bonus pattern #67" },
 ];
 
-export const TARGET_PRESET_COUNT = 60000;
+export const TARGET_PRESET_COUNT = 70000;
 
-const presetSeed: HapticPreset[] = [...basePresets, ...extendedPresets, ...ultraPresets, ...megaPresets, ...extraordinaryPresets, ...apexPresets, ...emojiExtraPresets, ...colossusPresets, ...boostPresets, ...titanPresets, ...zenithPresets, ...phantomPresets, ...novaPresets, ...vortexPresets, ...eclipsePresets, ...genesisPresets, ...astralPresets, ...celestialPresets, ...infernoPresets, ...mythicalPresets, ...prismPresets, ...omegaPresets, ...apex2Presets, ...horizonPresets, ...nexusPresets, ...tempest2Presets, ...sanctuaryPresets, ...cascadePresets, ...miragePresets, ...obsidianPresets, ...etherealPresets, ...dynamoPresets, ...reveriePresets, ...seraphPresets, ...atlasPresets, ...leviathanPresets, ...chroniclePresets, ...supernovaPresets, ...coliseumPresets, ...mythforgePresets, ...pandemicPresets, ...phantom2Presets, ...titan2Presets, ...nova2Presets, ...omega2Presets, ...genesis2Presets, ...eclipse2Presets, ...astral2Presets, ...serpentPresets, ...krakenDepthsPresets, ...bloodMoonPresets, ...shadowDancePresets, ...thunderForgePresets, ...obsidianEdgePresets, ...phantomStepsPresets, ...magnetarPresets, ...tidalLockPresets, ...plasmaArcPresets, ...venomFangPresets, ...ironPulsePresets, ...frostWeavePresets, ...emberDriftPresets, ...stoneEchoPresets, ...windShardPresets, ...soulFlarePresets, ...voidStepPresets, ...flameCrestPresets, ...iceVeinPresets, ...dustStormPresets, ...coralBloomPresets, ...hawkDivePresets, ...steelWavePresets, ...ghostWirePresets, ...rubyPulsePresets, ...stormAnvilPresets, ...ashFallPresets, ...tideCrushPresets, ...sparkBloomPresets, ...lunarTidePresets, ...caveDripPresets, ...sunForgePresets, ...mistVeilPresets, ...boneRattlePresets, ...echoChamberPresets, ...crystalHumPresets, ...darkPulsePresets, ...cyberneticPresets, ...volcanicFuryPresets, ...deepOceanPresets, ...astroVoyagePresets, ...thunderRealmPresets, ...frostKingdomPresets, ...shadowOpsPresets, ...neonRushPresets, ...terraFormPresets, ...spiritWalkPresets, ...mechWarfarePresets, ...auroraSkyPresets, ...boneForgePresets, ...silkThreadPresets, ...plasmaFieldPresets, ...wildSafariPresets, ...crystalCavePresets, ...voidWalkerPresets, ...emberStormPresets, ...pulseNexusPresets, ...galacticTidePresets, ...runeMagicPresets, ...seismicCorePresets, ...neonCircuitPresets, ...shadowFlamePresets, ...frostBloomPresets, ...titanForgePresets, ...spiritEchoPresets, ...plasmaTidePresets, ...lunarDustPresets, ...thunderHawkPresets, ...coralPulsePresets, ...ironStormPresets, ...mysticGrovePresets, ...solarCrestPresets, ...venomTidePresets, ...crystalForgePresets, ...phantomWavePresets, ...emberClawPresets, ...arcticHowlPresets, ...voidPulsePresets, ...stormBladePresets];
+const presetSeed: HapticPreset[] = [...basePresets, ...extendedPresets, ...ultraPresets, ...megaPresets, ...extraordinaryPresets, ...apexPresets, ...emojiExtraPresets, ...colossusPresets, ...boostPresets, ...titanPresets, ...zenithPresets, ...phantomPresets, ...novaPresets, ...vortexPresets, ...eclipsePresets, ...genesisPresets, ...astralPresets, ...celestialPresets, ...infernoPresets, ...mythicalPresets, ...prismPresets, ...omegaPresets, ...apex2Presets, ...horizonPresets, ...nexusPresets, ...tempest2Presets, ...sanctuaryPresets, ...cascadePresets, ...miragePresets, ...obsidianPresets, ...etherealPresets, ...dynamoPresets, ...reveriePresets, ...seraphPresets, ...atlasPresets, ...leviathanPresets, ...chroniclePresets, ...supernovaPresets, ...coliseumPresets, ...mythforgePresets, ...pandemicPresets, ...phantom2Presets, ...titan2Presets, ...nova2Presets, ...omega2Presets, ...genesis2Presets, ...eclipse2Presets, ...astral2Presets, ...serpentPresets, ...krakenDepthsPresets, ...bloodMoonPresets, ...shadowDancePresets, ...thunderForgePresets, ...obsidianEdgePresets, ...phantomStepsPresets, ...magnetarPresets, ...tidalLockPresets, ...plasmaArcPresets, ...venomFangPresets, ...ironPulsePresets, ...frostWeavePresets, ...emberDriftPresets, ...stoneEchoPresets, ...windShardPresets, ...soulFlarePresets, ...voidStepPresets, ...flameCrestPresets, ...iceVeinPresets, ...dustStormPresets, ...coralBloomPresets, ...hawkDivePresets, ...steelWavePresets, ...ghostWirePresets, ...rubyPulsePresets, ...stormAnvilPresets, ...ashFallPresets, ...tideCrushPresets, ...sparkBloomPresets, ...lunarTidePresets, ...caveDripPresets, ...sunForgePresets, ...mistVeilPresets, ...boneRattlePresets, ...echoChamberPresets, ...crystalHumPresets, ...darkPulsePresets, ...cyberneticPresets, ...volcanicFuryPresets, ...deepOceanPresets, ...astroVoyagePresets, ...thunderRealmPresets, ...frostKingdomPresets, ...shadowOpsPresets, ...neonRushPresets, ...terraFormPresets, ...spiritWalkPresets, ...mechWarfarePresets, ...auroraSkyPresets, ...boneForgePresets, ...silkThreadPresets, ...plasmaFieldPresets, ...wildSafariPresets, ...crystalCavePresets, ...voidWalkerPresets, ...emberStormPresets, ...pulseNexusPresets, ...galacticTidePresets, ...runeMagicPresets, ...seismicCorePresets, ...neonCircuitPresets, ...shadowFlamePresets, ...frostBloomPresets, ...titanForgePresets, ...spiritEchoPresets, ...plasmaTidePresets, ...lunarDustPresets, ...thunderHawkPresets, ...coralPulsePresets, ...ironStormPresets, ...mysticGrovePresets, ...solarCrestPresets, ...venomTidePresets, ...crystalForgePresets, ...phantomWavePresets, ...emberClawPresets, ...arcticHowlPresets, ...voidPulsePresets, ...stormBladePresets, ...archipelagoPresets, ...clocktowerPresets, ...wildernessPresets, ...folklorePresets, ...botanicalPresets, ...predatorPresets, ...temporalPresets, ...metropolisPresets, ...mineralPresets, ...symbiosisPresets];
 
 const toPatternArray = (pattern: number | number[]) => typeof pattern === "number" ? [pattern] : pattern;
 const clampPatternMs = (value: number) => Math.max(1, Math.min(10000, Math.round(value)));
@@ -1350,6 +1411,16 @@ export function getAllCategories(): HapticCategory[] {
     "thunder_hawk", "coral_pulse", "iron_storm", "mystic_grove", "solar_crest",
     "venom_tide", "crystal_forge", "phantom_wave", "ember_claw", "arctic_howl",
     "void_pulse", "storm_blade",
+    "atoll", "islet", "tropic_shore", "sea_cave", "mangrove_coast",
+    "horology", "sundial", "carillon", "chronograph",
+    "tundra_wild", "savanna_wild", "rainforest", "alpine_meadow", "wetland", "steppe",
+    "fairy_tale", "legend", "fable", "parable", "epic_tale", "myth_origin",
+    "orchid", "bamboo", "fern", "cactus", "vine_climb",
+    "raptor_bird", "big_cat", "apex_shark", "wolf_pack", "viper_strike", "raptor_dino",
+    "warp_time", "paradox", "epoch", "moment",
+    "subway", "skyscraper", "neon_city", "harbor", "bazaar", "rooftop",
+    "gemstone", "alloy", "ite_mineral", "ore_vein",
+    "symbiont", "parasite", "mycorrhiza", "pollinator", "ecosystem",
   ];
 }
 
@@ -1718,6 +1789,57 @@ export function getCategoryLabel(cat: HapticCategory): string {
     arctic_howl: "Arctic Howl",
     void_pulse: "Void Pulse",
     storm_blade: "Storm Blade",
+    atoll: "Atoll",
+    islet: "Islet",
+    tropic_shore: "Tropic Shore",
+    sea_cave: "Sea Cave",
+    mangrove_coast: "Mangrove Coast",
+    horology: "Horology",
+    sundial: "Sundial",
+    carillon: "Carillon",
+    chronograph: "Chronograph",
+    tundra_wild: "Tundra Wild",
+    savanna_wild: "Savanna Wild",
+    rainforest: "Rainforest",
+    alpine_meadow: "Alpine Meadow",
+    wetland: "Wetland",
+    steppe: "Steppe",
+    fairy_tale: "Fairy Tale",
+    legend: "Legend",
+    fable: "Fable",
+    parable: "Parable",
+    epic_tale: "Epic Tale",
+    myth_origin: "Myth Origin",
+    orchid: "Orchid",
+    bamboo: "Bamboo",
+    fern: "Fern",
+    cactus: "Cactus",
+    vine_climb: "Vine Climb",
+    raptor_bird: "Raptor Bird",
+    big_cat: "Big Cat",
+    apex_shark: "Apex Shark",
+    wolf_pack: "Wolf Pack",
+    viper_strike: "Viper Strike",
+    raptor_dino: "Raptor Dino",
+    warp_time: "Warp Time",
+    paradox: "Paradox",
+    epoch: "Epoch",
+    moment: "Moment",
+    subway: "Subway",
+    skyscraper: "Skyscraper",
+    neon_city: "Neon City",
+    harbor: "Harbor",
+    bazaar: "Bazaar",
+    rooftop: "Rooftop",
+    gemstone: "Gemstone",
+    alloy: "Alloy",
+    ite_mineral: "Mineral",
+    ore_vein: "Ore Vein",
+    symbiont: "Symbiont",
+    parasite: "Parasite",
+    mycorrhiza: "Mycorrhiza",
+    pollinator: "Pollinator",
+    ecosystem: "Ecosystem",
   };
   return labels[cat];
 }

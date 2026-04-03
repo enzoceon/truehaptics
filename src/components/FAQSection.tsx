@@ -18,7 +18,7 @@ const faqs = [
   },
   {
     q: "How many presets are available now?",
-    a: "The library now ships with exactly 60,000 presets across built-in and custom-editable categories, covering short UI taps through long cinematic patterns.",
+    a: "The library now ships with exactly 70,000 presets across built-in and custom-editable categories, covering short UI taps through long cinematic patterns.",
   },
   {
     q: "What is the best way to trigger haptics in React?",
