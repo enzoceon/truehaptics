@@ -1411,6 +1411,16 @@ export function getAllCategories(): HapticCategory[] {
     "thunder_hawk", "coral_pulse", "iron_storm", "mystic_grove", "solar_crest",
     "venom_tide", "crystal_forge", "phantom_wave", "ember_claw", "arctic_howl",
     "void_pulse", "storm_blade",
+    "atoll", "islet", "tropic_shore", "sea_cave", "mangrove_coast",
+    "horology", "sundial", "carillon", "chronograph",
+    "tundra_wild", "savanna_wild", "rainforest", "alpine_meadow", "wetland", "steppe",
+    "fairy_tale", "legend", "fable", "parable", "epic_tale", "myth_origin",
+    "orchid", "bamboo", "fern", "cactus", "vine_climb",
+    "raptor_bird", "big_cat", "apex_shark", "wolf_pack", "viper_strike", "raptor_dino",
+    "warp_time", "paradox", "epoch", "moment",
+    "subway", "skyscraper", "neon_city", "harbor", "bazaar", "rooftop",
+    "gemstone", "alloy", "ite_mineral", "ore_vein",
+    "symbiont", "parasite", "mycorrhiza", "pollinator", "ecosystem",
   ];
 }
 
