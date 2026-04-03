@@ -1721,7 +1721,10 @@ export default function HapticPlayground() {
       </AnimatePresence>
 
       {/* Category Tabs */}
-      <div ref={categoryTabsRef} className="flex gap-2 overflow-x-auto pb-2 scrollbar-thin -mx-1 px-1">
+      <div className="relative -mx-1">
+        <div className="absolute left-0 top-0 bottom-2 w-6 bg-gradient-to-r from-background to-transparent z-10 pointer-events-none" />
+        <div className="absolute right-0 top-0 bottom-2 w-6 bg-gradient-to-l from-background to-transparent z-10 pointer-events-none" />
+        <div ref={categoryTabsRef} className="flex gap-2 overflow-x-auto pb-2 scrollbar-thin px-1">
         <motion.button
           whileTap={{ scale: 0.95 }}
           onClick={() => {startTransition(() => setSelectedCategory("all"));trigger("click" as any);}}
