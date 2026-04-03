@@ -188,6 +188,16 @@ import { emberClawPresets } from "./haptics-emberclaw";
 import { arcticHowlPresets } from "./haptics-arctichowl";
 import { voidPulsePresets } from "./haptics-voidpulse";
 import { stormBladePresets } from "./haptics-stormblade";
+import { archipelagoPresets } from "./haptics-archipelago";
+import { clocktowerPresets } from "./haptics-clocktower";
+import { wildernessPresets } from "./haptics-wilderness";
+import { folklorePresets } from "./haptics-folklore";
+import { botanicalPresets } from "./haptics-botanical";
+import { predatorPresets } from "./haptics-predator";
+import { temporalPresets } from "./haptics-temporal";
+import { metropolisPresets } from "./haptics-metropolis";
+import { mineralPresets } from "./haptics-mineral";
+import { symbiosisPresets } from "./haptics-symbiosis";
 
 export type HapticCategory =
   | "basic"
