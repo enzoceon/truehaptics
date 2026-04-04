@@ -1937,7 +1937,7 @@ export default function HapticPlayground() {
                     }} />
 
                   }
-                </div>);
+                </motion.div>);
 
             })}
           </div>
