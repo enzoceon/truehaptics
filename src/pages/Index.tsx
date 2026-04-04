@@ -458,7 +458,7 @@ function PlaygroundTab() {
     <div className="px-4 py-5">
       <div className="mb-5">
         <h1 className="font-heading text-2xl font-bold text-foreground">Haptic Playground</h1>
-        <p className="mt-1 text-xs text-muted-foreground whitespace-nowrap overflow-hidden text-ellipsis">90,000 patterns across 500+ categories. Tap to feel.</p>
+        <p className="mt-1 text-xs text-muted-foreground whitespace-nowrap overflow-hidden text-ellipsis">90,000 patterns across 690+ categories. Tap to feel.</p>
       </div>
       <HapticPlayground />
     </div>
