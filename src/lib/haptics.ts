@@ -735,7 +735,27 @@ export type HapticCategory =
   | "volcanic_tephra"
   | "volcanic_lahar"
   | "volcanic_fumarole"
-  | "volcanic_obsidian_flow";
+  | "volcanic_obsidian_flow"
+  | "iron_anvil" | "iron_chain" | "iron_helm" | "iron_shield" | "iron_gate" | "iron_crown" | "iron_bell" | "iron_cage" | "iron_rail" | "iron_bolt"
+  | "storm_gale" | "storm_squall" | "storm_cyclone" | "storm_downdraft" | "storm_updraft" | "storm_front" | "storm_cell" | "storm_eye" | "storm_tail"
+  | "dark_crucible" | "dark_bellows" | "dark_quench" | "dark_slag" | "dark_tongs" | "dark_mold" | "dark_temper" | "dark_weld"
+  | "ff_blaze" | "ff_glacier_burn" | "ff_permafrost" | "ff_magma_ice" | "ff_cinder_snow" | "ff_boreal_flame" | "ff_ice_ember" | "ff_thaw_spark" | "ff_frozen_torch" | "ff_steam_crystal" | "ff_aurora_flame"
+  | "moon_crescent" | "moon_gibbous" | "moon_eclipse_dark" | "moon_halo" | "moon_phase" | "moon_crater" | "moon_mare" | "moon_regolith" | "moon_earthshine" | "moon_perigee"
+  | "star_loom" | "star_thread" | "star_tapestry" | "star_knot" | "star_shuttle" | "star_warp_beam" | "star_bobbin" | "star_heddle" | "star_selvage"
+  | "blood_surge" | "blood_moon_rise" | "blood_current" | "blood_vessel" | "blood_iron_hemo" | "blood_plasma" | "blood_oath" | "blood_ruby"
+  | "ash_drift_wind" | "ash_plume" | "ash_settle" | "ash_swirl" | "ash_cloud" | "ash_rain" | "ash_blanket" | "ash_ember_wind" | "ash_grit" | "ash_haze" | "ash_fallout"
+  | "venom_fissure" | "venom_pool" | "venom_drip" | "venom_mist" | "venom_sting" | "venom_coil" | "venom_spit" | "venom_gland" | "venom_barb" | "venom_antidote"
+  | "spiral_helix" | "spiral_fibonacci" | "spiral_galaxy_arm" | "spiral_whirlpool" | "spiral_nautilus" | "spiral_tornado" | "spiral_spring" | "spiral_vine" | "spiral_dna"
+  | "rune_fire_glyph" | "rune_ember_mark" | "rune_blaze_seal" | "rune_ash_script" | "rune_spark_word" | "rune_cinder_line" | "rune_flame_bind" | "rune_heat_ward"
+  | "crys_geode" | "crys_vug" | "crys_druse" | "crys_phantom" | "crys_scepter" | "crys_twin" | "crys_cluster" | "crys_needle" | "crys_plate" | "crys_window"
+  | "phan_blade" | "phan_mirror" | "phan_echo_edge" | "phan_fade" | "phan_flicker" | "phan_trace" | "phan_wisp" | "phan_veil" | "phan_shard"
+  | "titan_dusk_set" | "titan_shadow_walk" | "titan_roar" | "titan_grip" | "titan_step" | "titan_slumber" | "titan_wake" | "titan_crown_peak" | "titan_bone" | "titan_blood_flow" | "titan_armor"
+  | "ocean_sword" | "ocean_trident_deep" | "ocean_whip" | "ocean_spear" | "ocean_shield_deep" | "ocean_hammer" | "ocean_axe" | "ocean_dagger"
+  | "void_thunder" | "void_lightning" | "void_rain" | "void_hail" | "void_wind" | "void_frost" | "void_mist" | "void_surge" | "void_crack" | "void_bloom"
+  | "ember_heart" | "ember_spark_core" | "ember_ash_core" | "ember_coal" | "ember_flame_core" | "ember_smoke_core" | "ember_cinder_core" | "ember_warmth" | "ember_glow_core"
+  | "sky_anvil" | "sky_hammer_forge" | "sky_bellows" | "sky_crucible" | "sky_quench_forge" | "sky_spark" | "sky_mold" | "sky_polish" | "sky_edge" | "sky_temper_forge" | "sky_weld"
+  | "night_jasmine" | "night_cereus" | "night_lily" | "night_orchid" | "night_primrose" | "night_dahlia" | "night_lotus" | "night_magnolia" | "night_wisteria" | "night_peony"
+  | "thunder_nerve" | "thunder_artery" | "thunder_capillary" | "thunder_node" | "thunder_pulse_vein" | "thunder_branch" | "thunder_root" | "thunder_crown_vein";
 
 export type HapticType = string;
 
