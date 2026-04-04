@@ -210,6 +210,26 @@ import { prismLightPresets } from "./haptics-prismlight";
 import { volcanicHeartPresets } from "./haptics-volcanicheart";
 import { glacialRiftPresets } from "./haptics-glacialrift";
 import { quantumEchoPresets } from "./haptics-quantumecho";
+import { ironheartPresets } from "./haptics-ironheart";
+import { stormveilPresets } from "./haptics-stormveil";
+import { darkforgePresets } from "./haptics-darkforge";
+import { frostfirePresets } from "./haptics-frostfire";
+import { moonstonePresets } from "./haptics-moonstone";
+import { starweave2Presets } from "./haptics-starweave2";
+import { bloodtidePresets } from "./haptics-bloodtide";
+import { ashwindPresets } from "./haptics-ashwind";
+import { venomriftPresets } from "./haptics-venomrift";
+import { spiralcorePresets } from "./haptics-spiralcore";
+import { runeflamePresets } from "./haptics-runeflame";
+import { crystaldepthPresets } from "./haptics-crystaldepth";
+import { phantomedgePresets } from "./haptics-phantomedge";
+import { titanduskPresets } from "./haptics-titandusk";
+import { oceanbladePresets } from "./haptics-oceanblade";
+import { voidstorm2Presets } from "./haptics-voidstorm2";
+import { embercore2Presets } from "./haptics-embercore2";
+import { skyforge2Presets } from "./haptics-skyforge2";
+import { nightbloomPresets } from "./haptics-nightbloom";
+import { thunderveinPresets } from "./haptics-thundervein";
 
 export type HapticCategory =
   | "basic"
