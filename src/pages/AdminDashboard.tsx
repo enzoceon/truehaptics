@@ -216,7 +216,7 @@ function OverviewTab({ user }: { user: { email?: string } }) {
           { icon: Shield, label: "Role", value: "Admin", gradient: "gradient-primary" },
           { icon: Users, label: "Account", value: user.email?.split("@")[0] || "—", gradient: "gradient-accent" },
           { icon: Bot, label: "AI Status", value: "Active", gradient: "gradient-success" },
-          { icon: Activity, label: "Presets", value: "80,000", gradient: "gradient-warning" },
+          { icon: Activity, label: "Presets", value: "90,000", gradient: "gradient-warning" },
         ].map((card, i) => (
           <motion.div
             key={i}
