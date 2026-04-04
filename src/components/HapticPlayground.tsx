@@ -1874,14 +1874,18 @@ export default function HapticPlayground() {
 
               const cardIdx = rowIdx * columnsPerRow + row.indexOf(preset);
               return (
-                <div
+                <motion.div
                   key={preset.type}
-                  className={`relative rounded-xl border overflow-hidden transition-all duration-200 animate-fade-in ${
+                  initial={{ opacity: 0, scale: 0.92 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.92 }}
+                  transition={{ duration: 0.25, delay: Math.min(cardIdx * 0.02, 0.2), ease: "easeOut" }}
+                  layout
+                  className={`relative rounded-xl border overflow-hidden transition-colors duration-200 ${
                   isActive ?
                   "border-primary/50 shadow-lg shadow-primary/10" :
                   "border-border/50 hover:border-primary/20"} bg-card`
-                  }
-                  style={{ animationDelay: `${Math.min(cardIdx * 30, 300)}ms`, animationFillMode: 'both' }}>
+                  }>
                   
                   <button
                     onClick={() => handleTrigger(preset.type)}
