@@ -1942,6 +1942,7 @@ export default function HapticPlayground() {
 
             })}
           </div>
+          </AnimatePresence>
 
           <AnimatePresence>
             {expandedInRow &&
