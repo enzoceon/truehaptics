@@ -23,18 +23,18 @@ const themes: T[] = [
 ];
 
 const motifs: M[] = [
-  { slug: "m0", label: "Rumble", pattern: [41,16,8,30,30,9,52,23,19,37,41], desc: "rumble variation 1" },
-  { slug: "m1", label: "Cascade", pattern: [54,25,21,4,43,18,10,32,32,11,54,25,21,4], desc: "cascade variation 2" },
-  { slug: "m2", label: "Spiral", pattern: [12,34,34,13,56,27,23,6,45,20,12], desc: "spiral variation 3" },
-  { slug: "m3", label: "Snap", pattern: [25,8,47,22,14,36,36,15,3,29,25,8,47,22], desc: "snap variation 4" },
-  { slug: "m4", label: "Swell", pattern: [38,17,5,31,27,10,49,24,16,38,38], desc: "swell variation 5" },
-  { slug: "m5", label: "Fade", pattern: [51,26,18,5,40,19,7,33,29,12,51,26,18,5], desc: "fade variation 6" },
-  { slug: "m6", label: "Pulse", pattern: [9,35,31,14,53,28,20,7,42,21,9], desc: "pulse variation 7" },
-  { slug: "m7", label: "Wave", pattern: [22,9,44,23,11,37,33,16,55,30,22,9,44,23], desc: "wave variation 8" },
-  { slug: "m8", label: "Strike", pattern: [35,18,57,32,24,11,46,25,13,4,35], desc: "strike variation 9" },
-  { slug: "m9", label: "Drift", pattern: [48,27,15,6,37,20,4,34,26,13,48,27,15,6], desc: "drift variation 10" },
-  { slug: "m10", label: "Echo 10", pattern: [6,36,28,15,50,29,17,8,39,22,6], desc: "echo variation 11" },
-  { slug: "m11", label: "Bloom 11", pattern: [19,10,41,24,8,38,30,17,52,31,19,10,41,24], desc: "bloom variation 12" },
+  { slug: "geodering", label: "Geode Ring", pattern: [41,16,8,30,30,9,52,23,19,37,41], desc: "resonance moving around a hollow crystal shell" },
+  { slug: "vugspark", label: "Vug Spark", pattern: [54,25,21,4,43,18,10,32,32,11,54,25,21,4], desc: "tiny cavity crystals igniting in sequence" },
+  { slug: "druseshiver", label: "Druse Shiver", pattern: [12,34,34,13,56,27,23,6,45,20,12], desc: "fine crystal coating trembling in place" },
+  { slug: "phantomfacet", label: "Phantom Facet", pattern: [25,8,47,22,14,36,36,15,3,29,25,8,47,22], desc: "hidden growth lines flashing through the face" },
+  { slug: "scepterrise", label: "Scepter Rise", pattern: [38,17,5,31,27,10,49,24,16,38,38], desc: "crowned crystal point lifting with pressure" },
+  { slug: "twinharmonic", label: "Twin Harmonic", pattern: [51,26,18,5,40,19,7,33,29,12,51,26,18,5], desc: "paired crystals vibrating in sympathetic balance" },
+  { slug: "clusterfall", label: "Cluster Fall", pattern: [9,35,31,14,53,28,20,7,42,21,9], desc: "dense crystal group cascading in staggered pulses" },
+  { slug: "needleping", label: "Needle Ping", pattern: [22,9,44,23,11,37,33,16,55,30,22,9,44,23], desc: "sharp needle points firing quick reflections" },
+  { slug: "plateglide", label: "Plate Glide", pattern: [35,18,57,32,24,11,46,25,13,4,35], desc: "flat crystal sheet sliding on a clean plane" },
+  { slug: "windowflare", label: "Window Flare", pattern: [48,27,15,6,37,20,4,34,26,13,48,27,15,6], desc: "clear crystal face catching and releasing light" },
+  { slug: "prismecho", label: "Prism Echo", pattern: [6,36,28,15,50,29,17,8,39,22,6], desc: "split reflections returning from multiple angles" },
+  { slug: "latticebloom", label: "Lattice Bloom", pattern: [19,10,41,24,8,38,30,17,52,31,19,10,41,24], desc: "ordered crystal grid opening into full resonance" },
 ];
 
 const grades: G[] = [

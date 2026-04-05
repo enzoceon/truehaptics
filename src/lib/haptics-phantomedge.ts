@@ -22,15 +22,15 @@ const themes: T[] = [
 ];
 
 const motifs: M[] = [
-  { slug: "m0", label: "Flash", pattern: [25,26,47,5,14,19,36,33,3,12,25,26], desc: "flash variation 1" },
-  { slug: "m1", label: "Surge", pattern: [38,35,5,14,27,28,49,7,16,21,38,35,5,14,27], desc: "surge variation 2" },
-  { slug: "m2", label: "Glide", pattern: [51,9,18,23,40,37,7,16,29,30,51,9], desc: "glide variation 3" },
-  { slug: "m3", label: "Rumble", pattern: [9,18,31,32,53,11,20,25,42,4,9,18,31,32,53], desc: "rumble variation 4" },
-  { slug: "m4", label: "Cascade", pattern: [22,27,44,6,11,20,33,34,55,13,22,27], desc: "cascade variation 5" },
-  { slug: "m5", label: "Spiral", pattern: [35,36,57,15,24,29,46,8,13,22,35,36,57,15,24], desc: "spiral variation 6" },
-  { slug: "m6", label: "Snap", pattern: [48,10,15,24,37,38,4,17,26,31,48,10], desc: "snap variation 7" },
-  { slug: "m7", label: "Swell", pattern: [6,19,28,33,50,12,17,26,39,5,6,19,28,33,50], desc: "swell variation 8" },
-  { slug: "m8", label: "Fade", pattern: [19,28,41,7,8,21,30,35,52,14,19,28], desc: "fade variation 9" },
+  { slug: "specterslice", label: "Specter Slice", pattern: [25,26,47,5,14,19,36,33,3,12,25,26], desc: "a ghost edge cutting with no visible blade" },
+  { slug: "veildrift", label: "Veil Drift", pattern: [38,35,5,14,27,28,49,7,16,21,38,35,5,14,27], desc: "thin haunting veil moving across the frame" },
+  { slug: "mirrorglitch", label: "Mirror Glitch", pattern: [51,9,18,23,40,37,7,16,29,30,51,9], desc: "reflection shuddering between present and absent" },
+  { slug: "wispcut", label: "Wisp Cut", pattern: [9,18,31,32,53,11,20,25,42,4,9,18,31,32,53], desc: "threadlike apparition snapping across the dark" },
+  { slug: "aftertrace", label: "After Trace", pattern: [22,27,44,6,11,20,33,34,55,13,22,27], desc: "lingering path left after the phantom passes" },
+  { slug: "hollowflicker", label: "Hollow Flicker", pattern: [35,36,57,15,24,29,46,8,13,22,35,36,57,15,24], desc: "empty light blinking from inside the void" },
+  { slug: "echofracture", label: "Echo Fracture", pattern: [48,10,15,24,37,38,4,17,26,31,48,10], desc: "split ghost echo breaking into scattered shards" },
+  { slug: "shadepierce", label: "Shade Pierce", pattern: [6,19,28,33,50,12,17,26,39,5,6,19,28,33,50], desc: "narrow strike piercing a band of shadow" },
+  { slug: "goneglint", label: "Gone Glint", pattern: [19,28,41,7,8,21,30,35,52,14,19,28], desc: "brief shine that vanishes before it lands" },
 ];
 
 const grades: G[] = [

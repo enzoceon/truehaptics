@@ -23,13 +23,13 @@ const themes: T[] = [
 ];
 
 const motifs: M[] = [
-  { slug: "m0", label: "Glide", pattern: [39,16,6,30,28,9,50,23,17,37,39,16], desc: "glide variation 1" },
-  { slug: "m1", label: "Rumble", pattern: [52,25,19,4,41,18,8,32,30,11,52,25,19,4,41], desc: "rumble variation 2" },
-  { slug: "m2", label: "Cascade", pattern: [10,34,32,13,54,27,21,6,43,20,10,34], desc: "cascade variation 3" },
-  { slug: "m3", label: "Spiral", pattern: [23,8,45,22,12,36,34,15,56,29,23,8,45,22,12], desc: "spiral variation 4" },
-  { slug: "m4", label: "Snap", pattern: [36,17,3,31,25,10,47,24,14,38,36,17], desc: "snap variation 5" },
-  { slug: "m5", label: "Swell", pattern: [49,26,16,5,38,19,5,33,27,12,49,26,16,5,38], desc: "swell variation 6" },
-  { slug: "m6", label: "Fade", pattern: [7,35,29,14,51,28,18,7,40,21,7,35], desc: "fade variation 7" },
+  { slug: "petalunfurl", label: "Petal Unfurl", pattern: [39,16,6,30,28,9,50,23,17,37,39,16], desc: "midnight petals opening without a sound" },
+  { slug: "moonnectar", label: "Moon Nectar", pattern: [52,25,19,4,41,18,8,32,30,11,52,25,19,4,41], desc: "sweet nocturnal drip gathering in the cup" },
+  { slug: "duskperfume", label: "Dusk Perfume", pattern: [10,34,32,13,54,27,21,6,43,20,10,34], desc: "scent spreading through the evening air" },
+  { slug: "shadowpollen", label: "Shadow Pollen", pattern: [23,8,45,22,12,36,34,15,56,29,23,8,45,22,12], desc: "dark pollen drifting from a late bloom" },
+  { slug: "stemsway", label: "Stem Sway", pattern: [36,17,3,31,25,10,47,24,14,38,36,17], desc: "slender stalk bending in the night breeze" },
+  { slug: "dewblink", label: "Dew Blink", pattern: [49,26,16,5,38,19,5,33,27,12,49,26,16,5,38], desc: "small drops catching moonlight in brief flashes" },
+  { slug: "midnightcanopy", label: "Midnight Canopy", pattern: [7,35,29,14,51,28,18,7,40,21,7,35], desc: "dense tangle of flowers closing over the dark" },
 ];
 
 const grades: G[] = [

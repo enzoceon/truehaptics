@@ -22,16 +22,16 @@ const themes: T[] = [
 ];
 
 const motifs: M[] = [
-  { slug: "m0", label: "Pulse", pattern: [18,31,40,10,7,24,29,38,51,17,18,31,40,10,7], desc: "pulse variation 1" },
-  { slug: "m1", label: "Wave", pattern: [31,5,53,19,20,33,42,12,9,26,31,5], desc: "wave variation 2" },
-  { slug: "m2", label: "Strike", pattern: [44,14,11,28,33,7,55,21,22,35,44,14,11,28,33], desc: "strike variation 3" },
-  { slug: "m3", label: "Drift", pattern: [57,23,24,37,46,16,13,30,35,9,57,23], desc: "drift variation 4" },
-  { slug: "m4", label: "Echo", pattern: [15,32,37,11,4,25,26,4,48,18,15,32,37,11,4], desc: "echo variation 5" },
-  { slug: "m5", label: "Bloom", pattern: [28,6,50,20,17,34,39,13,6,27,28,6], desc: "bloom variation 6" },
-  { slug: "m6", label: "Crash", pattern: [41,15,8,29,30,8,52,22,19,36,41,15,8,29,30], desc: "crash variation 7" },
-  { slug: "m7", label: "Flow", pattern: [54,24,21,38,43,17,10,31,32,10,54,24], desc: "flow variation 8" },
-  { slug: "m8", label: "Burst", pattern: [12,33,34,12,56,26,23,5,45,19,12,33,34,12,56], desc: "burst variation 9" },
-  { slug: "m9", label: "Tremor", pattern: [25,7,47,21,14,35,36,14,3,28,25,7], desc: "tremor variation 10" },
+  { slug: "helixturn", label: "Helix Turn", pattern: [18,31,40,10,7,24,29,38,51,17,18,31,40,10,7], desc: "double-thread rotation tightening around the core" },
+  { slug: "nautilusdraw", label: "Nautilus Draw", pattern: [31,5,53,19,20,33,42,12,9,26,31,5], desc: "shell curve pulling inward with steady control" },
+  { slug: "vortexcoil", label: "Vortex Coil", pattern: [44,14,11,28,33,7,55,21,22,35,44,14,11,28,33], desc: "compressed spiral wind wrapping around itself" },
+  { slug: "goldenloop", label: "Golden Loop", pattern: [57,23,24,37,46,16,13,30,35,9,57,23], desc: "ratio-perfect arc repeating across the form" },
+  { slug: "dnafold", label: "DNA Fold", pattern: [15,32,37,11,4,25,26,4,48,18,15,32,37,11,4], desc: "paired strands folding into a living ladder" },
+  { slug: "gyrewake", label: "Gyre Wake", pattern: [28,6,50,20,17,34,39,13,6,27,28,6], desc: "broad rotating trail left behind a spinning mass" },
+  { slug: "orbitcurl", label: "Orbit Curl", pattern: [41,15,8,29,30,8,52,22,19,36,41,15,8,29,30], desc: "curved path bending toward a central attractor" },
+  { slug: "springload", label: "Spring Load", pattern: [54,24,21,38,43,17,10,31,32,10,54,24], desc: "coiled tension building before release" },
+  { slug: "vinewrap", label: "Vine Wrap", pattern: [12,33,34,12,56,26,23,5,45,19,12,33,34,12,56], desc: "organic spiral tightening around a support" },
+  { slug: "whirlsink", label: "Whirl Sink", pattern: [25,7,47,21,14,35,36,14,3,28,25,7], desc: "spinning funnel drawing everything to the center" },
 ];
 
 const grades: G[] = [

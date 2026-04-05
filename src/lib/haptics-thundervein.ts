@@ -21,18 +21,18 @@ const themes: T[] = [
 ];
 
 const motifs: M[] = [
-  { slug: "m0", label: "Ripple", pattern: [23,26,45,5,12,19,34,33,56,12,23,26,45], desc: "ripple variation 1" },
-  { slug: "m1", label: "Flash", pattern: [36,35,3,14,25,28,47,7,14,21,36,35,3,14,25,28], desc: "flash variation 2" },
-  { slug: "m2", label: "Surge", pattern: [49,9,16,23,38,37,5,16,27,30,49,9,16], desc: "surge variation 3" },
-  { slug: "m3", label: "Glide", pattern: [7,18,29,32,51,11,18,25,40,4,7,18,29,32,51,11], desc: "glide variation 4" },
-  { slug: "m4", label: "Rumble", pattern: [20,27,42,6,9,20,31,34,53,13,20,27,42], desc: "rumble variation 5" },
-  { slug: "m5", label: "Cascade", pattern: [33,36,55,15,22,29,44,8,11,22,33,36,55,15,22,29], desc: "cascade variation 6" },
-  { slug: "m6", label: "Spiral", pattern: [46,10,13,24,35,38,57,17,24,31,46,10,13], desc: "spiral variation 7" },
-  { slug: "m7", label: "Snap", pattern: [4,19,26,33,48,12,15,26,37,5,4,19,26,33,48,12], desc: "snap variation 8" },
-  { slug: "m8", label: "Swell", pattern: [17,28,39,7,6,21,28,35,50,14,17,28,39], desc: "swell variation 9" },
-  { slug: "m9", label: "Fade", pattern: [30,37,52,16,19,30,41,9,8,23,30,37,52,16,19,30], desc: "fade variation 10" },
-  { slug: "m10", label: "Pulse 10", pattern: [43,11,10,25,32,4,54,18,21,32,43,11,10], desc: "pulse variation 11" },
-  { slug: "m11", label: "Wave 11", pattern: [56,20,23,34,45,13,12,27,34,6,56,20,23,34,45,13], desc: "wave variation 12" },
+  { slug: "nervejolt", label: "Nerve Jolt", pattern: [23,26,45,5,12,19,34,33,56,12,23,26,45], desc: "sharp electrical jump along a live channel" },
+  { slug: "arteryroll", label: "Artery Roll", pattern: [36,35,3,14,25,28,47,7,14,21,36,35,3,14,25,28], desc: "broad current traveling through a major line" },
+  { slug: "capillaryfizz", label: "Capillary Fizz", pattern: [49,9,16,23,38,37,5,16,27,30,49,9,16], desc: "fine branching sparks scattering at the edge" },
+  { slug: "nodearc", label: "Node Arc", pattern: [7,18,29,32,51,11,18,25,40,4,7,18,29,32,51,11], desc: "junction point firing a tight electric bridge" },
+  { slug: "branchfork", label: "Branch Fork", pattern: [20,27,42,6,9,20,31,34,53,13,20,27,42], desc: "charge splitting cleanly into two veins" },
+  { slug: "pulsebeat", label: "Pulse Beat", pattern: [33,36,55,15,22,29,44,8,11,22,33,36,55,15,22,29], desc: "steady living rhythm carried by thunder" },
+  { slug: "rootground", label: "Root Ground", pattern: [46,10,13,24,35,38,57,17,24,31,46,10,13], desc: "current sinking into the deepest anchor point" },
+  { slug: "crownsnap", label: "Crown Snap", pattern: [4,19,26,33,48,12,15,26,37,5,4,19,26,33,48,12], desc: "bright discharge jumping from the highest point" },
+  { slug: "synapseflash", label: "Synapse Flash", pattern: [17,28,39,7,6,21,28,35,50,14,17,28,39], desc: "quick cognitive spark across a tiny gap" },
+  { slug: "chargeflow", label: "Charge Flow", pattern: [30,37,52,16,19,30,41,9,8,23,30,37,52,16,19,30], desc: "continuous electric stream moving without break" },
+  { slug: "staticcreep", label: "Static Creep", pattern: [43,11,10,25,32,4,54,18,21,32,43,11,10], desc: "surface charge crawling across the skin" },
+  { slug: "boltreturn", label: "Bolt Return", pattern: [56,20,23,34,45,13,12,27,34,6,56,20,23,34,45,13], desc: "rebound path left after the main strike" },
 ];
 
 const grades: G[] = [

@@ -24,15 +24,15 @@ const themes: T[] = [
 ];
 
 const motifs: M[] = [
-  { slug: "m0", label: "Swell", pattern: [4,6,26,20,48,34,15,13,37,27,4,6,26,20,48], desc: "swell variation 1" },
-  { slug: "m1", label: "Fade", pattern: [17,15,39,29,6,8,28,22,50,36,17,15], desc: "fade variation 2" },
-  { slug: "m2", label: "Pulse", pattern: [30,24,52,38,19,17,41,31,8,10,30,24,52,38,19], desc: "pulse variation 3" },
-  { slug: "m3", label: "Wave", pattern: [43,33,10,12,32,26,54,5,21,19,43,33], desc: "wave variation 4" },
-  { slug: "m4", label: "Strike", pattern: [56,7,23,21,45,35,12,14,34,28,56,7,23,21,45], desc: "strike variation 5" },
-  { slug: "m5", label: "Drift", pattern: [14,16,36,30,3,9,25,23,47,37,14,16], desc: "drift variation 6" },
-  { slug: "m6", label: "Echo", pattern: [27,25,49,4,16,18,38,32,5,11,27,25,49,4,16], desc: "echo variation 7" },
-  { slug: "m7", label: "Bloom", pattern: [40,34,7,13,29,27,51,6,18,20,40,34], desc: "bloom variation 8" },
-  { slug: "m8", label: "Crash", pattern: [53,8,20,22,42,36,9,15,31,29,53,8,20,22,42], desc: "crash variation 9" },
+  { slug: "glacialflare", label: "Glacial Flare", pattern: [4,6,26,20,48,34,15,13,37,27,4,6,26,20,48], desc: "cold light swelling from a frozen ignition" },
+  { slug: "thawfracture", label: "Thaw Fracture", pattern: [17,15,39,29,6,8,28,22,50,36,17,15], desc: "ice shell cracking as heat forces through" },
+  { slug: "cinderfrost", label: "Cinder Frost", pattern: [30,24,52,38,19,17,41,31,8,10,30,24,52,38,19], desc: "embers biting into a sheet of rime" },
+  { slug: "vaporburst", label: "Vapor Burst", pattern: [43,33,10,12,32,26,54,5,21,19,43,33], desc: "steam flashing outward where fire meets ice" },
+  { slug: "aurorakindling", label: "Aurora Kindling", pattern: [56,7,23,21,45,35,12,14,34,28,56,7,23,21,45], desc: "northern light glow feeding a bright flame" },
+  { slug: "sleethiss", label: "Sleet Hiss", pattern: [14,16,36,30,3,9,25,23,47,37,14,16], desc: "icy pellets vanishing on heated stone" },
+  { slug: "icechar", label: "Ice Char", pattern: [27,25,49,4,16,18,38,32,5,11,27,25,49,4,16], desc: "blackened frost carrying a scorched edge" },
+  { slug: "meltglow", label: "Melt Glow", pattern: [40,34,7,13,29,27,51,6,18,20,40,34], desc: "soft light spilling through thawing crystal" },
+  { slug: "rimesurge", label: "Rime Surge", pattern: [53,8,20,22,42,36,9,15,31,29,53,8,20,22,42], desc: "hard frost charging across a heated seam" },
 ];
 
 const grades: G[] = [

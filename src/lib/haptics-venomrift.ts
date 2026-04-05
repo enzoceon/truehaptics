@@ -23,21 +23,21 @@ const themes: T[] = [
 ];
 
 const motifs: M[] = [
-  { slug: "m0", label: "Drift", pattern: [34,21,56,35,23,14,45,28,12,7,34,21,56,35], desc: "drift variation 1" },
-  { slug: "m1", label: "Echo", pattern: [47,30,14,9,36,23,3,37,25,16,47], desc: "echo variation 2" },
-  { slug: "m2", label: "Bloom", pattern: [5,4,27,18,49,32,16,11,38,25,5,4,27,18], desc: "bloom variation 3" },
-  { slug: "m3", label: "Crash", pattern: [18,13,40,27,7,6,29,20,51,34,18], desc: "crash variation 4" },
-  { slug: "m4", label: "Flow", pattern: [31,22,53,36,20,15,42,29,9,8,31,22,53,36], desc: "flow variation 5" },
-  { slug: "m5", label: "Burst", pattern: [44,31,11,10,33,24,55,38,22,17,44], desc: "burst variation 6" },
-  { slug: "m6", label: "Tremor", pattern: [57,5,24,19,46,33,13,12,35,26,57,5,24,19], desc: "tremor variation 7" },
-  { slug: "m7", label: "Ripple", pattern: [15,14,37,28,4,7,26,21,48,35,15], desc: "ripple variation 8" },
-  { slug: "m8", label: "Flash", pattern: [28,23,50,37,17,16,39,30,6,9,28,23,50,37], desc: "flash variation 9" },
-  { slug: "m9", label: "Surge", pattern: [41,32,8,11,30,25,52,4,19,18,41], desc: "surge variation 10" },
-  { slug: "m10", label: "Glide 10", pattern: [54,6,21,20,43,34,10,13,32,27,54,6,21,20], desc: "glide variation 11" },
-  { slug: "m11", label: "Rumble 11", pattern: [12,15,34,29,56,8,23,22,45,36,12], desc: "rumble variation 12" },
-  { slug: "m12", label: "Cascade 12", pattern: [25,24,47,38,14,17,36,31,3,10,25,24,47,38], desc: "cascade variation 13" },
-  { slug: "m13", label: "Spiral 13", pattern: [38,33,5,12,27,26,49,5,16,19,38], desc: "spiral variation 14" },
-  { slug: "m14", label: "Snap 14", pattern: [51,7,18,21,40,35,7,14,29,28,51,7,18,21], desc: "snap variation 15" },
+  { slug: "fissureooze", label: "Fissure Ooze", pattern: [34,21,56,35,23,14,45,28,12,7,34,21,56,35], desc: "toxin seeping from a newly split crack" },
+  { slug: "toxinbloom", label: "Toxin Bloom", pattern: [47,30,14,9,36,23,3,37,25,16,47], desc: "poison cloud expanding in a sudden flower" },
+  { slug: "fangjab", label: "Fang Jab", pattern: [5,4,27,18,49,32,16,11,38,25,5,4,27,18], desc: "precise puncture carrying a fast venom hit" },
+  { slug: "glandpressure", label: "Gland Pressure", pattern: [18,13,40,27,7,6,29,20,51,34,18], desc: "toxic sac tightening before release" },
+  { slug: "coiltighten", label: "Coil Tighten", pattern: [31,22,53,36,20,15,42,29,9,8,31,22,53,36], desc: "serpentine hold constricting with intent" },
+  { slug: "causticmist", label: "Caustic Mist", pattern: [44,31,11,10,33,24,55,38,22,17,44], desc: "burning vapor settling over the ground" },
+  { slug: "barbskip", label: "Barb Skip", pattern: [57,5,24,19,46,33,13,12,35,26,57,5,24,19], desc: "small poisoned spine flicking across the skin" },
+  { slug: "spitarc", label: "Spit Arc", pattern: [15,14,37,28,4,7,26,21,48,35,15], desc: "projected venom tracing a curved attack line" },
+  { slug: "venomcrawl", label: "Venom Crawl", pattern: [28,23,50,37,17,16,39,30,6,9,28,23,50,37], desc: "slow creeping poison working through the seam" },
+  { slug: "antidoserush", label: "Antidose Rush", pattern: [41,32,8,11,30,25,52,4,19,18,41], desc: "counter-agent racing to outrun the toxin" },
+  { slug: "nightrattle", label: "Night Rattle", pattern: [54,6,21,20,43,34,10,13,32,27,54,6,21,20], desc: "warning shake from something venomous in the dark" },
+  { slug: "poisontide", label: "Poison Tide", pattern: [12,15,34,29,56,8,23,22,45,36,12], desc: "broad toxic wash rolling through the rift" },
+  { slug: "stingrecoil", label: "Sting Recoil", pattern: [25,24,47,38,14,17,36,31,3,10,25,24,47,38], desc: "sharp retreat after a fully delivered strike" },
+  { slug: "serpentwick", label: "Serpent Wick", pattern: [38,33,5,12,27,26,49,5,16,19,38], desc: "thin poisonous line burning like a fuse" },
+  { slug: "acidundertow", label: "Acid Undertow", pattern: [51,7,18,21,40,35,7,14,29,28,51,7,18,21], desc: "corrosive current dragging from underneath" },
 ];
 
 const grades: G[] = [

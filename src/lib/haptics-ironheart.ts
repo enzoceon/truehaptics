@@ -23,16 +23,16 @@ const themes: T[] = [
 ];
 
 const motifs: M[] = [
-  { slug: "m0", label: "Flow", pattern: [52,11,19,25,41,4,8,18,30,32,52,11], desc: "flow variation 1" },
-  { slug: "m1", label: "Burst", pattern: [10,20,32,34,54,13,21,27,43,6,10,20,32,34,54], desc: "burst variation 2" },
-  { slug: "m2", label: "Tremor", pattern: [23,29,45,8,12,22,34,36,56,15,23,29], desc: "tremor variation 3" },
-  { slug: "m3", label: "Ripple", pattern: [36,38,3,17,25,31,47,10,14,24,36,38,3,17,25], desc: "ripple variation 4" },
-  { slug: "m4", label: "Flash", pattern: [49,12,16,26,38,5,5,19,27,33,49,12], desc: "flash variation 5" },
-  { slug: "m5", label: "Surge", pattern: [7,21,29,35,51,14,18,28,40,7,7,21,29,35,51], desc: "surge variation 6" },
-  { slug: "m6", label: "Glide", pattern: [20,30,42,9,9,23,31,37,53,16,20,30], desc: "glide variation 7" },
-  { slug: "m7", label: "Rumble", pattern: [33,4,55,18,22,32,44,11,11,25,33,4,55,18,22], desc: "rumble variation 8" },
-  { slug: "m8", label: "Cascade", pattern: [46,13,13,27,35,6,57,20,24,34,46,13], desc: "cascade variation 9" },
-  { slug: "m9", label: "Spiral", pattern: [4,22,26,36,48,15,15,29,37,8,4,22,26,36,48], desc: "spiral variation 10" },
+  { slug: "anvilring", label: "Anvil Ring", pattern: [52,11,19,25,41,4,8,18,30,32,52,11], desc: "clean metal ring after a direct forge hit" },
+  { slug: "chainlash", label: "Chain Lash", pattern: [10,20,32,34,54,13,21,27,43,6,10,20,32,34,54], desc: "linked iron snapping tight under force" },
+  { slug: "helmtap", label: "Helm Tap", pattern: [23,29,45,8,12,22,34,36,56,15,23,29], desc: "short armored contact against a hard shell" },
+  { slug: "shieldbrace", label: "Shield Brace", pattern: [36,38,3,17,25,31,47,10,14,24,36,38,3,17,25], desc: "defensive metal hold absorbing a heavy push" },
+  { slug: "gatelurch", label: "Gate Lurch", pattern: [49,12,16,26,38,5,5,19,27,33,49,12], desc: "fortress gate shifting on its hinges" },
+  { slug: "crownburden", label: "Crown Burden", pattern: [7,21,29,35,51,14,18,28,40,7,7,21,29,35,51], desc: "weight of worked iron settling on the brow" },
+  { slug: "belltoll", label: "Bell Toll", pattern: [20,30,42,9,9,23,31,37,53,16,20,30], desc: "tower bell rolling through forged metal" },
+  { slug: "cagerattle", label: "Cage Rattle", pattern: [33,4,55,18,22,32,44,11,11,25,33,4,55,18,22], desc: "barred iron frame shaking against restraint" },
+  { slug: "railclang", label: "Rail Clang", pattern: [46,13,13,27,35,6,57,20,24,34,46,13], desc: "track steel carrying a sharp repeating knock" },
+  { slug: "boltlatch", label: "Bolt Latch", pattern: [4,22,26,36,48,15,15,29,37,8,4,22,26,36,48], desc: "locking pin sliding home with force" },
 ];
 
 const grades: G[] = [

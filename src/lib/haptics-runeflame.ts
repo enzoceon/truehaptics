@@ -21,17 +21,17 @@ const themes: T[] = [
 ];
 
 const motifs: M[] = [
-  { slug: "m0", label: "Snap", pattern: [57,6,24,20,46,34,13,13,35,27,57,6,24,20,46,34], desc: "snap variation 1" },
-  { slug: "m1", label: "Swell", pattern: [15,15,37,29,4,8,26,22,48,36,15,15,37], desc: "swell variation 2" },
-  { slug: "m2", label: "Fade", pattern: [28,24,50,38,17,17,39,31,6,10,28,24,50,38,17,17], desc: "fade variation 3" },
-  { slug: "m3", label: "Pulse", pattern: [41,33,8,12,30,26,52,5,19,19,41,33,8], desc: "pulse variation 4" },
-  { slug: "m4", label: "Wave", pattern: [54,7,21,21,43,35,10,14,32,28,54,7,21,21,43,35], desc: "wave variation 5" },
-  { slug: "m5", label: "Strike", pattern: [12,16,34,30,56,9,23,23,45,37,12,16,34], desc: "strike variation 6" },
-  { slug: "m6", label: "Drift", pattern: [25,25,47,4,14,18,36,32,3,11,25,25,47,4,14,18], desc: "drift variation 7" },
-  { slug: "m7", label: "Echo", pattern: [38,34,5,13,27,27,49,6,16,20,38,34,5], desc: "echo variation 8" },
-  { slug: "m8", label: "Bloom", pattern: [51,8,18,22,40,36,7,15,29,29,51,8,18,22,40,36], desc: "bloom variation 9" },
-  { slug: "m9", label: "Crash", pattern: [9,17,31,31,53,10,20,24,42,38,9,17,31], desc: "crash variation 10" },
-  { slug: "m10", label: "Flow 10", pattern: [22,26,44,5,11,19,33,33,55,12,22,26,44,5,11,19], desc: "flow variation 11" },
+  { slug: "glyphflare", label: "Glyph Flare", pattern: [57,6,24,20,46,34,13,13,35,27,57,6,24,20,46,34], desc: "a rune igniting in a sudden bright stroke" },
+  { slug: "sigilscar", label: "Sigil Scar", pattern: [15,15,37,29,4,8,26,22,48,36,15,15,37], desc: "burn mark left by a completed seal" },
+  { slug: "wardpulse", label: "Ward Pulse", pattern: [28,24,50,38,17,17,39,31,6,10,28,24,50,38,17,17], desc: "protective rune sending out a measured wave" },
+  { slug: "cinderchant", label: "Cinder Chant", pattern: [41,33,8,12,30,26,52,5,19,19,41,33,8], desc: "embers answering the cadence of a spell" },
+  { slug: "brazierscript", label: "Brazier Script", pattern: [54,7,21,21,43,35,10,14,32,28,54,7,21,21,43,35], desc: "living letters drawn above a heated bowl" },
+  { slug: "ashhex", label: "Ash Hex", pattern: [12,16,34,30,56,9,23,23,45,37,12,16,34], desc: "powdered remains arranged into a binding curse" },
+  { slug: "sparkedict", label: "Spark Edict", pattern: [25,25,47,4,14,18,36,32,3,11,25,25,47,4,14,18], desc: "commanding rune line issued in quick sparks" },
+  { slug: "sealburn", label: "Seal Burn", pattern: [38,34,5,13,27,27,49,6,16,20,38,34,5], desc: "closed symbol pressing heat into the surface" },
+  { slug: "runecrack", label: "Rune Crack", pattern: [51,8,18,22,40,36,7,15,29,29,51,8,18,22,40,36], desc: "enchanted mark splitting with stored force" },
+  { slug: "hearthoath", label: "Hearth Oath", pattern: [9,17,31,31,53,10,20,24,42,38,9,17,31], desc: "sworn promise anchored to the fire pit" },
+  { slug: "kindlemark", label: "Kindle Mark", pattern: [22,26,44,5,11,19,33,33,55,12,22,26,44,5,11,19], desc: "small living sign waking a larger flame" },
 ];
 
 const grades: G[] = [

@@ -24,20 +24,20 @@ const themes: T[] = [
 ];
 
 const motifs: M[] = [
-  { slug: "m0", label: "Spiral", pattern: [55,6,22,20,44,34,11,13,33,27,55], desc: "spiral variation 1" },
-  { slug: "m1", label: "Snap", pattern: [13,15,35,29,57,8,24,22,46,36,13,15,35,29], desc: "snap variation 2" },
-  { slug: "m2", label: "Swell", pattern: [26,24,48,38,15,17,37,31,4,10,26], desc: "swell variation 3" },
-  { slug: "m3", label: "Fade", pattern: [39,33,6,12,28,26,50,5,17,19,39,33,6,12], desc: "fade variation 4" },
-  { slug: "m4", label: "Pulse", pattern: [52,7,19,21,41,35,8,14,30,28,52], desc: "pulse variation 5" },
-  { slug: "m5", label: "Wave", pattern: [10,16,32,30,54,9,21,23,43,37,10,16,32,30], desc: "wave variation 6" },
-  { slug: "m6", label: "Strike", pattern: [23,25,45,4,12,18,34,32,56,11,23], desc: "strike variation 7" },
-  { slug: "m7", label: "Drift", pattern: [36,34,3,13,25,27,47,6,14,20,36,34,3,13], desc: "drift variation 8" },
-  { slug: "m8", label: "Echo", pattern: [49,8,16,22,38,36,5,15,27,29,49], desc: "echo variation 9" },
-  { slug: "m9", label: "Bloom", pattern: [7,17,29,31,51,10,18,24,40,38,7,17,29,31], desc: "bloom variation 10" },
-  { slug: "m10", label: "Crash 10", pattern: [20,26,42,5,9,19,31,33,53,12,20], desc: "crash variation 11" },
-  { slug: "m11", label: "Flow 11", pattern: [33,35,55,14,22,28,44,7,11,21,33,35,55,14], desc: "flow variation 12" },
-  { slug: "m12", label: "Burst 12", pattern: [46,9,13,23,35,37,57,16,24,30,46], desc: "burst variation 13" },
-  { slug: "m13", label: "Tremor 13", pattern: [4,18,26,32,48,11,15,25,37,4,4,18,26,32], desc: "tremor variation 14" },
+  { slug: "anvilgust", label: "Anvil Gust", pattern: [55,6,22,20,44,34,11,13,33,27,55], desc: "high-altitude forge wind sweeping the work face" },
+  { slug: "bellowsdraft", label: "Bellows Draft", pattern: [13,15,35,29,57,8,24,22,46,36,13,15,35,29], desc: "compressed sky air feeding a hotter core" },
+  { slug: "cruciblelift", label: "Crucible Lift", pattern: [26,24,48,38,15,17,37,31,4,10,26], desc: "molten charge rising under a storm pull" },
+  { slug: "quenchrain", label: "Quench Rain", pattern: [39,33,6,12,28,26,50,5,17,19,39,33,6,12], desc: "cool rain locking in the forged edge" },
+  { slug: "stormtemper", label: "Storm Temper", pattern: [52,7,19,21,41,35,8,14,30,28,52], desc: "hardening metal with charged weather pressure" },
+  { slug: "sparkshower", label: "Spark Shower", pattern: [10,16,32,30,54,9,21,23,43,37,10,16,32,30], desc: "bright metal fragments scattering through cloud" },
+  { slug: "cloudweld", label: "Cloud Weld", pattern: [23,25,45,4,12,18,34,32,56,11,23], desc: "seam fusion sealed in thin cold air" },
+  { slug: "airhammer", label: "Air Hammer", pattern: [36,34,3,13,25,27,47,6,14,20,36,34,3,13], desc: "repeated shaping blows landing from overhead" },
+  { slug: "stratoshinge", label: "Stratos Hinge", pattern: [49,8,16,22,38,36,5,15,27,29,49], desc: "large skyborne joint flexing into place" },
+  { slug: "thunderstamp", label: "Thunder Stamp", pattern: [7,17,29,31,51,10,18,24,40,38,7,17,29,31], desc: "die mark driven into steel by electric force" },
+  { slug: "vaporcast", label: "Vapor Cast", pattern: [20,26,42,5,9,19,31,33,53,12,20], desc: "new form poured and cooled inside cloud vapor" },
+  { slug: "skyfile", label: "Sky File", pattern: [33,35,55,14,22,28,44,7,11,21,33,35,55,14], desc: "fine finishing passes sharpening the forged line" },
+  { slug: "updraftpress", label: "Updraft Press", pattern: [46,9,13,23,35,37,57,16,24,30,46], desc: "rising air forcing the work into shape" },
+  { slug: "lightningseam", label: "Lightning Seam", pattern: [4,18,26,32,48,11,15,25,37,4,4,18,26,32], desc: "bright join stitched shut with a crack of current" },
 ];
 
 const grades: G[] = [

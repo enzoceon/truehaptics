@@ -23,19 +23,19 @@ const themes: T[] = [
 ];
 
 const motifs: M[] = [
-  { slug: "m0", label: "Cascade", pattern: [43,16,10,30,32,9,54,23,21,37,43,16,10,30,32,9], desc: "cascade variation 1" },
-  { slug: "m1", label: "Spiral", pattern: [56,25,23,4,45,18,12,32,34,11,56,25,23], desc: "spiral variation 2" },
-  { slug: "m2", label: "Snap", pattern: [14,34,36,13,3,27,25,6,47,20,14,34,36,13,3,27], desc: "snap variation 3" },
-  { slug: "m3", label: "Swell", pattern: [27,8,49,22,16,36,38,15,5,29,27,8,49], desc: "swell variation 4" },
-  { slug: "m4", label: "Fade", pattern: [40,17,7,31,29,10,51,24,18,38,40,17,7,31,29,10], desc: "fade variation 5" },
-  { slug: "m5", label: "Pulse", pattern: [53,26,20,5,42,19,9,33,31,12,53,26,20], desc: "pulse variation 6" },
-  { slug: "m6", label: "Wave", pattern: [11,35,33,14,55,28,22,7,44,21,11,35,33,14,55,28], desc: "wave variation 7" },
-  { slug: "m7", label: "Strike", pattern: [24,9,46,23,13,37,35,16,57,30,24,9,46], desc: "strike variation 8" },
-  { slug: "m8", label: "Drift", pattern: [37,18,4,32,26,11,48,25,15,4,37,18,4,32,26,11], desc: "drift variation 9" },
-  { slug: "m9", label: "Echo", pattern: [50,27,17,6,39,20,6,34,28,13,50,27,17], desc: "echo variation 10" },
-  { slug: "m10", label: "Bloom 10", pattern: [8,36,30,15,52,29,19,8,41,22,8,36,30,15,52,29], desc: "bloom variation 11" },
-  { slug: "m11", label: "Crash 11", pattern: [21,10,43,24,10,38,32,17,54,31,21,10,43], desc: "crash variation 12" },
-  { slug: "m12", label: "Flow 12", pattern: [34,19,56,33,23,12,45,26,12,5,34,19,56,33,23,12], desc: "flow variation 13" },
+  { slug: "crescentarc", label: "Crescent Arc", pattern: [43,16,10,30,32,9,54,23,21,37,43,16,10,30,32,9], desc: "thin lunar edge sweeping across the dark" },
+  { slug: "shadowcross", label: "Shadow Cross", pattern: [56,25,23,4,45,18,12,32,34,11,56,25,23], desc: "eclipse shadow moving over the bright face" },
+  { slug: "haloquiver", label: "Halo Quiver", pattern: [14,34,36,13,3,27,25,6,47,20,14,34,36,13,3,27], desc: "ring light trembling in the cold sky" },
+  { slug: "craterdust", label: "Crater Dust", pattern: [27,8,49,22,16,36,38,15,5,29,27,8,49], desc: "fine regolith shifting along a crater rim" },
+  { slug: "maredrift", label: "Mare Drift", pattern: [40,17,7,31,29,10,51,24,18,38,40,17,7,31,29,10], desc: "dark lunar plain sliding under soft light" },
+  { slug: "regolithroll", label: "Regolith Roll", pattern: [53,26,20,5,42,19,9,33,31,12,53,26,20], desc: "powdery moon dust carrying a low rumble" },
+  { slug: "earthshineswell", label: "Earthshine Swell", pattern: [11,35,33,14,55,28,22,7,44,21,11,35,33,14,55,28], desc: "reflected blue light rising over the surface" },
+  { slug: "perigeepull", label: "Perigee Pull", pattern: [24,9,46,23,13,37,35,16,57,30,24,9,46], desc: "gravity drawing the orbit into its closest pass" },
+  { slug: "tidemark", label: "Tide Mark", pattern: [37,18,4,32,26,11,48,25,15,4,37,18,4,32,26,11], desc: "ocean pull echoed back through lunar rhythm" },
+  { slug: "lunarwake", label: "Lunar Wake", pattern: [50,27,17,6,39,20,6,34,28,13,50,27,17], desc: "quiet track left by the moon through night" },
+  { slug: "silverveil", label: "Silver Veil", pattern: [8,36,30,15,52,29,19,8,41,22,8,36,30,15,52,29], desc: "pale sheet of moonlight draped over stone" },
+  { slug: "orbithush", label: "Orbit Hush", pattern: [21,10,43,24,10,38,32,17,54,31,21,10,43], desc: "silent pause at the turn of the path" },
+  { slug: "umbrabloom", label: "Umbra Bloom", pattern: [34,19,56,33,23,12,45,26,12,5,34,19,56,33,23,12], desc: "shadow flower spreading from the moon's core" },
 ];
 
 const grades: G[] = [
