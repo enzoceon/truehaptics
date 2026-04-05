@@ -24,13 +24,13 @@ const themes: T[] = [
 ];
 
 const motifs: M[] = [
-  { slug: "m0", label: "Crash", pattern: [50,11,17,25,39,4,6,18,28,32,50,11,17], desc: "crash variation 1" },
-  { slug: "m1", label: "Flow", pattern: [8,20,30,34,52,13,19,27,41,6,8,20,30,34,52,13], desc: "flow variation 2" },
-  { slug: "m2", label: "Burst", pattern: [21,29,43,8,10,22,32,36,54,15,21,29,43], desc: "burst variation 3" },
-  { slug: "m3", label: "Tremor", pattern: [34,38,56,17,23,31,45,10,12,24,34,38,56,17,23,31], desc: "tremor variation 4" },
-  { slug: "m4", label: "Ripple", pattern: [47,12,14,26,36,5,3,19,25,33,47,12,14], desc: "ripple variation 5" },
-  { slug: "m5", label: "Flash", pattern: [5,21,27,35,49,14,16,28,38,7,5,21,27,35,49,14], desc: "flash variation 6" },
-  { slug: "m6", label: "Surge", pattern: [18,30,40,9,7,23,29,37,51,16,18,30,40], desc: "surge variation 7" },
+  { slug: "gustfront", label: "Gust Front", pattern: [50,11,17,25,39,4,6,18,28,32,50,11,17], desc: "leading wall of ash wind" },
+  { slug: "sootswirl", label: "Soot Swirl", pattern: [8,20,30,34,52,13,19,27,41,6,8,20,30,34,52,13], desc: "circling soot caught in the updraft" },
+  { slug: "emberlift", label: "Ember Lift", pattern: [21,29,43,8,10,22,32,36,54,15,21,29,43], desc: "glowing cinders rising through hot air" },
+  { slug: "falloutveil", label: "Fallout Veil", pattern: [34,38,56,17,23,31,45,10,12,24,34,38,56,17,23,31], desc: "settling ash curtain drifting over the ground" },
+  { slug: "gritline", label: "Grit Line", pattern: [47,12,14,26,36,5,3,19,25,33,47,12,14], desc: "abrasive streak of volcanic grit" },
+  { slug: "cindereddies", label: "Cinder Eddies", pattern: [5,21,27,35,49,14,16,28,38,7,5,21,27,35,49,14], desc: "small rotating pockets of hot cinder" },
+  { slug: "plumebreak", label: "Plume Break", pattern: [18,30,40,9,7,23,29,37,51,16,18,30,40], desc: "collapsing edge of an ash plume" },
 ];
 
 const grades: G[] = [

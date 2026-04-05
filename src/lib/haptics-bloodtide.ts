@@ -21,14 +21,14 @@ const themes: T[] = [
 ];
 
 const motifs: M[] = [
-  { slug: "m0", label: "Tremor", pattern: [11,36,33,15,55,29,22,8,44,22,11,36], desc: "tremor variation 1" },
-  { slug: "m1", label: "Ripple", pattern: [24,10,46,24,13,38,35,17,57,31,24,10,46,24,13], desc: "ripple variation 2" },
-  { slug: "m2", label: "Flash", pattern: [37,19,4,33,26,12,48,26,15,5,37,19], desc: "flash variation 3" },
-  { slug: "m3", label: "Surge", pattern: [50,28,17,7,39,21,6,35,28,14,50,28,17,7,39], desc: "surge variation 4" },
-  { slug: "m4", label: "Glide", pattern: [8,37,30,16,52,30,19,9,41,23,8,37], desc: "glide variation 5" },
-  { slug: "m5", label: "Rumble", pattern: [21,11,43,25,10,4,32,18,54,32,21,11,43,25,10], desc: "rumble variation 6" },
-  { slug: "m6", label: "Cascade", pattern: [34,20,56,34,23,13,45,27,12,6,34,20], desc: "cascade variation 7" },
-  { slug: "m7", label: "Spiral", pattern: [47,29,14,8,36,22,3,36,25,15,47,29,14,8,36], desc: "spiral variation 8" },
+  { slug: "arterythrob", label: "Artery Throb", pattern: [11,36,33,15,55,29,22,8,44,22,11,36], desc: "deep heartbeat through heavy vessels" },
+  { slug: "crimsonwash", label: "Crimson Wash", pattern: [24,10,46,24,13,38,35,17,57,31,24,10,46,24,13], desc: "broad red wave sweeping outward" },
+  { slug: "hemecrest", label: "Heme Crest", pattern: [37,19,4,33,26,12,48,26,15,5,37,19], desc: "iron-rich pulse peaking at the surface" },
+  { slug: "pulsefever", label: "Pulse Fever", pattern: [50,28,17,7,39,21,6,35,28,14,50,28,17,7,39], desc: "heated pressure spike racing through the flow" },
+  { slug: "veinrush", label: "Vein Rush", pattern: [8,37,30,16,52,30,19,9,41,23,8,37], desc: "fast current charging through branching veins" },
+  { slug: "clotbreak", label: "Clot Break", pattern: [21,11,43,25,10,4,32,18,54,32,21,11,43,25,10], desc: "sudden release after hardened resistance" },
+  { slug: "scarletundertow", label: "Scarlet Undertow", pattern: [34,20,56,34,23,13,45,27,12,6,34,20], desc: "dense red undertow pulling from beneath" },
+  { slug: "oathseal", label: "Oath Seal", pattern: [47,29,14,8,36,22,3,36,25,15,47,29,14,8,36], desc: "ritual blood pact tightening into a bind" },
 ];
 
 const grades: G[] = [

@@ -21,18 +21,18 @@ const themes: T[] = [
 ];
 
 const motifs: M[] = [
-  { slug: "m0", label: "Wave", pattern: [20,31,42,10,9,24,31,38,53,17,20,31,42,10], desc: "wave variation 1" },
-  { slug: "m1", label: "Strike", pattern: [33,5,55,19,22,33,44,12,11,26,33], desc: "strike variation 2" },
-  { slug: "m2", label: "Drift", pattern: [46,14,13,28,35,7,57,21,24,35,46,14,13,28], desc: "drift variation 3" },
-  { slug: "m3", label: "Echo", pattern: [4,23,26,37,48,16,15,30,37,9,4], desc: "echo variation 4" },
-  { slug: "m4", label: "Bloom", pattern: [17,32,39,11,6,25,28,4,50,18,17,32,39,11], desc: "bloom variation 5" },
-  { slug: "m5", label: "Crash", pattern: [30,6,52,20,19,34,41,13,8,27,30], desc: "crash variation 6" },
-  { slug: "m6", label: "Flow", pattern: [43,15,10,29,32,8,54,22,21,36,43,15,10,29], desc: "flow variation 7" },
-  { slug: "m7", label: "Burst", pattern: [56,24,23,38,45,17,12,31,34,10,56], desc: "burst variation 8" },
-  { slug: "m8", label: "Tremor", pattern: [14,33,36,12,3,26,25,5,47,19,14,33,36,12], desc: "tremor variation 9" },
-  { slug: "m9", label: "Ripple", pattern: [27,7,49,21,16,35,38,14,5,28,27], desc: "ripple variation 10" },
-  { slug: "m10", label: "Flash 10", pattern: [40,16,7,30,29,9,51,23,18,37,40,16,7,30], desc: "flash variation 11" },
-  { slug: "m11", label: "Surge 11", pattern: [53,25,20,4,42,18,9,32,31,11,53], desc: "surge variation 12" },
+  { slug: "anvilwake", label: "Anvil Wake", pattern: [20,31,42,10,9,24,31,38,53,17,20,31,42,10], desc: "heavy forge bed carrying the aftershock" },
+  { slug: "slagspit", label: "Slag Spit", pattern: [33,5,55,19,22,33,44,12,11,26,33], desc: "waste metal snapping loose in sparks" },
+  { slug: "coaldraft", label: "Coal Draft", pattern: [46,14,13,28,35,7,57,21,24,35,46,14,13,28], desc: "darkened firebox pulling air through embers" },
+  { slug: "furnacehinge", label: "Furnace Hinge", pattern: [4,23,26,37,48,16,15,30,37,9,4], desc: "iron door swinging with a deep echo" },
+  { slug: "quenchhiss", label: "Quench Hiss", pattern: [17,32,39,11,6,25,28,4,50,18,17,32,39,11], desc: "heated metal plunging into a dark bath" },
+  { slug: "sootpress", label: "Soot Press", pattern: [30,6,52,20,19,34,41,13,8,27,30], desc: "compressed carbon settling under force" },
+  { slug: "billetdrop", label: "Billet Drop", pattern: [43,15,10,29,32,8,54,22,21,36,43,15,10,29], desc: "forged stock landing on the work surface" },
+  { slug: "temperlock", label: "Temper Lock", pattern: [56,24,23,38,45,17,12,31,34,10,56], desc: "heat-treated steel setting into hardness" },
+  { slug: "chainpull", label: "Chain Pull", pattern: [14,33,36,12,3,26,25,5,47,19,14,33,36,12], desc: "dark links tightening under constant load" },
+  { slug: "rivetshock", label: "Rivet Shock", pattern: [27,7,49,21,16,35,38,14,5,28,27], desc: "sudden impact as a hot rivet seats" },
+  { slug: "smeltflow", label: "Smelt Flow", pattern: [40,16,7,30,29,9,51,23,18,37,40,16,7,30], desc: "molten metal running through the channel" },
+  { slug: "hammerreturn", label: "Hammer Return", pattern: [53,25,20,4,42,18,9,32,31,11,53], desc: "rebound from a full forge hammer stroke" },
 ];
 
 const grades: G[] = [

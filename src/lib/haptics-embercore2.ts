@@ -22,17 +22,17 @@ const themes: T[] = [
 ];
 
 const motifs: M[] = [
-  { slug: "m0", label: "Fade", pattern: [16,31,38,10,5,24,27,38,49,17,16,31,38,10,5,24], desc: "fade variation 1" },
-  { slug: "m1", label: "Pulse", pattern: [29,5,51,19,18,33,40,12,7,26,29,5,51], desc: "pulse variation 2" },
-  { slug: "m2", label: "Wave", pattern: [42,14,9,28,31,7,53,21,20,35,42,14,9,28,31,7], desc: "wave variation 3" },
-  { slug: "m3", label: "Strike", pattern: [55,23,22,37,44,16,11,30,33,9,55,23,22], desc: "strike variation 4" },
-  { slug: "m4", label: "Drift", pattern: [13,32,35,11,57,25,24,4,46,18,13,32,35,11,57,25], desc: "drift variation 5" },
-  { slug: "m5", label: "Echo", pattern: [26,6,48,20,15,34,37,13,4,27,26,6,48], desc: "echo variation 6" },
-  { slug: "m6", label: "Bloom", pattern: [39,15,6,29,28,8,50,22,17,36,39,15,6,29,28,8], desc: "bloom variation 7" },
-  { slug: "m7", label: "Crash", pattern: [52,24,19,38,41,17,8,31,30,10,52,24,19], desc: "crash variation 8" },
-  { slug: "m8", label: "Flow", pattern: [10,33,32,12,54,26,21,5,43,19,10,33,32,12,54,26], desc: "flow variation 9" },
-  { slug: "m9", label: "Burst", pattern: [23,7,45,21,12,35,34,14,56,28,23,7,45], desc: "burst variation 10" },
-  { slug: "m10", label: "Tremor 10", pattern: [36,16,3,30,25,9,47,23,14,37,36,16,3,30,25,9], desc: "tremor variation 11" },
+  { slug: "hearthglow", label: "Hearth Glow", pattern: [16,31,38,10,5,24,27,38,49,17,16,31,38,10,5,24], desc: "steady warmth radiating from the center bed" },
+  { slug: "sparkskip", label: "Spark Skip", pattern: [29,5,51,19,18,33,40,12,7,26,29,5,51], desc: "quick embers leaping between hot points" },
+  { slug: "coalshift", label: "Coal Shift", pattern: [42,14,9,28,31,7,53,21,20,35,42,14,9,28,31,7], desc: "banked coals rolling under fresh air" },
+  { slug: "cinderbreath", label: "Cinder Breath", pattern: [55,23,22,37,44,16,11,30,33,9,55,23,22], desc: "short exhale from a live ember bed" },
+  { slug: "wickflare", label: "Wick Flare", pattern: [13,32,35,11,57,25,24,4,46,18,13,32,35,11,57,25], desc: "sudden flare racing up a thin flame line" },
+  { slug: "smokecurl", label: "Smoke Curl", pattern: [26,6,48,20,15,34,37,13,4,27,26,6,48], desc: "dark smoke bending around the hot core" },
+  { slug: "heatloom", label: "Heat Loom", pattern: [39,15,6,29,28,8,50,22,17,36,39,15,6,29,28,8], desc: "woven ribbons of heat shimmering in layers" },
+  { slug: "emberdrizzle", label: "Ember Drizzle", pattern: [52,24,19,38,41,17,8,31,30,10,52,24,19], desc: "fine sparks falling from a spent flame" },
+  { slug: "kilnbeat", label: "Kiln Beat", pattern: [10,33,32,12,54,26,21,5,43,19,10,33,32,12,54,26], desc: "ceramic heat rhythm pulsing from within" },
+  { slug: "ashblink", label: "Ash Blink", pattern: [23,7,45,21,12,35,34,14,56,28,23,7,45], desc: "dim flare shining through a soft ash cover" },
+  { slug: "corepulse", label: "Core Pulse", pattern: [36,16,3,30,25,9,47,23,14,37,36,16,3,30,25,9], desc: "heartbeat of the hottest ember center" },
 ];
 
 const grades: G[] = [

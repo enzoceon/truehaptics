@@ -24,19 +24,19 @@ const themes: T[] = [
 ];
 
 const motifs: M[] = [
-  { slug: "m0", label: "Burst", pattern: [9,36,31,15,53,29,20,8,42,22,9,36,31], desc: "burst variation 1" },
-  { slug: "m1", label: "Tremor", pattern: [22,10,44,24,11,38,33,17,55,31,22,10,44,24,11,38], desc: "tremor variation 2" },
-  { slug: "m2", label: "Ripple", pattern: [35,19,57,33,24,12,46,26,13,5,35,19,57], desc: "ripple variation 3" },
-  { slug: "m3", label: "Flash", pattern: [48,28,15,7,37,21,4,35,26,14,48,28,15,7,37,21], desc: "flash variation 4" },
-  { slug: "m4", label: "Surge", pattern: [6,37,28,16,50,30,17,9,39,23,6,37,28], desc: "surge variation 5" },
-  { slug: "m5", label: "Glide", pattern: [19,11,41,25,8,4,30,18,52,32,19,11,41,25,8,4], desc: "glide variation 6" },
-  { slug: "m6", label: "Rumble", pattern: [32,20,54,34,21,13,43,27,10,6,32,20,54], desc: "rumble variation 7" },
-  { slug: "m7", label: "Cascade", pattern: [45,29,12,8,34,22,56,36,23,15,45,29,12,8,34,22], desc: "cascade variation 8" },
-  { slug: "m8", label: "Spiral", pattern: [3,38,25,17,47,31,14,10,36,24,3,38,25], desc: "spiral variation 9" },
-  { slug: "m9", label: "Snap", pattern: [16,12,38,26,5,5,27,19,49,33,16,12,38,26,5,5], desc: "snap variation 10" },
-  { slug: "m10", label: "Swell 10", pattern: [29,21,51,35,18,14,40,28,7,7,29,21,51], desc: "swell variation 11" },
-  { slug: "m11", label: "Fade 11", pattern: [42,30,9,9,31,23,53,37,20,16,42,30,9,9,31,23], desc: "fade variation 12" },
-  { slug: "m12", label: "Pulse 12", pattern: [55,4,22,18,44,32,11,11,33,25,55,4,22], desc: "pulse variation 13" },
+  { slug: "colossaltread", label: "Colossal Tread", pattern: [9,36,31,15,53,29,20,8,42,22,9,36,31], desc: "single giant footfall pressing into dusk" },
+  { slug: "duskdescent", label: "Dusk Descent", pattern: [22,10,44,24,11,38,33,17,55,31,22,10,44,24,11,38], desc: "evening weight settling over a titan frame" },
+  { slug: "crownshadow", label: "Crown Shadow", pattern: [35,19,57,33,24,12,46,26,13,5,35,19,57], desc: "high silhouette stretching over the horizon" },
+  { slug: "stoneyawn", label: "Stone Yawn", pattern: [48,28,15,7,37,21,4,35,26,14,48,28,15,7,37,21], desc: "ancient giant shifting after a long stillness" },
+  { slug: "earthweight", label: "Earth Weight", pattern: [6,37,28,16,50,30,17,9,39,23,6,37,28], desc: "massive pressure driving into the ground" },
+  { slug: "giantpulse", label: "Giant Pulse", pattern: [19,11,41,25,8,4,30,18,52,32,19,11,41,25,8,4], desc: "slow life force beating through a vast body" },
+  { slug: "ruinshift", label: "Ruin Shift", pattern: [32,20,54,34,21,13,43,27,10,6,32,20,54], desc: "fallen stone moving under forgotten strength" },
+  { slug: "graveecho", label: "Grave Echo", pattern: [45,29,12,8,34,22,56,36,23,15,45,29,12,8,34,22], desc: "old titan memory rolling back from the dark" },
+  { slug: "monolithlean", label: "Monolith Lean", pattern: [3,38,25,17,47,31,14,10,36,24,3,38,25], desc: "towering form tilting with restrained force" },
+  { slug: "duskroar", label: "Dusk Roar", pattern: [16,12,38,26,5,5,27,19,49,33,16,12,38,26,5,5], desc: "twilight bellow breaking over empty land" },
+  { slug: "horizonstomp", label: "Horizon Stomp", pattern: [29,21,51,35,18,14,40,28,7,7,29,21,51], desc: "far-off impact rolling from edge to edge" },
+  { slug: "titanbreath", label: "Titan Breath", pattern: [42,30,9,9,31,23,53,37,20,16,42,30,9,9,31,23], desc: "deep exhale from something too large to see fully" },
+  { slug: "agesettle", label: "Age Settle", pattern: [55,4,22,18,44,32,11,11,33,25,55,4,22], desc: "weight of centuries lowering into stillness" },
 ];
 
 const grades: G[] = [

@@ -22,20 +22,20 @@ const themes: T[] = [
 ];
 
 const motifs: M[] = [
-  { slug: "m0", label: "Surge", pattern: [27,26,49,5,16,19,38,33,5,12,27], desc: "surge variation 1" },
-  { slug: "m1", label: "Glide", pattern: [40,35,7,14,29,28,51,7,18,21,40,35,7,14], desc: "glide variation 2" },
-  { slug: "m2", label: "Rumble", pattern: [53,9,20,23,42,37,9,16,31,30,53], desc: "rumble variation 3" },
-  { slug: "m3", label: "Cascade", pattern: [11,18,33,32,55,11,22,25,44,4,11,18,33,32], desc: "cascade variation 4" },
-  { slug: "m4", label: "Spiral", pattern: [24,27,46,6,13,20,35,34,57,13,24], desc: "spiral variation 5" },
-  { slug: "m5", label: "Snap", pattern: [37,36,4,15,26,29,48,8,15,22,37,36,4,15], desc: "snap variation 6" },
-  { slug: "m6", label: "Swell", pattern: [50,10,17,24,39,38,6,17,28,31,50], desc: "swell variation 7" },
-  { slug: "m7", label: "Fade", pattern: [8,19,30,33,52,12,19,26,41,5,8,19,30,33], desc: "fade variation 8" },
-  { slug: "m8", label: "Pulse", pattern: [21,28,43,7,10,21,32,35,54,14,21], desc: "pulse variation 9" },
-  { slug: "m9", label: "Wave", pattern: [34,37,56,16,23,30,45,9,12,23,34,37,56,16], desc: "wave variation 10" },
-  { slug: "m10", label: "Strike 10", pattern: [47,11,14,25,36,4,3,18,25,32,47], desc: "strike variation 11" },
-  { slug: "m11", label: "Drift 11", pattern: [5,20,27,34,49,13,16,27,38,6,5,20,27,34], desc: "drift variation 12" },
-  { slug: "m12", label: "Echo 12", pattern: [18,29,40,8,7,22,29,36,51,15,18], desc: "echo variation 13" },
-  { slug: "m13", label: "Bloom 13", pattern: [31,38,53,17,20,31,42,10,9,24,31,38,53,17], desc: "bloom variation 14" },
+  { slug: "stitchglow", label: "Stitch Glow", pattern: [27,26,49,5,16,19,38,33,5,12,27], desc: "small star-stitches lighting up in order" },
+  { slug: "loomshift", label: "Loom Shift", pattern: [40,35,7,14,29,28,51,7,18,21,40,35,7,14], desc: "celestial frame sliding to a new weave" },
+  { slug: "cometthread", label: "Comet Thread", pattern: [53,9,20,23,42,37,9,16,31,30,53], desc: "fast filament dragged by a passing comet" },
+  { slug: "warpdraw", label: "Warp Draw", pattern: [11,18,33,32,55,11,22,25,44,4,11,18,33,32], desc: "long tension lines pulled across the night" },
+  { slug: "weftspark", label: "Weft Spark", pattern: [24,27,46,6,13,20,35,34,57,13,24], desc: "cross-thread flashes joining the pattern" },
+  { slug: "knotpulse", label: "Knot Pulse", pattern: [37,36,4,15,26,29,48,8,15,22,37,36,4,15], desc: "tight bundle of light beating at the center" },
+  { slug: "shuttleflash", label: "Shuttle Flash", pattern: [50,10,17,24,39,38,6,17,28,31,50], desc: "weaving shuttle cutting bright across the field" },
+  { slug: "heddlerattle", label: "Heddle Rattle", pattern: [8,19,30,33,52,12,19,26,41,5,8,19,30,33], desc: "frame teeth separating luminous strands" },
+  { slug: "bobbinspin", label: "Bobbin Spin", pattern: [21,28,43,7,10,21,32,35,54,14,21], desc: "wound thread turning with quiet momentum" },
+  { slug: "tapestryfall", label: "Tapestry Fall", pattern: [34,37,56,16,23,30,45,9,12,23,34,37,56,16], desc: "finished starcloth dropping into full view" },
+  { slug: "selvagehold", label: "Selvage Hold", pattern: [47,11,14,25,36,4,3,18,25,32,47], desc: "firm luminous edge keeping the weave true" },
+  { slug: "starbrocade", label: "Star Brocade", pattern: [5,20,27,34,49,13,16,27,38,6,5,20,27,34], desc: "ornamental pattern layered with bright detail" },
+  { slug: "meteorhemm", label: "Meteor Hem", pattern: [18,29,40,8,7,22,29,36,51,15,18], desc: "falling sparks stitched into the outer border" },
+  { slug: "threadcross", label: "Thread Cross", pattern: [31,38,53,17,20,31,42,10,9,24,31,38,53,17], desc: "two light strands intersecting to lock the design" },
 ];
 
 const grades: G[] = [

@@ -21,16 +21,16 @@ const themes: T[] = [
 ];
 
 const motifs: M[] = [
-  { slug: "m0", label: "Bloom", pattern: [48,11,15,25,37,4,4,18,26,32,48,11,15,25], desc: "bloom variation 1" },
-  { slug: "m1", label: "Crash", pattern: [6,20,28,34,50,13,17,27,39,6,6], desc: "crash variation 2" },
-  { slug: "m2", label: "Flow", pattern: [19,29,41,8,8,22,30,36,52,15,19,29,41,8], desc: "flow variation 3" },
-  { slug: "m3", label: "Burst", pattern: [32,38,54,17,21,31,43,10,10,24,32], desc: "burst variation 4" },
-  { slug: "m4", label: "Tremor", pattern: [45,12,12,26,34,5,56,19,23,33,45,12,12,26], desc: "tremor variation 5" },
-  { slug: "m5", label: "Ripple", pattern: [3,21,25,35,47,14,14,28,36,7,3], desc: "ripple variation 6" },
-  { slug: "m6", label: "Flash", pattern: [16,30,38,9,5,23,27,37,49,16,16,30,38,9], desc: "flash variation 7" },
-  { slug: "m7", label: "Surge", pattern: [29,4,51,18,18,32,40,11,7,25,29], desc: "surge variation 8" },
-  { slug: "m8", label: "Glide", pattern: [42,13,9,27,31,6,53,20,20,34,42,13,9,27], desc: "glide variation 9" },
-  { slug: "m9", label: "Rumble", pattern: [55,22,22,36,44,15,11,29,33,8,55], desc: "rumble variation 10" },
+  { slug: "tridentslice", label: "Trident Slice", pattern: [48,11,15,25,37,4,4,18,26,32,48,11,15,25], desc: "three-pronged cut through dense water" },
+  { slug: "currentparry", label: "Current Parry", pattern: [6,20,28,34,50,13,17,27,39,6,6], desc: "deflecting force with a wall of moving sea" },
+  { slug: "undertowcleave", label: "Undertow Cleave", pattern: [19,29,41,8,8,22,30,36,52,15,19,29,41,8], desc: "low pull that splits the waterline" },
+  { slug: "foamlance", label: "Foam Lance", pattern: [32,38,54,17,21,31,43,10,10,24,32], desc: "sharp spearhead punching through surf" },
+  { slug: "reefguard", label: "Reef Guard", pattern: [45,12,12,26,34,5,56,19,23,33,45,12,12,26], desc: "hard coral defense rising under the strike" },
+  { slug: "brinesnap", label: "Brine Snap", pattern: [3,21,25,35,47,14,14,28,36,7,3], desc: "salty crack of water under sudden tension" },
+  { slug: "keelrush", label: "Keel Rush", pattern: [16,30,38,9,5,23,27,37,49,16,16,30,38,9], desc: "deep hull line charging across the channel" },
+  { slug: "surfshear", label: "Surf Shear", pattern: [29,4,51,18,18,32,40,11,7,25,29], desc: "cresting water sliced clean at the edge" },
+  { slug: "tidehook", label: "Tide Hook", pattern: [42,13,9,27,31,6,53,20,20,34,42,13,9,27], desc: "curved pull catching and redirecting the wave" },
+  { slug: "abysschop", label: "Abyss Chop", pattern: [55,22,22,36,44,15,11,29,33,8,55], desc: "heavy downward blow from the dark below" },
 ];
 
 const grades: G[] = [

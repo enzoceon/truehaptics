@@ -23,14 +23,14 @@ const themes: T[] = [
 ];
 
 const motifs: M[] = [
-  { slug: "m0", label: "Strike", pattern: [32,21,54,35,21,14,43,28,10,7,32,21,54,35,21], desc: "strike variation 1" },
-  { slug: "m1", label: "Drift", pattern: [45,30,12,9,34,23,56,37,23,16,45,30], desc: "drift variation 2" },
-  { slug: "m2", label: "Echo", pattern: [3,4,25,18,47,32,14,11,36,25,3,4,25,18,47], desc: "echo variation 3" },
-  { slug: "m3", label: "Bloom", pattern: [16,13,38,27,5,6,27,20,49,34,16,13], desc: "bloom variation 4" },
-  { slug: "m4", label: "Crash", pattern: [29,22,51,36,18,15,40,29,7,8,29,22,51,36,18], desc: "crash variation 5" },
-  { slug: "m5", label: "Flow", pattern: [42,31,9,10,31,24,53,38,20,17,42,31], desc: "flow variation 6" },
-  { slug: "m6", label: "Burst", pattern: [55,5,22,19,44,33,11,12,33,26,55,5,22,19,44], desc: "burst variation 7" },
-  { slug: "m7", label: "Tremor", pattern: [13,14,35,28,57,7,24,21,46,35,13,14], desc: "tremor variation 8" },
+  { slug: "nullstrike", label: "Null Strike", pattern: [32,21,54,35,21,14,43,28,10,7,32,21,54,35,21], desc: "void impact tearing through silence" },
+  { slug: "darkdrift", label: "Dark Drift", pattern: [45,30,12,9,34,23,56,37,23,16,45,30], desc: "slow movement through starless emptiness" },
+  { slug: "vacuumecho", label: "Vacuum Echo", pattern: [3,4,25,18,47,32,14,11,36,25,3,4,25,18,47], desc: "a return pulse from absolute absence" },
+  { slug: "starlessbloom", label: "Starless Bloom", pattern: [16,13,38,27,5,6,27,20,49,34,16,13], desc: "dark flare opening where light cannot live" },
+  { slug: "rupturering", label: "Rupture Ring", pattern: [29,22,51,36,18,15,40,29,7,8,29,22,51,36,18], desc: "circular fracture spreading through the void" },
+  { slug: "etherflow", label: "Ether Flow", pattern: [42,31,9,10,31,24,53,38,20,17,42,31], desc: "silent current moving across unreal space" },
+  { slug: "abyssburst", label: "Abyss Burst", pattern: [55,5,22,19,44,33,11,12,33,26,55,5,22,19,44], desc: "compressed darkness erupting all at once" },
+  { slug: "staticrift", label: "Static Rift", pattern: [13,14,35,28,57,7,24,21,46,35,13,14], desc: "charged split trembling at the edge of reality" },
 ];
 
 const grades: G[] = [
