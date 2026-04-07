@@ -1363,55 +1363,185 @@ const basePresets: HapticPreset[] = [
   { type: "extra-67", label: "Bonus 67", category: "blueprint_arch_cat", pattern: [22, 21, 27, 16], description: "Bonus pattern #67" },
 ];
 
-export const TARGET_PRESET_COUNT = 90000;
-
 const presetSeed: HapticPreset[] = [...basePresets, ...extendedPresets, ...ultraPresets, ...megaPresets, ...extraordinaryPresets, ...apexPresets, ...emojiExtraPresets, ...colossusPresets, ...boostPresets, ...titanPresets, ...zenithPresets, ...phantomPresets, ...novaPresets, ...vortexPresets, ...eclipsePresets, ...genesisPresets, ...astralPresets, ...celestialPresets, ...infernoPresets, ...mythicalPresets, ...prismPresets, ...omegaPresets, ...apex2Presets, ...horizonPresets, ...nexusPresets, ...tempest2Presets, ...sanctuaryPresets, ...cascadePresets, ...miragePresets, ...obsidianPresets, ...etherealPresets, ...dynamoPresets, ...reveriePresets, ...seraphPresets, ...atlasPresets, ...leviathanPresets, ...chroniclePresets, ...supernovaPresets, ...coliseumPresets, ...mythforgePresets, ...pandemicPresets, ...phantom2Presets, ...titan2Presets, ...nova2Presets, ...omega2Presets, ...genesis2Presets, ...eclipse2Presets, ...astral2Presets, ...serpentPresets, ...krakenDepthsPresets, ...bloodMoonPresets, ...shadowDancePresets, ...thunderForgePresets, ...obsidianEdgePresets, ...phantomStepsPresets, ...magnetarPresets, ...tidalLockPresets, ...plasmaArcPresets, ...venomFangPresets, ...ironPulsePresets, ...frostWeavePresets, ...emberDriftPresets, ...stoneEchoPresets, ...windShardPresets, ...soulFlarePresets, ...voidStepPresets, ...flameCrestPresets, ...iceVeinPresets, ...dustStormPresets, ...coralBloomPresets, ...hawkDivePresets, ...steelWavePresets, ...ghostWirePresets, ...rubyPulsePresets, ...stormAnvilPresets, ...ashFallPresets, ...tideCrushPresets, ...sparkBloomPresets, ...lunarTidePresets, ...caveDripPresets, ...sunForgePresets, ...mistVeilPresets, ...boneRattlePresets, ...echoChamberPresets, ...crystalHumPresets, ...darkPulsePresets, ...cyberneticPresets, ...volcanicFuryPresets, ...deepOceanPresets, ...astroVoyagePresets, ...thunderRealmPresets, ...frostKingdomPresets, ...shadowOpsPresets, ...neonRushPresets, ...terraFormPresets, ...spiritWalkPresets, ...mechWarfarePresets, ...auroraSkyPresets, ...boneForgePresets, ...silkThreadPresets, ...plasmaFieldPresets, ...wildSafariPresets, ...crystalCavePresets, ...voidWalkerPresets, ...emberStormPresets, ...pulseNexusPresets, ...galacticTidePresets, ...runeMagicPresets, ...seismicCorePresets, ...neonCircuitPresets, ...shadowFlamePresets, ...frostBloomPresets, ...titanForgePresets, ...spiritEchoPresets, ...plasmaTidePresets, ...lunarDustPresets, ...thunderHawkPresets, ...coralPulsePresets, ...ironStormPresets, ...mysticGrovePresets, ...solarCrestPresets, ...venomTidePresets, ...crystalForgePresets, ...phantomWavePresets, ...emberClawPresets, ...arcticHowlPresets, ...voidPulsePresets, ...stormBladePresets, ...archipelagoPresets, ...clocktowerPresets, ...wildernessPresets, ...folklorePresets, ...botanicalPresets, ...predatorPresets, ...temporalPresets, ...metropolisPresets, ...mineralPresets, ...symbiosisPresets, ...obsidianRiftPresets, ...thunderPeakPresets, ...coralDeepPresets, ...solarFluxPresets, ...shadowRealmPresets, ...mechCorePresets, ...celestialDawnPresets, ...abyssalVaultPresets, ...prismLightPresets, ...volcanicHeartPresets, ...glacialRiftPresets, ...quantumEchoPresets, ...ironheartPresets, ...stormveilPresets, ...darkforgePresets, ...frostfirePresets, ...moonstonePresets, ...starweave2Presets, ...bloodtidePresets, ...ashwindPresets, ...venomriftPresets, ...spiralcorePresets, ...runeflamePresets, ...crystaldepthPresets, ...phantomedgePresets, ...titanduskPresets, ...oceanbladePresets, ...voidstorm2Presets, ...embercore2Presets, ...skyforge2Presets, ...nightbloomPresets, ...thunderveinPresets];
+
+const CATEGORY_TARGET_MIN = 150;
+const CATEGORY_TARGET_MAX = 200;
+
+const presetCategories = Array.from(new Set(presetSeed.map((preset) => preset.category))) as HapticCategory[];
 
 const toPatternArray = (pattern: number | number[]) => typeof pattern === "number" ? [pattern] : pattern;
 const clampPatternMs = (value: number) => Math.max(1, Math.min(10000, Math.round(value)));
 
-function buildVariantPattern(pattern: number[], variantIndex: number): number[] {
-  const mode = variantIndex % 6;
+const labelLeadWords = [
+  "Aether", "Amber", "Arc", "Ash", "Aurora", "Brine", "Cinder", "Cobalt", "Comet", "Coral",
+  "Crest", "Crown", "Dawn", "Drift", "Echo", "Ember", "Flare", "Flux", "Frost", "Gale",
+  "Glass", "Glow", "Grain", "Halo", "Helix", "Hollow", "Ion", "Jade", "Lumen", "Mist",
+  "Moon", "Nova", "Obsidian", "Orbit", "Pulse", "Quill", "Reef", "Rune", "Shard", "Signal",
+  "Silver", "Spiral", "Storm", "Surge", "Tide", "Velvet", "Void", "Wave"
+];
+
+const labelTailWords = [
+  "Arc", "Bloom", "Break", "Cadence", "Chord", "Coil", "Crest", "Current", "Drift", "Echo",
+  "Fall", "Field", "Flare", "Flow", "Fold", "Glint", "Gleam", "Hum", "Lattice", "Lift",
+  "Loop", "Mark", "Mesh", "Orbit", "Pass", "Phase", "Pulse", "Ribbon", "Ring", "Riser",
+  "Seam", "Shiver", "Signal", "Slice", "Spiral", "Surge", "Sweep", "Thread", "Trace", "Turn",
+  "Undertow", "Vector", "Veil", "Wake", "Wave", "Weave", "Whorl", "Yield"
+];
+
+const descriptionLeadPhrases = [
+  "Layered resonance rolling through",
+  "A pressure line tightening across",
+  "Fine-grain feedback sweeping over",
+  "A staggered pulse threading through",
+  "Weighted tactile energy blooming inside",
+  "A quickened vibration line tracing",
+  "Dense haptic texture settling into",
+  "A bright rhythmic surge carrying",
+  "A deep response contour shaping",
+  "An elastic waveform turning through"
+];
+
+const descriptionTailPhrases = [
+  "with a split-second rebound",
+  "under a clean rolling cadence",
+  "with tight layered spacing",
+  "under a bright directional sweep",
+  "with a soft afterglow",
+  "under a heavier closing thump",
+  "with staggered echo pressure",
+  "under a controlled rise-and-fall",
+  "with a crisp outer edge",
+  "under a long settling finish"
+];
+
+const ignoredLabelWords = new Set([
+  "faint", "whisper", "feather", "light", "soft", "gentle", "mild", "moderate", "medium", "standard",
+  "balanced", "firm", "strong", "heavy", "intense", "powerful", "deep", "massive", "colossal", "extreme",
+  "ultra", "mega", "titan", "supreme", "the", "and", "with", "through", "from", "into", "under", "after",
+  "before", "around", "across", "within", "over", "field", "pulse", "pattern", "intensity"
+]);
+
+const hashString = (value: string): number => {
+  let hash = 2166136261;
+  for (let index = 0; index < value.length; index += 1) {
+    hash ^= value.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+};
+
+const toTitleWord = (value: string) => value.charAt(0).toUpperCase() + value.slice(1).toLowerCase();
+
+const tokenizeWords = (value: string): string[] =>
+  value
+    .split(/[^a-zA-Z0-9]+/)
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .map((part) => (part.toLowerCase() === "ff" ? "Frostfire" : toTitleWord(part)));
+
+const buildWordPool = (category: HapticCategory, seed: HapticPreset): string[] => {
+  const rawWords = [...tokenizeWords(category), ...tokenizeWords(seed.label), ...tokenizeWords(seed.description)];
+  const filteredWords = rawWords.filter((word) => !ignoredLabelWords.has(word.toLowerCase()));
+  return Array.from(new Set(filteredWords.length > 0 ? filteredWords : ["Resonance", "Signal", "Flow"]));
+};
+
+function pickCategoryTarget(category: HapticCategory, count: number): number {
+  if (count >= CATEGORY_TARGET_MIN && count <= CATEGORY_TARGET_MAX) return count;
+  return CATEGORY_TARGET_MIN + (hashString(category) % (CATEGORY_TARGET_MAX - CATEGORY_TARGET_MIN + 1));
+}
+
+function buildVariantPattern(pattern: number[], variantIndex: number, categoryHash: number): number[] {
+  const mode = (variantIndex + categoryHash) % 8;
+  const offset = (categoryHash % 7) + 1;
   switch (mode) {
     case 0:
-      return pattern.map((value, index) => clampPatternMs(value * (index % 2 === 0 ? 1.16 : 0.9) + (variantIndex % 5) * 2));
+      return pattern.map((value, index) => clampPatternMs(value * (index % 2 === 0 ? 1.12 : 0.9) + (variantIndex % 5) * offset));
     case 1:
-      return [...pattern].reverse().map((value, index) => clampPatternMs(value * (index % 2 === 0 ? 0.92 : 1.12)));
+      return [...pattern].reverse().map((value, index) => clampPatternMs(value * (index % 2 === 0 ? 0.94 : 1.08)));
     case 2:
-      return pattern.flatMap((value, index) => index % 2 === 0 ? [clampPatternMs(value * 0.7), clampPatternMs(8 + (variantIndex % 7) * 3)] : [clampPatternMs(value * 1.08)]);
+      return pattern.flatMap((value, index) =>
+        index % 2 === 0
+          ? [clampPatternMs(value * 0.72), clampPatternMs(8 + ((variantIndex + categoryHash) % 7) * 3)]
+          : [clampPatternMs(value * 1.06)]
+      );
     case 3:
-      return pattern.map((value, index) => clampPatternMs(value + (index % 2 === 0 ? 6 + (variantIndex % 4) * 4 : -4 + (variantIndex % 3) * 3)));
+      return pattern.map((value, index) =>
+        clampPatternMs(value + (index % 2 === 0 ? 8 + ((variantIndex + offset) % 4) * 4 : -3 + ((variantIndex + offset) % 3) * 3))
+      );
     case 4:
-      return pattern.flatMap((value, index) => index % 2 === 0 ? [clampPatternMs(value), clampPatternMs(Math.max(6, value * 0.42))] : [clampPatternMs(value * 0.82)]);
+      return pattern.flatMap((value, index) =>
+        index % 2 === 0 ? [clampPatternMs(value), clampPatternMs(Math.max(6, value * 0.42))] : [clampPatternMs(value * 0.84)]
+      );
+    case 5:
+      return pattern.map((value, index) =>
+        clampPatternMs(value * (index % 2 === 0 ? 1.02 + ((variantIndex + offset) % 5) * 0.05 : 0.83 + ((categoryHash + index) % 4) * 0.05))
+      );
+    case 6:
+      return pattern.map((value, index) => {
+        const neighbor = pattern[(index + 1) % pattern.length] ?? value;
+        return clampPatternMs(((value + neighbor) / 2) * (index % 2 === 0 ? 1.08 : 0.92));
+      });
     default:
-      return pattern.map((value, index) => clampPatternMs(value * (index % 2 === 0 ? 1.03 + (variantIndex % 5) * 0.04 : 0.85 + (variantIndex % 4) * 0.05)));
+      return pattern.map((value, index) => clampPatternMs(value + (index % 2 === 0 ? 10 + (categoryHash % 6) : -2 + (variantIndex % 6))));
   }
 }
 
-function normalizePresetCount(source: HapticPreset[], target: number): HapticPreset[] {
-  if (source.length >= target) return source.slice(0, target);
+function buildVariantLabel(category: HapticCategory, seed: HapticPreset, variantIndex: number): string {
+  const categoryHash = hashString(category);
+  const pool = buildWordPool(category, seed);
+  const lead = labelLeadWords[(categoryHash + variantIndex) % labelLeadWords.length];
+  const anchor = pool[(categoryHash + variantIndex * 3) % pool.length] ?? "Signal";
+  const tail = labelTailWords[(categoryHash + variantIndex * 5) % labelTailWords.length];
+  return `${lead} ${anchor} ${tail}`;
+}
 
-  const variantLabels = ["Boost", "Reverse", "Stutter", "Pulse", "Echo", "Surge"];
+function buildVariantDescription(category: HapticCategory, seed: HapticPreset, variantIndex: number): string {
+  const pool = buildWordPool(category, seed);
+  const categoryPhrase = tokenizeWords(category).join(" ").toLowerCase() || "haptic field";
+  const anchor = (pool[(variantIndex * 2) % pool.length] ?? "signal").toLowerCase();
+  const lead = descriptionLeadPhrases[variantIndex % descriptionLeadPhrases.length];
+  const tail = descriptionTailPhrases[(variantIndex + hashString(category)) % descriptionTailPhrases.length];
+  return `${lead} ${anchor} across the ${categoryPhrase} ${tail}.`;
+}
+
+function trimCategoryPresets(category: HapticCategory, source: HapticPreset[], target: number): HapticPreset[] {
+  return [...source]
+    .sort((left, right) => hashString(`${category}:${left.type}`) - hashString(`${category}:${right.type}`))
+    .slice(0, target);
+}
+
+function expandCategoryPresets(category: HapticCategory, source: HapticPreset[], target: number): HapticPreset[] {
+  if (source.length === 0) return [];
+
   const result = [...source];
+  const categoryHash = hashString(category);
   const seenTypes = new Set(result.map((preset) => preset.type));
+  const seenLabels = new Set(result.map((preset) => preset.label));
   let variantIndex = 0;
 
   while (result.length < target) {
-    const seed = source[variantIndex % source.length];
-    const pass = Math.floor(variantIndex / source.length) + 1;
-    const mode = variantIndex % variantLabels.length;
-    const nextPattern = buildVariantPattern(toPatternArray(seed.pattern), variantIndex + pass);
-    const nextType = `${seed.type}--v${pass}-${mode}`;
+    const seed = source[(variantIndex + categoryHash) % source.length];
+    let labelAttempt = 0;
+    let nextLabel = buildVariantLabel(category, seed, variantIndex);
 
+    while (seenLabels.has(nextLabel) && labelAttempt < labelLeadWords.length * labelTailWords.length) {
+      labelAttempt += 1;
+      nextLabel = buildVariantLabel(category, seed, variantIndex + labelAttempt);
+    }
+
+    const nextType = `${seed.type}--balanced-${result.length + 1}`;
     if (!seenTypes.has(nextType)) {
+      const nextPattern = buildVariantPattern(toPatternArray(seed.pattern), variantIndex + labelAttempt, categoryHash);
       result.push({
         ...seed,
         type: nextType,
-        label: `${seed.label} ${variantLabels[mode]} ${pass}`,
+        label: nextLabel,
         pattern: nextPattern.length === 1 ? nextPattern[0] : nextPattern,
-        description: `${seed.description} • ${variantLabels[mode].toLowerCase()} variant ${pass}`,
+        description: buildVariantDescription(category, seed, variantIndex + labelAttempt),
       });
       seenTypes.add(nextType);
+      seenLabels.add(nextLabel);
     }
 
     variantIndex += 1;
@@ -1420,7 +1550,29 @@ function normalizePresetCount(source: HapticPreset[], target: number): HapticPre
   return result;
 }
 
-const presets: HapticPreset[] = normalizePresetCount(presetSeed, TARGET_PRESET_COUNT);
+function balanceCategoryPresets(category: HapticCategory, source: HapticPreset[]): HapticPreset[] {
+  const target = pickCategoryTarget(category, source.length);
+  if (source.length > target) return trimCategoryPresets(category, source, target);
+  if (source.length < target) return expandCategoryPresets(category, source, target);
+  return source.slice();
+}
+
+const presetSourceByCategory = new Map<HapticCategory, HapticPreset[]>();
+
+presetSeed.forEach((preset) => {
+  const current = presetSourceByCategory.get(preset.category) ?? [];
+  current.push(preset);
+  presetSourceByCategory.set(preset.category, current);
+});
+
+const presetCategoryMap = new Map<HapticCategory, HapticPreset[]>(
+  presetCategories.map((category) => [category, balanceCategoryPresets(category, presetSourceByCategory.get(category) ?? [])])
+);
+
+const presets: HapticPreset[] = presetCategories.flatMap((category) => presetCategoryMap.get(category) ?? []);
+
+export const LIBRARY_PRESET_COUNT = presets.length;
+export const LIBRARY_CATEGORY_COUNT = presetCategories.length;
 
 // Build lookup maps
 const presetMap = new Map<string, HapticPreset>();
@@ -1487,85 +1639,11 @@ export function getAllPresets(): HapticPreset[] {
 }
 
 export function getPresetsByCategory(category: HapticCategory): HapticPreset[] {
-  return presets.filter(p => p.category === category);
+  return presetCategoryMap.get(category) ?? [];
 }
 
 export function getAllCategories(): HapticCategory[] {
-  return [
-    "basic", "ui", "alerts", "gestures", "rhythms", "effects", "music", "games",
-    "communication", "nature", "mechanical", "navigation", "songs", "cinematic",
-    "retro", "wellness", "sports", "dance", "weather", "emoji", "sci_fi", "horror",
-    "biometric", "productivity", "transport", "space", "festival", "mythic",
-    "odyssey", "apocalypse", "symphony", "warfare", "dimension",
-    "aurora", "crystal", "ocean_deep", "volcanic", "quantum", "tribal", "arctic", "jungle",
-    "steampunk", "underwater", "cyberpunk", "desert",
-    "gravity", "elemental", "clockwork", "primal",
-    "samurai", "alchemy", "noir", "carnival",
-    "ancient", "dream", "forge", "tempest",
-    "neon", "tectonic", "orchestral", "martial",
-    "ritual", "solar", "lunar", "zen", "gothic", "viking",
-    "pixel", "synthwave", "monsoon", "avalanche", "nebula_core", "cosmos",
-    "hologram", "meridian", "chrome", "ember", "silk", "dragon",
-    "pirate", "typhoon", "cipher", "wraith", "origami", "magnet",
-    "safari_wild", "spectrum_vis", "matrix_dig", "blueprint",
-    "voltage", "velocity", "aurora_wave",
-    "mercury", "glacier", "labyrinth",
-    "kinetic", "fractal",
-    "textile", "sonar", "calligraphy",
-    "mosaic", "pendulum",
-    "storm_surge", "hurricane", "tornado_fury", "blizzard_core", "hailstorm",
-    "temple", "shrine", "monastery", "chapel", "sanctuary_core",
-    "waterfall", "rapids", "stream_flow", "delta_water", "fjord",
-    "illusion", "shimmer_vis", "haze_atmo", "phantom_heat", "fata_morgana",
-    "basalt", "pumice", "geothermal", "lava_rock", "obsidian_glass",
-    "specter", "apparition", "ectoplasm", "poltergeist", "wraith_light",
-    "tesla_coil", "alternator", "turbine", "piston_mech", "flywheel",
-    "lucid_dream", "nightmare_realm", "sleepwalk", "hypnosis", "trance_state",
-    "angelic", "cherubim", "archangel", "halo_glow", "divine_force",
-    "cartography", "topology", "meridian_map", "latitude_zone", "longitude_zone",
-    "abyssal", "kraken", "deep_trench", "coral_reef", "bioluminescent",
-    "medieval_siege", "roman_arena", "pyramid_build", "silk_road", "viking_saga",
-    "black_hole", "pulsar", "solar_flare", "asteroid_belt", "warp_drive",
-    "gladiator_pit", "chariot_arena", "legion_march", "arena_beast", "coliseum_crowd",
-    "enchantment", "golem", "phoenix_rise", "shadow_realm", "arcane_rift",
-    "contagion", "quarantine_zone", "mutation", "outbreak", "antidote",
-    "vapor_trail", "quicksilver", "antimatter", "singularity", "wormhole", "dark_matter",
-    "thundergod", "earthshaker", "skyforge", "ironclad", "stormcaller", "frostbite",
-    "starweaver", "moonrise", "sunburst", "dawnbreak", "twilight_zone", "cosmic_dust",
-    "ragnarok", "olympus", "shogun", "atlantis", "pharaoh",
-    "banshee", "chimera", "oracle_vis", "valkyrie", "minotaur",
-    "sphinx_riddle", "poseidon", "hydra", "griffin", "cerberus",
-    "medusa", "titan_fall", "wyrm", "djinn", "fenrir",
-    "serpent", "kraken_depths", "blood_moon", "shadow_dance",
-    "thunder_forge", "obsidian_edge", "phantom_steps",
-    "magnetar", "tidal_lock", "plasma_arc", "venom_fang", "iron_pulse",
-    "frost_weave", "ember_drift", "stone_echo", "wind_shard", "soul_flare",
-    "void_step", "flame_crest", "ice_vein", "dust_storm", "coral_bloom",
-    "hawk_dive", "steel_wave", "ghost_wire", "ruby_pulse", "storm_anvil",
-    "ash_fall", "tide_crush", "spark_bloom", "lunar_tide", "cave_drip",
-    "sun_forge", "mist_veil", "bone_rattle", "echo_chamber", "crystal_hum", "dark_pulse",
-    "cybernetic", "volcanic_fury", "deep_ocean", "astro_voyage", "thunder_realm",
-    "frost_kingdom", "shadow_ops", "neon_rush", "terra_form", "spirit_walk",
-    "mech_warfare", "aurora_sky", "bone_forge", "silk_thread", "plasma_field",
-    "wild_safari", "crystal_cave", "void_walker", "ember_storm", "pulse_nexus",
-    "galactic_tide", "rune_magic", "seismic_core", "neon_circuit", "shadow_flame",
-    "frost_bloom", "titan_forge", "spirit_echo", "plasma_tide", "lunar_dust",
-    "thunder_hawk", "coral_pulse", "iron_storm", "mystic_grove", "solar_crest",
-    "venom_tide", "crystal_forge", "phantom_wave", "ember_claw", "arctic_howl",
-    "void_pulse", "storm_blade",
-    "atoll", "islet", "tropic_shore", "sea_cave", "mangrove_coast",
-    "horology", "sundial", "carillon", "chronograph",
-    "tundra_wild", "savanna_wild", "rainforest", "alpine_meadow", "wetland", "steppe",
-    "fairy_tale", "legend", "fable", "parable", "epic_tale", "myth_origin",
-    "orchid", "bamboo", "fern", "cactus", "vine_climb",
-    "raptor_bird", "big_cat", "apex_shark", "wolf_pack", "viper_strike", "raptor_dino",
-    "warp_time", "paradox", "epoch", "moment",
-    "subway", "skyscraper", "neon_city", "harbor", "bazaar", "rooftop",
-    "gemstone", "alloy", "ite_mineral", "ore_vein",
-    "symbiont", "parasite", "mycorrhiza", "pollinator", "ecosystem",
-    "abyss_vault", "abyss_chamber", "abyss_well", "abyss_crypt", "abyss_tunnel", "abyss_hollow", "dawn_aurora", "dawn_horizon", "dawn_starfade", "dawn_dew", "dawn_mist", "dawn_chorus", "dawn_warmth", "dawn_frost_melt", "dawn_cloud", "coral_lagoon", "coral_atoll", "coral_trench", "coral_polyp", "coral_shoal", "coral_kelp", "coral_anemone", "coral_barnacle", "coral_urchin", "glacial_crevasse_rift", "glacial_serac", "glacial_moraine", "glacial_erratic", "glacial_cirque", "glacial_drumlin", "glacial_esker", "glacial_kettle", "mech_piston", "mech_turbine", "mech_hydraulic", "mech_gear_train", "mech_crankshaft", "mech_flywheel_core", "mech_cam", "mech_spring", "obsidian_rift", "obsidian_chasm", "obsidian_shard", "obsidian_mirror", "obsidian_pillar", "obsidian_vein", "obsidian_throne", "prism_red", "prism_orange", "prism_yellow", "prism_green_beam", "prism_blue_beam", "prism_indigo", "prism_violet", "prism_uv", "quantum_entangle", "quantum_superpos", "quantum_tunnel_fx", "quantum_decohere", "quantum_spin", "quantum_foam", "quantum_leap_fx", "shadow_void_realm", "shadow_penumbra", "shadow_umbra", "shadow_silhouette", "shadow_eclipse_realm", "shadow_twilight", "shadow_gloom", "solar_corona_fx", "solar_prominence", "solar_spot", "solar_granule", "solar_filament", "solar_spicule", "thunder_summit", "thunder_ridge", "thunder_gorge", "thunder_spire", "thunder_cliff", "thunder_basin", "thunder_crag", "thunder_mesa", "volcanic_magma_core", "volcanic_caldera", "volcanic_vent", "volcanic_tephra", "volcanic_lahar", "volcanic_fumarole", "volcanic_obsidian_flow",
-    "iron_anvil", "iron_chain", "iron_helm", "iron_shield", "iron_gate", "iron_crown", "iron_bell", "iron_cage", "iron_rail", "iron_bolt", "storm_gale", "storm_squall", "storm_cyclone", "storm_downdraft", "storm_updraft", "storm_front", "storm_cell", "storm_eye", "storm_tail", "dark_crucible", "dark_bellows", "dark_quench", "dark_slag", "dark_tongs", "dark_mold", "dark_temper", "dark_weld", "ff_blaze", "ff_glacier_burn", "ff_permafrost", "ff_magma_ice", "ff_cinder_snow", "ff_boreal_flame", "ff_ice_ember", "ff_thaw_spark", "ff_frozen_torch", "ff_steam_crystal", "ff_aurora_flame", "moon_crescent", "moon_gibbous", "moon_eclipse_dark", "moon_halo", "moon_phase", "moon_crater", "moon_mare", "moon_regolith", "moon_earthshine", "moon_perigee", "star_loom", "star_thread", "star_tapestry", "star_knot", "star_shuttle", "star_warp_beam", "star_bobbin", "star_heddle", "star_selvage", "blood_surge", "blood_moon_rise", "blood_current", "blood_vessel", "blood_iron_hemo", "blood_plasma", "blood_oath", "blood_ruby", "ash_drift_wind", "ash_plume", "ash_settle", "ash_swirl", "ash_cloud", "ash_rain", "ash_blanket", "ash_ember_wind", "ash_grit", "ash_haze", "ash_fallout", "venom_fissure", "venom_pool", "venom_drip", "venom_mist", "venom_sting", "venom_coil", "venom_spit", "venom_gland", "venom_barb", "venom_antidote", "spiral_helix", "spiral_fibonacci", "spiral_galaxy_arm", "spiral_whirlpool", "spiral_nautilus", "spiral_tornado", "spiral_spring", "spiral_vine", "spiral_dna", "rune_fire_glyph", "rune_ember_mark", "rune_blaze_seal", "rune_ash_script", "rune_spark_word", "rune_cinder_line", "rune_flame_bind", "rune_heat_ward", "crys_geode", "crys_vug", "crys_druse", "crys_phantom", "crys_scepter", "crys_twin", "crys_cluster", "crys_needle", "crys_plate", "crys_window", "phan_blade", "phan_mirror", "phan_echo_edge", "phan_fade", "phan_flicker", "phan_trace", "phan_wisp", "phan_veil", "phan_shard", "titan_dusk_set", "titan_shadow_walk", "titan_roar", "titan_grip", "titan_step", "titan_slumber", "titan_wake", "titan_crown_peak", "titan_bone", "titan_blood_flow", "titan_armor", "ocean_sword", "ocean_trident_deep", "ocean_whip", "ocean_spear", "ocean_shield_deep", "ocean_hammer", "ocean_axe", "ocean_dagger", "void_thunder", "void_lightning", "void_rain", "void_hail", "void_wind", "void_frost", "void_mist", "void_surge", "void_crack", "void_bloom", "ember_heart", "ember_spark_core", "ember_ash_core", "ember_coal", "ember_flame_core", "ember_smoke_core", "ember_cinder_core", "ember_warmth", "ember_glow_core", "sky_anvil", "sky_hammer_forge", "sky_bellows", "sky_crucible", "sky_quench_forge", "sky_spark", "sky_mold", "sky_polish", "sky_edge", "sky_temper_forge", "sky_weld", "night_jasmine", "night_cereus", "night_lily", "night_orchid", "night_primrose", "night_dahlia", "night_lotus", "night_magnolia", "night_wisteria", "night_peony", "thunder_nerve", "thunder_artery", "thunder_capillary", "thunder_node", "thunder_pulse_vein", "thunder_branch", "thunder_root", "thunder_crown_vein",
-  ];
+  return presetCategories;
 }
 
 export function getCategoryLabel(cat: HapticCategory): string {
