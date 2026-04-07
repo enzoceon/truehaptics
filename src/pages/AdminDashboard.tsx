@@ -15,7 +15,7 @@ import { useAdmin } from "@/hooks/useAdmin";
 import { supabase } from "@/integrations/supabase/client";
 import { useCustomPresets, type CustomCategoryData } from "@/hooks/useCustomPresets";
 import { toast } from "sonner";
-import { getAllCategories, getAllPresets, getCategoryLabel, trigger as haptic, triggerCustom, stopVibration, type HapticCategory } from "@/lib/haptics";
+import { LIBRARY_PRESET_COUNT, getAllCategories, getAllPresets, getCategoryLabel, trigger as haptic, triggerCustom, stopVibration, type HapticCategory } from "@/lib/haptics";
 import AdminPresets from "@/components/AdminPresets";
 
 type Tab = "overview" | "admins" | "ai" | "presets" | "library";
@@ -216,7 +216,7 @@ function OverviewTab({ user }: { user: { email?: string } }) {
           { icon: Shield, label: "Role", value: "Admin", gradient: "gradient-primary" },
           { icon: Users, label: "Account", value: user.email?.split("@")[0] || "—", gradient: "gradient-accent" },
           { icon: Bot, label: "AI Status", value: "Active", gradient: "gradient-success" },
-          { icon: Activity, label: "Presets", value: "90,000", gradient: "gradient-warning" },
+          { icon: Activity, label: "Presets", value: LIBRARY_PRESET_COUNT.toLocaleString(), gradient: "gradient-warning" },
         ].map((card, i) => (
           <motion.div
             key={i}

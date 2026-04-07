@@ -2,6 +2,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
 import { ChevronDown, HelpCircle } from "lucide-react";
 import { useHaptics } from "@/hooks/useHaptics";
+import { LIBRARY_PRESET_COUNT } from "@/lib/haptics";
 
 const faqs = [
   {
@@ -18,7 +19,7 @@ const faqs = [
   },
   {
     q: "How many presets are available now?",
-    a: "The library now ships with exactly 90,000 presets across built-in and custom-editable categories, covering short UI taps through long cinematic patterns.",
+    a: `The library now ships with ${LIBRARY_PRESET_COUNT.toLocaleString()} presets across built-in and custom-editable categories, covering short UI taps through long cinematic patterns.`,
   },
   {
     q: "What is the best way to trigger haptics in React?",
