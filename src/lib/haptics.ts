@@ -1727,7 +1727,7 @@ export function isMobileDevice(): boolean {
 
 export function trigger(type: string = "light"): boolean {
   if (!isHapticsSupported()) return false;
-  const preset = presetMap.get(type);
+  const preset = getPresetMap().get(type);
   if (!preset) return false;
   try {
     return navigator.vibrate(preset.pattern);
@@ -1752,7 +1752,7 @@ export function stopVibration(): void {
 }
 
 export function getPatternDuration(type: string): number {
-  const preset = presetMap.get(type);
+  const preset = getPresetMap().get(type);
   if (!preset) return 0;
   const p = preset.pattern;
   if (typeof p === "number") return p;
@@ -1760,26 +1760,26 @@ export function getPatternDuration(type: string): number {
 }
 
 export function getPattern(type: string): number | number[] {
-  const preset = presetMap.get(type);
+  const preset = getPresetMap().get(type);
   return preset ? preset.pattern : 0;
 }
 
 export function getPatternArray(type: string): number[] {
-  const preset = presetMap.get(type);
+  const preset = getPresetMap().get(type);
   if (!preset) return [0];
   return typeof preset.pattern === "number" ? [preset.pattern] : preset.pattern;
 }
 
 export function getAllPresets(): HapticPreset[] {
-  return presets;
+  return getPresetsArray();
 }
 
 export function getPresetsByCategory(category: HapticCategory): HapticPreset[] {
-  return presetCategoryMap.get(category) ?? [];
+  return getPresetCategoryMap().get(category) ?? [];
 }
 
 export function getAllCategories(): HapticCategory[] {
-  return presetCategories;
+  return getPresetCategories();
 }
 
 export function getCategoryLabel(cat: HapticCategory): string {
@@ -2482,7 +2482,7 @@ iron_anvil: "Iron Anvil",
 }
 
 export function getPatternCode(type: string): string {
-  const preset = presetMap.get(type);
+  const preset = getPresetMap().get(type);
   if (!preset) return "";
   const p = preset.pattern;
   if (typeof p === "number") return `navigator.vibrate(${p})`;
@@ -2490,7 +2490,7 @@ export function getPatternCode(type: string): string {
 }
 
 export function getAllPatternTypes(): string[] {
-  return presets.map(p => p.type);
+  return getPresetsArray().map(p => p.type);
 }
 
 const webHaptics = { trigger, triggerCustom, stopVibration, isHapticsSupported, isMobileDevice, getPattern, getAllPatternTypes, getPatternDuration, getAllPresets, getPresetsByCategory, getAllCategories, getCategoryLabel, getPatternCode, getPatternArray };
