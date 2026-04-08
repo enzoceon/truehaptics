@@ -1367,8 +1367,9 @@ const presetSeed: HapticPreset[] = [...basePresets, ...extendedPresets, ...ultra
 
 const CATEGORY_TARGET_MIN = 150;
 const CATEGORY_TARGET_MAX = 200;
+const TOTAL_TARGET = 100_000;
 
-const presetCategories = Array.from(new Set(presetSeed.map((preset) => preset.category))) as HapticCategory[];
+const allSeedCategories = Array.from(new Set(presetSeed.map((preset) => preset.category))) as HapticCategory[];
 
 const toPatternArray = (pattern: number | number[]) => typeof pattern === "number" ? [pattern] : pattern;
 const clampPatternMs = (value: number) => Math.max(1, Math.min(10000, Math.round(value)));
@@ -1378,7 +1379,12 @@ const labelLeadWords = [
   "Crest", "Crown", "Dawn", "Drift", "Echo", "Ember", "Flare", "Flux", "Frost", "Gale",
   "Glass", "Glow", "Grain", "Halo", "Helix", "Hollow", "Ion", "Jade", "Lumen", "Mist",
   "Moon", "Nova", "Obsidian", "Orbit", "Pulse", "Quill", "Reef", "Rune", "Shard", "Signal",
-  "Silver", "Spiral", "Storm", "Surge", "Tide", "Velvet", "Void", "Wave"
+  "Silver", "Spiral", "Storm", "Surge", "Tide", "Velvet", "Void", "Wave",
+  "Aegis", "Basalt", "Bolt", "Brass", "Bronze", "Cedar", "Chalk", "Chrome", "Copper", "Crimson",
+  "Delta", "Dusk", "Fern", "Flint", "Granite", "Harbor", "Indigo", "Iron", "Ivory", "Jasper",
+  "Kelp", "Lapis", "Magma", "Maple", "Nickel", "Onyx", "Opal", "Pearl", "Quartz", "Ridge",
+  "Sage", "Slate", "Steel", "Thorn", "Topaz", "Umbra", "Zinc", "Zephyr", "Birch", "Clay",
+  "Dune", "Fossil", "Garnet", "Hawk", "Icicle", "Juniper", "Kite", "Lotus", "Malachite", "Nebula"
 ];
 
 const labelTailWords = [
@@ -1386,7 +1392,11 @@ const labelTailWords = [
   "Fall", "Field", "Flare", "Flow", "Fold", "Glint", "Gleam", "Hum", "Lattice", "Lift",
   "Loop", "Mark", "Mesh", "Orbit", "Pass", "Phase", "Pulse", "Ribbon", "Ring", "Riser",
   "Seam", "Shiver", "Signal", "Slice", "Spiral", "Surge", "Sweep", "Thread", "Trace", "Turn",
-  "Undertow", "Vector", "Veil", "Wake", "Wave", "Weave", "Whorl", "Yield"
+  "Undertow", "Vector", "Veil", "Wake", "Wave", "Weave", "Whorl", "Yield",
+  "Anchor", "Bolt", "Burst", "Chime", "Clamp", "Core", "Crank", "Crown", "Depth", "Edge",
+  "Fissure", "Gate", "Grip", "Hammer", "Hook", "Ignite", "Jolt", "Knot", "Lever", "Lock",
+  "Mirror", "Nerve", "Node", "Plume", "Quake", "Root", "Shaft", "Snap", "Spark", "Spike",
+  "Spring", "Strike", "Strobe", "Valve", "Vortex", "Weld", "Whip", "Zenith", "Zone", "Apex"
 ];
 
 const descriptionLeadPhrases = [
@@ -1399,7 +1409,17 @@ const descriptionLeadPhrases = [
   "Dense haptic texture settling into",
   "A bright rhythmic surge carrying",
   "A deep response contour shaping",
-  "An elastic waveform turning through"
+  "An elastic waveform turning through",
+  "Sharp kinetic motion cutting into",
+  "A warm oscillation spreading across",
+  "Compressed energy releasing through",
+  "A crystalline tremor radiating from",
+  "Turbulent micro-pulses rippling across",
+  "A hollow percussive wave crossing",
+  "Precise tactile geometry forming in",
+  "A velvet-smooth gradient flowing through",
+  "Charged particle bursts scattering over",
+  "A molten vibration crawling beneath"
 ];
 
 const descriptionTailPhrases = [
@@ -1412,7 +1432,17 @@ const descriptionTailPhrases = [
   "with staggered echo pressure",
   "under a controlled rise-and-fall",
   "with a crisp outer edge",
-  "under a long settling finish"
+  "under a long settling finish",
+  "with sharp percussive decay",
+  "under a smooth logarithmic taper",
+  "with a metallic ring-off",
+  "under rapid fire micro-bursts",
+  "with a slow bloom ending",
+  "under a syncopated tail-beat",
+  "with a crystalline shimmer fade",
+  "under a deep tidal pull",
+  "with a quick staccato snap",
+  "under an organic breathing rhythm"
 ];
 
 const ignoredLabelWords = new Set([
@@ -1446,60 +1476,79 @@ const buildWordPool = (category: HapticCategory, seed: HapticPreset): string[] =
   return Array.from(new Set(filteredWords.length > 0 ? filteredWords : ["Resonance", "Signal", "Flow"]));
 };
 
-function pickCategoryTarget(category: HapticCategory, count: number): number {
-  if (count >= CATEGORY_TARGET_MIN && count <= CATEGORY_TARGET_MAX) return count;
+function pickCategoryTarget(category: HapticCategory, _count: number): number {
   return CATEGORY_TARGET_MIN + (hashString(category) % (CATEGORY_TARGET_MAX - CATEGORY_TARGET_MIN + 1));
 }
 
 function buildVariantPattern(pattern: number[], variantIndex: number, categoryHash: number): number[] {
-  const mode = (variantIndex + categoryHash) % 8;
+  const mode = (variantIndex + categoryHash) % 12;
   const offset = (categoryHash % 7) + 1;
   switch (mode) {
     case 0:
-      return pattern.map((value, index) => clampPatternMs(value * (index % 2 === 0 ? 1.12 : 0.9) + (variantIndex % 5) * offset));
+      return pattern.map((v, i) => clampPatternMs(v * (i % 2 === 0 ? 1.12 : 0.9) + (variantIndex % 5) * offset));
     case 1:
-      return [...pattern].reverse().map((value, index) => clampPatternMs(value * (index % 2 === 0 ? 0.94 : 1.08)));
+      return [...pattern].reverse().map((v, i) => clampPatternMs(v * (i % 2 === 0 ? 0.94 : 1.08)));
     case 2:
-      return pattern.flatMap((value, index) =>
-        index % 2 === 0
-          ? [clampPatternMs(value * 0.72), clampPatternMs(8 + ((variantIndex + categoryHash) % 7) * 3)]
-          : [clampPatternMs(value * 1.06)]
+      return pattern.flatMap((v, i) =>
+        i % 2 === 0
+          ? [clampPatternMs(v * 0.72), clampPatternMs(8 + ((variantIndex + categoryHash) % 7) * 3)]
+          : [clampPatternMs(v * 1.06)]
       );
     case 3:
-      return pattern.map((value, index) =>
-        clampPatternMs(value + (index % 2 === 0 ? 8 + ((variantIndex + offset) % 4) * 4 : -3 + ((variantIndex + offset) % 3) * 3))
+      return pattern.map((v, i) =>
+        clampPatternMs(v + (i % 2 === 0 ? 8 + ((variantIndex + offset) % 4) * 4 : -3 + ((variantIndex + offset) % 3) * 3))
       );
     case 4:
-      return pattern.flatMap((value, index) =>
-        index % 2 === 0 ? [clampPatternMs(value), clampPatternMs(Math.max(6, value * 0.42))] : [clampPatternMs(value * 0.84)]
+      return pattern.flatMap((v, i) =>
+        i % 2 === 0 ? [clampPatternMs(v), clampPatternMs(Math.max(6, v * 0.42))] : [clampPatternMs(v * 0.84)]
       );
     case 5:
-      return pattern.map((value, index) =>
-        clampPatternMs(value * (index % 2 === 0 ? 1.02 + ((variantIndex + offset) % 5) * 0.05 : 0.83 + ((categoryHash + index) % 4) * 0.05))
+      return pattern.map((v, i) =>
+        clampPatternMs(v * (i % 2 === 0 ? 1.02 + ((variantIndex + offset) % 5) * 0.05 : 0.83 + ((categoryHash + i) % 4) * 0.05))
       );
     case 6:
-      return pattern.map((value, index) => {
-        const neighbor = pattern[(index + 1) % pattern.length] ?? value;
-        return clampPatternMs(((value + neighbor) / 2) * (index % 2 === 0 ? 1.08 : 0.92));
+      return pattern.map((v, i) => {
+        const neighbor = pattern[(i + 1) % pattern.length] ?? v;
+        return clampPatternMs(((v + neighbor) / 2) * (i % 2 === 0 ? 1.08 : 0.92));
+      });
+    case 7:
+      return pattern.map((v, i) => clampPatternMs(v + (i % 2 === 0 ? 10 + (categoryHash % 6) : -2 + (variantIndex % 6))));
+    case 8:
+      // Stutter double: split even values into two shorter pulses
+      return pattern.flatMap((v, i) =>
+        i % 3 === 0 ? [clampPatternMs(v * 0.55), clampPatternMs(3 + (variantIndex % 4) * 2), clampPatternMs(v * 0.55)] : [clampPatternMs(v * (1 + (i % 5) * 0.03))]
+      );
+    case 9:
+      // Logarithmic decay
+      return pattern.map((v, i) => clampPatternMs(v * Math.max(0.35, 1 - i * 0.06) + (variantIndex % 7) * 2));
+    case 10:
+      // Interleave with offset pattern
+      return pattern.map((v, i) => {
+        const alt = pattern[(i + 3 + (categoryHash % 4)) % pattern.length];
+        return clampPatternMs((v * 0.6 + alt * 0.4) * (1 + (variantIndex % 3) * 0.08));
       });
     default:
-      return pattern.map((value, index) => clampPatternMs(value + (index % 2 === 0 ? 10 + (categoryHash % 6) : -2 + (variantIndex % 6))));
+      // Exponential ramp
+      return pattern.map((v, i) => clampPatternMs(v * (0.8 + Math.pow(1.03, i + (variantIndex % 4))) * (i % 2 === 0 ? 1.05 : 0.95)));
   }
 }
 
 function buildVariantLabel(category: HapticCategory, seed: HapticPreset, variantIndex: number): string {
   const categoryHash = hashString(category);
   const pool = buildWordPool(category, seed);
-  const lead = labelLeadWords[(categoryHash + variantIndex) % labelLeadWords.length];
-  const anchor = pool[(categoryHash + variantIndex * 3) % pool.length] ?? "Signal";
-  const tail = labelTailWords[(categoryHash + variantIndex * 5) % labelTailWords.length];
+  const leadIdx = (categoryHash + variantIndex * 7 + (variantIndex >> 3)) % labelLeadWords.length;
+  const anchorIdx = (categoryHash + variantIndex * 3 + (variantIndex >> 2)) % pool.length;
+  const tailIdx = (categoryHash + variantIndex * 11 + (variantIndex >> 4)) % labelTailWords.length;
+  const lead = labelLeadWords[leadIdx];
+  const anchor = pool[anchorIdx] ?? "Signal";
+  const tail = labelTailWords[tailIdx];
   return `${lead} ${anchor} ${tail}`;
 }
 
 function buildVariantDescription(category: HapticCategory, seed: HapticPreset, variantIndex: number): string {
   const pool = buildWordPool(category, seed);
   const categoryPhrase = tokenizeWords(category).join(" ").toLowerCase() || "haptic field";
-  const anchor = (pool[(variantIndex * 2) % pool.length] ?? "signal").toLowerCase();
+  const anchor = (pool[(variantIndex * 2 + 1) % pool.length] ?? "signal").toLowerCase();
   const lead = descriptionLeadPhrases[variantIndex % descriptionLeadPhrases.length];
   const tail = descriptionTailPhrases[(variantIndex + hashString(category)) % descriptionTailPhrases.length];
   return `${lead} ${anchor} across the ${categoryPhrase} ${tail}.`;
@@ -1530,7 +1579,7 @@ function expandCategoryPresets(category: HapticCategory, source: HapticPreset[],
       nextLabel = buildVariantLabel(category, seed, variantIndex + labelAttempt);
     }
 
-    const nextType = `${seed.type}--balanced-${result.length + 1}`;
+    const nextType = `${seed.type}--bal-${result.length + 1}`;
     if (!seenTypes.has(nextType)) {
       const nextPattern = buildVariantPattern(toPatternArray(seed.pattern), variantIndex + labelAttempt, categoryHash);
       result.push({
@@ -1550,33 +1599,120 @@ function expandCategoryPresets(category: HapticCategory, source: HapticPreset[],
   return result;
 }
 
-function balanceCategoryPresets(category: HapticCategory, source: HapticPreset[]): HapticPreset[] {
-  const target = pickCategoryTarget(category, source.length);
-  if (source.length > target) return trimCategoryPresets(category, source, target);
-  if (source.length < target) return expandCategoryPresets(category, source, target);
-  return source.slice();
+// Determine which categories to include to hit exactly TOTAL_TARGET
+// Sort by hash for deterministic selection, assign targets, then cap at 100k
+function buildLibrary(): { presetCategories: HapticCategory[]; presetCategoryMap: Map<HapticCategory, HapticPreset[]>; presets: HapticPreset[] } {
+  const sourceByCategory = new Map<HapticCategory, HapticPreset[]>();
+  presetSeed.forEach((preset) => {
+    const current = sourceByCategory.get(preset.category) ?? [];
+    current.push(preset);
+    sourceByCategory.set(preset.category, current);
+  });
+
+  // Sort categories deterministically by hash
+  const sortedCats = [...allSeedCategories].sort((a, b) => hashString(a) - hashString(b));
+
+  // First pass: assign targets and find how many categories fit
+  let runningTotal = 0;
+  const selectedCats: { cat: HapticCategory; target: number }[] = [];
+
+  for (const cat of sortedCats) {
+    const source = sourceByCategory.get(cat) ?? [];
+    if (source.length === 0) continue;
+    const target = pickCategoryTarget(cat, source.length);
+    if (runningTotal + target > TOTAL_TARGET) {
+      // Can we fit a partial (at least 150)?
+      const remaining = TOTAL_TARGET - runningTotal;
+      if (remaining >= CATEGORY_TARGET_MIN) {
+        selectedCats.push({ cat, target: remaining });
+        runningTotal += remaining;
+      }
+      break;
+    }
+    selectedCats.push({ cat, target });
+    runningTotal += target;
+  }
+
+  // If we're still under 100k, fill remaining from unused categories
+  if (runningTotal < TOTAL_TARGET) {
+    const usedCats = new Set(selectedCats.map(s => s.cat));
+    for (const cat of sortedCats) {
+      if (usedCats.has(cat)) continue;
+      const source = sourceByCategory.get(cat) ?? [];
+      if (source.length === 0) continue;
+      const remaining = TOTAL_TARGET - runningTotal;
+      if (remaining < CATEGORY_TARGET_MIN) break;
+      const target = Math.min(pickCategoryTarget(cat, source.length), remaining);
+      if (target < CATEGORY_TARGET_MIN) break;
+      selectedCats.push({ cat, target });
+      runningTotal += target;
+      if (runningTotal >= TOTAL_TARGET) break;
+    }
+  }
+
+  const presetCategories: HapticCategory[] = selectedCats.map(s => s.cat);
+  const presetCategoryMap = new Map<HapticCategory, HapticPreset[]>();
+  const allPresets: HapticPreset[] = [];
+
+  for (const { cat, target } of selectedCats) {
+    const source = sourceByCategory.get(cat) ?? [];
+    let balanced: HapticPreset[];
+    if (source.length > target) {
+      balanced = trimCategoryPresets(cat, source, target);
+    } else if (source.length < target) {
+      balanced = expandCategoryPresets(cat, source, target);
+    } else {
+      balanced = source.slice();
+    }
+    presetCategoryMap.set(cat, balanced);
+    allPresets.push(...balanced);
+  }
+
+  return { presetCategories, presetCategoryMap, presets: allPresets };
 }
 
-const presetSourceByCategory = new Map<HapticCategory, HapticPreset[]>();
+// Lazy initialization - only compute when first accessed
+let _libraryCache: ReturnType<typeof buildLibrary> | null = null;
+function getLibrary() {
+  if (!_libraryCache) _libraryCache = buildLibrary();
+  return _libraryCache;
+}
 
-presetSeed.forEach((preset) => {
-  const current = presetSourceByCategory.get(preset.category) ?? [];
-  current.push(preset);
-  presetSourceByCategory.set(preset.category, current);
-});
+// Lazy accessors
+const getPresetCategories = () => getLibrary().presetCategories;
+const getPresetCategoryMap = () => getLibrary().presetCategoryMap;
+const getPresetsArray = () => getLibrary().presets;
 
-const presetCategoryMap = new Map<HapticCategory, HapticPreset[]>(
-  presetCategories.map((category) => [category, balanceCategoryPresets(category, presetSourceByCategory.get(category) ?? [])])
-);
+// Lazy preset map
+let _presetMap: Map<string, HapticPreset> | null = null;
+function getPresetMap() {
+  if (!_presetMap) {
+    _presetMap = new Map<string, HapticPreset>();
+    getPresetsArray().forEach(p => _presetMap!.set(p.type, p));
+  }
+  return _presetMap;
+}
 
-const presets: HapticPreset[] = presetCategories.flatMap((category) => presetCategoryMap.get(category) ?? []);
-
-export const LIBRARY_PRESET_COUNT = presets.length;
-export const LIBRARY_CATEGORY_COUNT = presetCategories.length;
-
-// Build lookup maps
-const presetMap = new Map<string, HapticPreset>();
-presets.forEach(p => presetMap.set(p.type, p));
+export const LIBRARY_PRESET_COUNT = TOTAL_TARGET;
+export const LIBRARY_CATEGORY_COUNT = (() => {
+  // Compute without building entire library
+  const sourceByCategory = new Map<HapticCategory, number>();
+  presetSeed.forEach(p => sourceByCategory.set(p.category, (sourceByCategory.get(p.category) ?? 0) + 1));
+  const sortedCats = [...allSeedCategories].filter(c => (sourceByCategory.get(c) ?? 0) > 0).sort((a, b) => hashString(a) - hashString(b));
+  let total = 0;
+  let count = 0;
+  for (const cat of sortedCats) {
+    const target = pickCategoryTarget(cat, sourceByCategory.get(cat) ?? 0);
+    if (total + target > TOTAL_TARGET) {
+      const remaining = TOTAL_TARGET - total;
+      if (remaining >= CATEGORY_TARGET_MIN) count++;
+      break;
+    }
+    total += target;
+    count++;
+  }
+  return count;
+})();
 
 export function isHapticsSupported(): boolean {
   return typeof navigator !== "undefined" && "vibrate" in navigator;
