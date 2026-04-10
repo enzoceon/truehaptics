@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useHaptics } from "@/hooks/useHaptics";
 import {
-  getAllPresets, getAllCategories, getCategoryLabel, getPatternCode, getPatternDuration,
+  LIBRARY_PRESET_COUNT, getAllPresets, getAllCategories, getCategoryLabel, getPatternCode, getPatternDuration,
   stopVibration,
   type HapticCategory, type HapticPreset } from
 "@/lib/haptics";
@@ -1564,6 +1564,7 @@ export default function HapticPlayground() {
 
   const basePresets = useMemo(() => getAllPresets(), []);
   const baseCategories = useMemo(() => getAllCategories(), []);
+  const libraryPresetCount = basePresets.length || LIBRARY_PRESET_COUNT;
 
   const allPresets = useMemo(() => {
     const overrideMap = new Map(customPresets.map((preset) => [preset.type, preset]));
@@ -1713,7 +1714,7 @@ export default function HapticPlayground() {
     setVisibleCount(60);
   }, [deferredSelectedCategory, deferredSearchQuery, deferredDurationFilter, deferredComplexityFilter, deferredSortOption]);
 
-  const pauseAllRotation = useCallback((durationMs = 6000) => {
+  const pauseAllRotation = useCallback((durationMs = 9000) => {
     setAllRotationPauseUntil(Date.now() + durationMs);
   }, []);
 
@@ -1796,7 +1797,7 @@ export default function HapticPlayground() {
     setActivePattern(type);
 
     const duration = getPatternDuration(type);
-    if (isDynamicAllMode) pauseAllRotation(duration + 6000);
+    if (isDynamicAllMode) pauseAllRotation(duration + 9000);
     if (repeatMode) {
       const interval = Math.max(duration + 180, 320);
       repeatRef.current = setInterval(() => {
@@ -1805,7 +1806,7 @@ export default function HapticPlayground() {
       return;
     }
 
-    timeoutRef.current = setTimeout(() => setActivePattern(null), Math.max(duration + 80, 240));
+    timeoutRef.current = setTimeout(() => setActivePattern(null), Math.max(duration + 240, 520));
   }, [trigger, repeatMode, activePattern, clearPlayback, isDynamicAllMode, pauseAllRotation]);
 
   const stopRepeat = useCallback(() => {
@@ -1978,17 +1979,14 @@ export default function HapticPlayground() {
   return (
     <div className="w-full space-y-4">
       {!isSupported &&
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        className="rounded-xl border border-warning/30 bg-warning/5 p-4 flex items-start gap-3">
+      <div className="rounded-xl border border-warning/30 bg-warning/5 p-4 flex items-start gap-3 section-fade-up">
         
           <AlertTriangle className="w-5 h-5 text-warning shrink-0 mt-0.5" />
           <div>
             <p className="font-heading font-semibold text-foreground text-sm">Haptics not supported on this device</p>
             <p className="text-muted-foreground text-xs mt-1">Open on mobile to feel vibrations. Visual feedback is shown here.</p>
           </div>
-        </motion.div>
+        </div>
       }
 
       {/* Search + Filter + Sidebar */}
@@ -2008,20 +2006,18 @@ export default function HapticPlayground() {
             </button>
           }
         </div>
-        <motion.button
-          whileTap={{ scale: 0.92 }}
-          onClick={(e) => { toggleTheme(e); trigger("click" as any); }}
-          className="h-10 w-10 shrink-0 rounded-xl border border-border bg-card text-muted-foreground hover:text-foreground flex items-center justify-center transition-all"
+        <button
+          onClick={(e) => { toggleTheme(e); }}
+          className="h-10 w-10 shrink-0 rounded-xl border border-border bg-card text-muted-foreground hover:text-foreground flex items-center justify-center transition-all active:scale-[0.96]"
         >
           {theme === "light" ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
-        </motion.button>
-        <motion.button
-          whileTap={{ scale: 0.92 }}
+        </button>
+        <button
           onClick={() => {setShowFilters(!showFilters);trigger("click" as any);}}
           className={`relative h-10 w-10 shrink-0 rounded-xl border flex items-center justify-center transition-all ${
           showFilters || activeFilterCount > 0 ?
           "gradient-primary text-primary-foreground border-transparent shadow-md shadow-primary/20" :
-          "border-border bg-card text-muted-foreground hover:text-foreground"}`
+          "border-border bg-card text-muted-foreground hover:text-foreground"} active:scale-[0.96]`
           }>
           
           <SlidersHorizontal className="w-4 h-4" />
@@ -2030,14 +2026,13 @@ export default function HapticPlayground() {
               {activeFilterCount}
             </span>
           }
-        </motion.button>
-        <motion.button
-          whileTap={{ scale: 0.92 }}
+        </button>
+        <button
           onClick={() => {setSidebarOpen(true);trigger("click" as any);}}
-          className="h-10 w-10 shrink-0 rounded-xl border border-border bg-card text-muted-foreground hover:text-foreground flex items-center justify-center transition-all">
+          className="h-10 w-10 shrink-0 rounded-xl border border-border bg-card text-muted-foreground hover:text-foreground flex items-center justify-center transition-all active:scale-[0.96]">
           
           <PanelRightOpen className="w-4 h-4" />
-        </motion.button>
+        </button>
       </div>
 
       {/* Category Sidebar Panel — always mounted, CSS-only transitions */}
@@ -2111,7 +2106,7 @@ export default function HapticPlayground() {
                           selectedCategory === "all" ? "text-primary-foreground/70" : "text-muted-foreground"
                         }`}
                       >
-                        {allPresets.length} patterns
+                        {libraryPresetCount} patterns
                       </span>
                     </div>
                     {selectedCategory === "all" && <div className="w-2 h-2 rounded-full bg-primary-foreground shrink-0" />}
@@ -2283,34 +2278,32 @@ export default function HapticPlayground() {
         <div className="absolute left-0 top-0 bottom-2 w-6 bg-gradient-to-r from-background to-transparent z-10 pointer-events-none" />
         <div className="absolute right-0 top-0 bottom-2 w-6 bg-gradient-to-l from-background to-transparent z-10 pointer-events-none" />
         <div ref={categoryTabsRef} className="flex gap-2 overflow-x-auto pb-2 scrollbar-thin px-1">
-        <motion.button
-          whileTap={{ scale: 0.95 }}
+        <button
           onClick={() => {startTransition(() => setSelectedCategory("all"));trigger("click" as any);}}
           className={`shrink-0 h-9 px-4 rounded-xl font-heading font-semibold text-xs transition-all ${
           selectedCategory === "all" ?
           "gradient-primary text-primary-foreground shadow-md shadow-primary/20" :
-          "bg-secondary text-muted-foreground hover:text-foreground"}`
+          "bg-secondary text-muted-foreground hover:text-foreground"} active:scale-[0.98]`
           }>
           
-          All ({allPresets.length})
-        </motion.button>
+          All ({libraryPresetCount})
+        </button>
         {categories.map((cat) => {
           const Icon = getIcon(cat);
           const count = categoryCounts[cat] ?? 0;
           return (
-            <motion.button
+            <button
               key={cat}
-              whileTap={{ scale: 0.95 }}
               onClick={() => {startTransition(() => setSelectedCategory(cat));trigger("click" as any);}}
               className={`shrink-0 h-9 px-3 rounded-xl font-heading font-semibold text-xs transition-all flex items-center gap-1.5 ${
               selectedCategory === cat ?
               "gradient-primary text-primary-foreground shadow-md shadow-primary/20" :
-              "bg-secondary text-muted-foreground hover:text-foreground"}`
+              "bg-secondary text-muted-foreground hover:text-foreground"} active:scale-[0.98]`
               }>
               
               <Icon className="w-3.5 h-3.5" />
               {getLabel(cat)} ({count})
-            </motion.button>);
+            </button>);
 
         })}
         </div>
@@ -2319,7 +2312,7 @@ export default function HapticPlayground() {
       {/* Controls bar */}
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs text-muted-foreground font-heading">
-          {Math.min(visibleCount, presetCount)} / {presetCount} pattern{presetCount !== 1 ? "s" : ""}
+          Showing {visiblePresets.length} of {isDynamicAllMode ? libraryPresetCount : presetCount} pattern{(isDynamicAllMode ? libraryPresetCount : presetCount) !== 1 ? "s" : ""}
           {searchQuery ? ` matching "${searchQuery}"` : ""}
           {activeFilterCount > 0 ? ` (${activeFilterCount} filter${activeFilterCount > 1 ? "s" : ""})` : ""}
         </p>
@@ -2356,16 +2349,13 @@ export default function HapticPlayground() {
           </button>
 
           {activePattern && repeatMode &&
-          <motion.button
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            whileTap={{ scale: 0.9 }}
+          <button
             onClick={stopRepeat}
-            className="flex items-center gap-1.5 h-8 px-3 rounded-lg bg-destructive text-destructive-foreground text-[10px] font-heading font-semibold">
+            className="flex items-center gap-1.5 h-8 px-3 rounded-lg bg-destructive text-destructive-foreground text-[10px] font-heading font-semibold section-fade-up active:scale-[0.96] transition-transform">
             
               <Square className="w-3 h-3" />
               Stop
-            </motion.button>
+            </button>
           }
         </div>
       </div>

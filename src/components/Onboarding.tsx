@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import { Activity, Smartphone, Layers, Zap, ChevronRight, ChevronLeft, Sun, Moon } from "lucide-react";
 import { useHaptics } from "@/hooks/useHaptics";
 import { useTheme } from "@/hooks/useTheme";
+import { LIBRARY_PRESET_COUNT } from "@/lib/haptics";
 
 const slides = [
   {
@@ -15,7 +15,7 @@ const slides = [
     icon: Smartphone,
     gradient: "gradient-accent",
     title: "Built for Touch",
-    desc: "90,000 vibration patterns across a massive category library. Designed for phones and tablets — with visual previews for desktop.",
+    desc: `${LIBRARY_PRESET_COUNT.toLocaleString()} vibration patterns across a massive category library. Designed for phones and tablets — with visual previews for desktop.`,
   },
   {
     icon: Layers,
@@ -82,15 +82,7 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
 
       {/* Content */}
       <div className="flex-1 flex flex-col items-center justify-center px-8 overflow-hidden">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={current}
-            initial={{ opacity: 0, x: 80 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -80 }}
-            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            className="flex flex-col items-center text-center max-w-sm"
-          >
+        <div key={current} className="flex flex-col items-center text-center max-w-sm section-fade-up">
             <div className={`w-24 h-24 rounded-xl ${slide.gradient} flex items-center justify-center mb-8 shadow-lg`}>
               <slide.icon className="w-12 h-12 text-primary-foreground" />
             </div>
@@ -100,14 +92,13 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
             <p className="mt-4 text-sm sm:text-base text-muted-foreground leading-relaxed">
               {slide.desc}
             </p>
-          </motion.div>
-        </AnimatePresence>
+          </div>
       </div>
 
       {/* Dots */}
       <div className="flex items-center justify-center gap-2 mb-6">
         {slides.map((_, i) => (
-          <motion.div
+          <div
             key={i}
             className={`h-2 rounded-full transition-all duration-300 ${
               i === current ? "w-8 bg-primary" : "w-2 bg-muted-foreground/20"
@@ -119,38 +110,34 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
       {/* Controls */}
       <div className="flex items-center justify-between px-6 pb-8" style={{ paddingBottom: "calc(2rem + env(safe-area-inset-bottom))" }}>
         {current === 0 ? (
-          <motion.button
-            whileTap={{ scale: 0.9 }}
+          <button
             onClick={(e) => {
-              trigger("click" as any);
               toggleTheme(e);
             }}
-            className="w-12 h-12 rounded-xl border border-border flex items-center justify-center"
+            className="w-12 h-12 rounded-xl border border-border flex items-center justify-center active:scale-[0.96] transition-transform"
           >
             {theme === "dark" ? (
               <Sun className="w-5 h-5 text-foreground" />
             ) : (
               <Moon className="w-5 h-5 text-foreground" />
             )}
-          </motion.button>
+          </button>
         ) : (
-          <motion.button
-            whileTap={{ scale: 0.9 }}
+          <button
             onClick={back}
-            className="w-12 h-12 rounded-xl border border-border flex items-center justify-center"
+            className="w-12 h-12 rounded-xl border border-border flex items-center justify-center active:scale-[0.96] transition-transform"
           >
             <ChevronLeft className="w-5 h-5 text-foreground" />
-          </motion.button>
+          </button>
         )}
 
-        <motion.button
-          whileTap={{ scale: 0.95 }}
+        <button
           onClick={next}
-          className="h-12 px-8 rounded-xl gradient-primary text-primary-foreground font-heading font-semibold text-sm shadow-lg shadow-primary/20 flex items-center gap-2"
+          className="h-12 px-8 rounded-xl gradient-primary text-primary-foreground font-heading font-semibold text-sm shadow-lg shadow-primary/20 flex items-center gap-2 active:scale-[0.98] transition-transform"
         >
           {isLast ? "Get Started" : "Next"}
           <ChevronRight className="w-4 h-4" />
-        </motion.button>
+        </button>
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Activity, ArrowRight, ArrowLeft, User, Briefcase, BarChart3, Check, Pencil, Sparkles } from "lucide-react";
+import { Activity, ArrowRight, ArrowLeft, User, Briefcase, BarChart3, Check, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
@@ -239,7 +239,7 @@ function OnboardingContent({ onComplete, userId }: { onComplete: () => void; use
         </motion.div>
       </AnimatePresence>
 
-      <div className="flex gap-2">
+      <div className="sticky bottom-0 flex gap-2 bg-background pt-2">
         {step > 0 && !isLast && (
           <Button variant="outline" onClick={() => { setStep(s => s - 1); haptic("click"); }} className="flex-1 font-heading">
             <ArrowLeft className="w-4 h-4 mr-1" />
@@ -275,7 +275,7 @@ export function UserOnboarding({ open, onComplete, userId }: UserOnboardingProps
   if (isMobile) {
     return (
       <Drawer open={open} onOpenChange={() => undefined}>
-        <DrawerContent className="px-6 pb-8 max-h-[92dvh] overflow-y-auto">
+        <DrawerContent className="px-6 max-h-[94dvh] overflow-y-auto overscroll-contain pb-[calc(2rem+env(safe-area-inset-bottom))]">
           <DrawerHeader className="px-0">
             <DrawerTitle className="sr-only">Welcome</DrawerTitle>
           </DrawerHeader>

@@ -39,7 +39,7 @@ const ROUTE_TAB_MAP: Record<TabId, string> = {
 
 export default function Index({ initialTab }: { initialTab?: TabId }) {
   const { trigger, isSupported, isMobile: hapticMobile } = useHaptics();
-  const { user, profile, signOut, needsOnboarding, refreshProfile, updateProfile } = useAuth();
+  const { user, profile, loading: authLoading, signOut, needsOnboarding, refreshProfile, updateProfile } = useAuth();
   const isMobile = useIsMobile();
   const navigate = useNavigate();
   const location = useLocation();
@@ -91,10 +91,15 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
 
   // Show user onboarding after login if not onboarded
   useEffect(() => {
+    if (authLoading) return;
+
     if (user && (!profile || !profile.onboarded)) {
       setShowUserOnboarding(true);
+      return;
     }
-  }, [user, profile]);
+
+    setShowUserOnboarding(false);
+  }, [authLoading, user, profile]);
 
   // Sync URL when tab changes
   const handleTabChange = useCallback((tab: TabId) => {
@@ -196,6 +201,7 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
       if (!isMobile) toast.error("Failed to save name");
       return;
     }
+    await refreshProfile();
     setShowNameSheet(false);
     if (!isMobile) toast.success("Name updated");
     haptic("success");
@@ -210,6 +216,7 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
       if (!isMobile) toast.error("Failed to save avatar");
       return;
     }
+    await refreshProfile();
     setShowAvatarSheet(false);
     if (!isMobile) toast.success("Avatar updated");
     haptic("success");
@@ -382,7 +389,7 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
       {/* Profile Sheet */}
       {isMobile ? (
         <Drawer open={showProfileSheet} onOpenChange={setShowProfileSheet}>
-          <DrawerContent className="max-h-[58dvh] overflow-y-auto px-6 pb-8">
+          <DrawerContent className="max-h-[62dvh] overflow-y-auto overscroll-contain px-6 pb-[calc(2rem+env(safe-area-inset-bottom))]">
             <DrawerHeader className="px-0">
               <DrawerTitle className="sr-only">Profile</DrawerTitle>
               <DrawerDescription className="sr-only">Manage your profile details.</DrawerDescription>
@@ -403,7 +410,7 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
       )}
 
       <Drawer open={showNameSheet} onOpenChange={setShowNameSheet}>
-        <DrawerContent className="px-6 pb-8 max-h-[42dvh] overflow-y-auto">
+        <DrawerContent className="px-6 max-h-[46dvh] overflow-y-auto overscroll-contain pb-[calc(2rem+env(safe-area-inset-bottom))]">
           <DrawerHeader className="px-0 text-left">
             <DrawerTitle>Edit name</DrawerTitle>
             <DrawerDescription>Update the name shown across your profile and AI experience.</DrawerDescription>
@@ -418,16 +425,18 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
               autoFocus
             />
             <p className="text-[10px] text-muted-foreground">{tempName.length}/20 characters</p>
-            <Button onClick={handleSaveName} disabled={savingName} className="w-full gradient-primary text-primary-foreground font-heading">
-              {savingName ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-              {savingName ? "Saving name" : "Save Name"}
-            </Button>
+            <div className="sticky bottom-0 bg-background pt-2">
+              <Button onClick={handleSaveName} disabled={savingName} className="w-full gradient-primary text-primary-foreground font-heading">
+                {savingName ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
+                {savingName ? "Saving name" : "Save Name"}
+              </Button>
+            </div>
           </div>
         </DrawerContent>
       </Drawer>
 
       <Drawer open={showAvatarSheet} onOpenChange={setShowAvatarSheet}>
-        <DrawerContent className="px-6 pb-8 max-h-[86dvh] overflow-y-auto">
+        <DrawerContent className="px-6 max-h-[88dvh] overflow-y-auto overscroll-contain pb-[calc(2rem+env(safe-area-inset-bottom))]">
           <DrawerHeader className="px-0 text-left">
             <DrawerTitle>Choose avatar</DrawerTitle>
             <DrawerDescription>Pick the profile image that should appear in your header and profile sheet.</DrawerDescription>
