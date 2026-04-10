@@ -1872,7 +1872,6 @@ export default function HapticPlayground() {
               const gradientClass = getColor(preset.category as HapticCategory);
               const CatIcon = getIcon(preset.category as HapticCategory);
 
-              const cardIdx = rowIdx * columnsPerRow + row.indexOf(preset);
               return (
                 <div
                   key={preset.type}
@@ -2379,7 +2378,7 @@ export default function HapticPlayground() {
       {presetCount > visibleCount &&
       <div className="flex justify-center pt-1">
           <button
-          onClick={() => setVisibleCount((prev) => prev + 120)}
+          onClick={() => setVisibleCount((prev) => prev + 60)}
           className="h-9 px-4 rounded-xl bg-secondary text-foreground text-xs font-heading font-semibold hover:bg-secondary/80 transition-colors">
           
             Show {Math.min(60, presetCount - visibleCount)} More

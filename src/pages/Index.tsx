@@ -91,7 +91,7 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
 
   // Show user onboarding after login if not onboarded
   useEffect(() => {
-    if (user && profile && !profile.onboarded) {
+    if (user && (!profile || !profile.onboarded)) {
       setShowUserOnboarding(true);
     }
   }, [user, profile]);
