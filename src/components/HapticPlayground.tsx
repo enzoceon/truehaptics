@@ -1548,7 +1548,7 @@ export default function HapticPlayground() {
   const [complexityFilter, setComplexityFilter] = useState<ComplexityFilter>("all");
   const [sortOption, setSortOption] = useState<SortOption>("default");
   const [gridMode, setGridMode] = useState<GridMode>(2);
-  const [visibleCount, setVisibleCount] = useState(120);
+  const [visibleCount, setVisibleCount] = useState(60);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [allRotationSeed, setAllRotationSeed] = useState(() => Date.now());
   const [allRotationPauseUntil, setAllRotationPauseUntil] = useState(0);
@@ -1710,7 +1710,7 @@ export default function HapticPlayground() {
   }, [clearPlayback]);
 
   useEffect(() => {
-    setVisibleCount(120);
+    setVisibleCount(60);
   }, [deferredSelectedCategory, deferredSearchQuery, deferredDurationFilter, deferredComplexityFilter, deferredSortOption]);
 
   const pauseAllRotation = useCallback((durationMs = 6000) => {
@@ -1864,7 +1864,6 @@ export default function HapticPlayground() {
 
       return (
         <div key={rowIdx}>
-          <AnimatePresence mode="popLayout">
           <div className={`grid gap-3 ${columnsPerRow === 3 ? "grid-cols-3" : columnsPerRow === 1 ? "grid-cols-1" : "grid-cols-2"}`}>
             {row.map((preset) => {
               const patArr = preset.patternArray;
@@ -1875,13 +1874,8 @@ export default function HapticPlayground() {
 
               const cardIdx = rowIdx * columnsPerRow + row.indexOf(preset);
               return (
-                <motion.div
+                <div
                   key={preset.type}
-                  initial={{ opacity: 0, scale: 0.92 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.92 }}
-                  transition={{ duration: 0.25, delay: Math.min(cardIdx * 0.02, 0.2), ease: "easeOut" }}
-                  layout
                   className={`relative rounded-xl border overflow-hidden transition-colors duration-200 ${
                   isActive ?
                   "border-primary/50 shadow-lg shadow-primary/10" :
@@ -1938,11 +1932,10 @@ export default function HapticPlayground() {
                     }} />
 
                   }
-                </motion.div>);
+                </div>);
 
             })}
           </div>
-          </AnimatePresence>
 
           <AnimatePresence>
             {expandedInRow &&
@@ -2148,7 +2141,7 @@ export default function HapticPlayground() {
                           className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
                             isActive
                               ? "bg-primary-foreground/20"
-                              : "bg-foreground/[0.04] backdrop-blur-md border border-foreground/[0.08] shadow-[inset_0_1px_1px_rgba(255,255,255,0.5),inset_0_-1px_1px_rgba(0,0,0,0.04),0_1px_3px_rgba(0,0,0,0.06)]"
+                              : "bg-foreground/[0.04] border border-foreground/[0.08] shadow-[inset_0_1px_1px_rgba(255,255,255,0.5),inset_0_-1px_1px_rgba(0,0,0,0.04),0_1px_3px_rgba(0,0,0,0.06)]"
                           }`}
                         >
                           <Icon className={`w-4 h-4 ${isActive ? "" : "text-foreground/60"}`} />
@@ -2389,7 +2382,7 @@ export default function HapticPlayground() {
           onClick={() => setVisibleCount((prev) => prev + 120)}
           className="h-9 px-4 rounded-xl bg-secondary text-foreground text-xs font-heading font-semibold hover:bg-secondary/80 transition-colors">
           
-            Show {Math.min(120, presetCount - visibleCount)} More
+            Show {Math.min(60, presetCount - visibleCount)} More
           </button>
         </div>
       }
