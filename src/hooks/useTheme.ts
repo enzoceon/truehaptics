@@ -49,7 +49,7 @@ export function useTheme() {
       Math.max(x, window.innerWidth - x),
       Math.max(y, window.innerHeight - y)
     );
-    const animationDuration = 900;
+    const animationDuration = 480;
 
     isTransitioningRef.current = true;
     const root = document.documentElement;
