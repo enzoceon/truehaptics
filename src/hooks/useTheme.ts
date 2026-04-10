@@ -32,6 +32,7 @@ export function useTheme() {
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     if (!document.startViewTransition || prefersReducedMotion) {
+      trigger("light");
       setThemeState((prev) => (prev === "light" ? "dark" : "light"));
       return;
     }
@@ -49,7 +50,7 @@ export function useTheme() {
       Math.max(x, window.innerWidth - x),
       Math.max(y, window.innerHeight - y)
     );
-    const animationDuration = 480;
+    const animationDuration = 320;
 
     isTransitioningRef.current = true;
     const root = document.documentElement;
@@ -87,8 +88,6 @@ export function useTheme() {
         transition.finished.finally(() => {
           isTransitioningRef.current = false;
           root.classList.remove("theme-transitioning");
-          // Haptic at end
-          trigger("light");
         });
       });
   }, []);
