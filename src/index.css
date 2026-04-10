@@ -192,9 +192,7 @@
   }
 
   .glass {
-    background: hsl(var(--card) / 0.75);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    background: hsl(var(--card) / 0.92);
     border: 1px solid hsl(var(--border) / 0.5);
     transform: translateZ(0);
     will-change: transform;
@@ -304,8 +302,6 @@
 }
 
 html.theme-transitioning .glass {
-  backdrop-filter: blur(20px) !important;
-  -webkit-backdrop-filter: blur(20px) !important;
-  background: hsl(var(--card) / 0.85) !important;
+  background: hsl(var(--card) / 0.96) !important;
   transition: none !important;
 }

@@ -1599,6 +1599,43 @@ function expandCategoryPresets(category: HapticCategory, source: HapticPreset[],
   return result;
 }
 
+function allocateCategoryTargets(sourceByCategory: Map<HapticCategory, HapticPreset[]>): { cat: HapticCategory; target: number }[] {
+  const sortedCats = [...allSeedCategories].sort((a, b) => hashString(a) - hashString(b));
+  const eligibleCats = sortedCats.filter((cat) => (sourceByCategory.get(cat)?.length ?? 0) > 0);
+  const maxCapacity = eligibleCats.length * CATEGORY_TARGET_MAX;
+
+  if (maxCapacity < TOTAL_TARGET) {
+    throw new Error(`Unable to allocate ${TOTAL_TARGET} presets with ${eligibleCats.length} categories.`);
+  }
+
+  const selectedCount = Math.ceil(TOTAL_TARGET / CATEGORY_TARGET_MAX);
+  const selectedCats = eligibleCats.slice(0, selectedCount);
+  const targets = selectedCats.map((cat) => ({ cat, target: CATEGORY_TARGET_MIN }));
+  let remaining = TOTAL_TARGET - selectedCats.length * CATEGORY_TARGET_MIN;
+
+  for (const item of targets) {
+    if (remaining <= 0) break;
+    const preferred = pickCategoryTarget(item.cat, sourceByCategory.get(item.cat)?.length ?? 0);
+    const boost = Math.min(preferred - CATEGORY_TARGET_MIN, remaining);
+    if (boost > 0) {
+      item.target += boost;
+      remaining -= boost;
+    }
+  }
+
+  let cursor = 0;
+  while (remaining > 0) {
+    const item = targets[cursor % targets.length];
+    if (item.target < CATEGORY_TARGET_MAX) {
+      item.target += 1;
+      remaining -= 1;
+    }
+    cursor += 1;
+  }
+
+  return targets;
+}
+
 // Determine which categories to include to hit exactly TOTAL_TARGET
 // Sort by hash for deterministic selection, assign targets, then cap at 100k
 function buildLibrary(): { presetCategories: HapticCategory[]; presetCategoryMap: Map<HapticCategory, HapticPreset[]>; presets: HapticPreset[] } {
@@ -1609,46 +1646,7 @@ function buildLibrary(): { presetCategories: HapticCategory[]; presetCategoryMap
     sourceByCategory.set(preset.category, current);
   });
 
-  // Sort categories deterministically by hash
-  const sortedCats = [...allSeedCategories].sort((a, b) => hashString(a) - hashString(b));
-
-  // First pass: assign targets and find how many categories fit
-  let runningTotal = 0;
-  const selectedCats: { cat: HapticCategory; target: number }[] = [];
-
-  for (const cat of sortedCats) {
-    const source = sourceByCategory.get(cat) ?? [];
-    if (source.length === 0) continue;
-    const target = pickCategoryTarget(cat, source.length);
-    if (runningTotal + target > TOTAL_TARGET) {
-      // Can we fit a partial (at least 150)?
-      const remaining = TOTAL_TARGET - runningTotal;
-      if (remaining >= CATEGORY_TARGET_MIN) {
-        selectedCats.push({ cat, target: remaining });
-        runningTotal += remaining;
-      }
-      break;
-    }
-    selectedCats.push({ cat, target });
-    runningTotal += target;
-  }
-
-  // If we're still under 100k, fill remaining from unused categories
-  if (runningTotal < TOTAL_TARGET) {
-    const usedCats = new Set(selectedCats.map(s => s.cat));
-    for (const cat of sortedCats) {
-      if (usedCats.has(cat)) continue;
-      const source = sourceByCategory.get(cat) ?? [];
-      if (source.length === 0) continue;
-      const remaining = TOTAL_TARGET - runningTotal;
-      if (remaining < CATEGORY_TARGET_MIN) break;
-      const target = Math.min(pickCategoryTarget(cat, source.length), remaining);
-      if (target < CATEGORY_TARGET_MIN) break;
-      selectedCats.push({ cat, target });
-      runningTotal += target;
-      if (runningTotal >= TOTAL_TARGET) break;
-    }
-  }
+  const selectedCats = allocateCategoryTargets(sourceByCategory);
 
   const presetCategories: HapticCategory[] = selectedCats.map(s => s.cat);
   const presetCategoryMap = new Map<HapticCategory, HapticPreset[]>();
@@ -1695,23 +1693,13 @@ function getPresetMap() {
 
 export const LIBRARY_PRESET_COUNT = TOTAL_TARGET;
 export const LIBRARY_CATEGORY_COUNT = (() => {
-  // Compute without building entire library
-  const sourceByCategory = new Map<HapticCategory, number>();
-  presetSeed.forEach(p => sourceByCategory.set(p.category, (sourceByCategory.get(p.category) ?? 0) + 1));
-  const sortedCats = [...allSeedCategories].filter(c => (sourceByCategory.get(c) ?? 0) > 0).sort((a, b) => hashString(a) - hashString(b));
-  let total = 0;
-  let count = 0;
-  for (const cat of sortedCats) {
-    const target = pickCategoryTarget(cat, sourceByCategory.get(cat) ?? 0);
-    if (total + target > TOTAL_TARGET) {
-      const remaining = TOTAL_TARGET - total;
-      if (remaining >= CATEGORY_TARGET_MIN) count++;
-      break;
-    }
-    total += target;
-    count++;
-  }
-  return count;
+  const sourceByCategory = new Map<HapticCategory, HapticPreset[]>();
+  presetSeed.forEach((preset) => {
+    const current = sourceByCategory.get(preset.category) ?? [];
+    current.push(preset);
+    sourceByCategory.set(preset.category, current);
+  });
+  return allocateCategoryTargets(sourceByCategory).length;
 })();
 
 export function isHapticsSupported(): boolean {

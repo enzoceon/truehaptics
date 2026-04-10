@@ -10,6 +10,14 @@ interface Profile {
   avatar: string | null;
 }
 
+const EMPTY_PROFILE: Profile = {
+  display_name: null,
+  use_case: null,
+  experience_level: null,
+  onboarded: false,
+  avatar: null,
+};
+
 export function useAuth() {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -30,7 +38,7 @@ export function useAuth() {
         return;
       }
 
-      setProfile(data as Profile | null);
+      setProfile((data as Profile | null) ?? EMPTY_PROFILE);
     } catch (error) {
       console.error("Unexpected profile fetch error", error);
       setProfile(null);
@@ -51,7 +59,11 @@ export function useAuth() {
       setLoading(false);
     };
 
-    // Only restore session once
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
+      if (!mounted) return;
+      await syncSession(session?.user ?? null);
+    });
+
     if (!initializedRef.current) {
       initializedRef.current = true;
       supabase.auth.getSession()
@@ -62,11 +74,6 @@ export function useAuth() {
           if (mounted) { setUser(null); setProfile(null); setLoading(false); }
         });
     }
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
-      if (!mounted) return;
-      await syncSession(session?.user ?? null);
-    });
 
     return () => {
       mounted = false;
@@ -129,5 +136,5 @@ export function useAuth() {
     }
   }, [user, profile]);
 
-  return { user, profile, loading, signOut, refreshProfile, updateProfile, needsOnboarding: user && profile && !profile.onboarded };
+  return { user, profile, loading, signOut, refreshProfile, updateProfile, needsOnboarding: !!user && (!profile || !profile.onboarded) };
 }
