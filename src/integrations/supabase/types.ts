@@ -285,6 +285,24 @@ export type Database = {
         }
         Relationships: []
       }
+      x_demo_table: {
+        Row: {
+          created_at: string
+          id: number
+          num: number | null
+        }
+        Insert: {
+          created_at?: string
+          id?: number
+          num?: number | null
+        }
+        Update: {
+          created_at?: string
+          id?: number
+          num?: number | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
