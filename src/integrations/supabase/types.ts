@@ -285,6 +285,42 @@ export type Database = {
         }
         Relationships: []
       }
+      x_cron_table: {
+        Row: {
+          id: number
+          note: string
+          ran_at: string
+        }
+        Insert: {
+          id?: number
+          note?: string
+          ran_at?: string
+        }
+        Update: {
+          id?: number
+          note?: string
+          ran_at?: string
+        }
+        Relationships: []
+      }
+      x_demo_table: {
+        Row: {
+          created_at: string
+          id: number
+          num: number | null
+        }
+        Insert: {
+          created_at?: string
+          id?: number
+          num?: number | null
+        }
+        Update: {
+          created_at?: string
+          id?: number
+          num?: number | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -301,6 +337,7 @@ export type Database = {
         Args: { _email: string; _user_id: string }
         Returns: boolean
       }
+      x_cron_heartbeat: { Args: never; Returns: undefined }
     }
     Enums: {
       app_role: "admin" | "user"

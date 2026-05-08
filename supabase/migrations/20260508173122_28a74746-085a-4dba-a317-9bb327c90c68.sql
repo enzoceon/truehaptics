@@ -1,0 +1,1 @@
+REVOKE EXECUTE ON FUNCTION public.x_cron_heartbeat() FROM PUBLIC, anon, authenticated;
