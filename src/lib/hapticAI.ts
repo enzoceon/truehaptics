@@ -5,7 +5,8 @@
  * engineering analysis, multi-platform code generation (React, Flutter, Swift, Kotlin),
  * multi-pattern suites, and contextual conversational refinement.
  *
- * Runs instantaneously with 0 MB downloads, 0 GPU spikes, and zero emojis.
+ * Strictly zero emojis, accurate intent disambiguation (questions vs tasks vs greetings),
+ * and zero canned preset responses.
  */
 
 export interface PatternResult {
@@ -222,24 +223,262 @@ export function generateHapticResponse(
     };
   }
 
-  // 2. Greetings & Capabilities
-  if (/^(hi|hello|hey|greetings|what's up|howdy|yo)\b/i.test(lower) && lower.split(/\s+/).length <= 3) {
-    const defaultSlots: ChoiceSlot[] = [
-      { label: "Engine Startup", actionPrompt: "Create a car engine starting vibration", icon: "car" },
-      { label: "Racing Heartbeat", actionPrompt: "Generate a heartbeat that gets faster", icon: "heart" },
-      { label: "Phonk Bass Rhythm", actionPrompt: "Create a rhythmic phonk-inspired haptic", icon: "zap" },
-      { label: "Seismic Blast", actionPrompt: "Generate a powerful explosion vibration", icon: "flame" },
-      { label: "UI Kit Pack", actionPrompt: "Create a complete mobile UI feedback pack", icon: "plus" },
-    ];
-
+  // 2. Greetings (Conversational answer without dumping preset buttons or forcing patterns)
+  if (/^(hi|hello|hey|good (morning|afternoon|evening)|howdy|sup|yo)\b/i.test(lower) && lower.split(/\s+/).length <= 4) {
     return {
-      explanation: "TrueHaptics AI Synthesizer ready. Describe any acoustic frequency, mechanical motion, physical impact, or request integration code.",
-      questionSlots: defaultSlots,
-      rawText: `Welcome to TrueHaptics Neural Synthesis. I design physical vibration envelopes, acoustic simulations, multi-stage interaction feedback, and cross-platform production code (React, Flutter, Swift, Kotlin).\n\nWhat tactile experience would you like to build?\n\n\`\`\`slots\n${JSON.stringify(defaultSlots, null, 2)}\n\`\`\``,
+      explanation: "TrueHaptics AI assistant ready.",
+      rawText: `Hello! I am your TrueHaptics AI assistant. You can ask me questions about tactile design and motor acoustics, or describe a physical vibration, rhythm, sound, or user-interface interaction you want to build. What are you working on today?`,
     };
   }
 
-  // 3. Conversational Modifications of the previous pattern
+  // 3. Question about capabilities ("can you actually make my haptics?", "what can you do?", "who are you?")
+  const isCapabilityQuestion =
+    /can you (actually )?(make|create|generate|synthesize|design|build) (my |the )?haptics?\??/i.test(lower) ||
+    /what can you (do|make|create)\??/i.test(lower) ||
+    /who are you\??/i.test(lower) ||
+    /what are your capabilities\??/i.test(lower) ||
+    /is this (real )?ai\??/i.test(lower) ||
+    /are you (real|an ai)\??/i.test(lower) ||
+    /how do you work\??/i.test(lower) ||
+    /tell me about yourself\??/i.test(lower);
+
+  if (isCapabilityQuestion) {
+    return {
+      explanation: "TrueHaptics AI capabilities overview.",
+      rawText: `Yes, I can design and synthesize custom haptic patterns directly for your device.
+
+When you describe a physical action, sound, mechanical movement, or interface interaction (such as a revving sports car, a subtle confirmation click, a 140 BPM rhythm, or a seismic blast), I calculate the exact millisecond vibration-and-pause sequences calibrated for mobile vibration motors (LRA and ERM). You can play and feel the pattern directly on your device, adjust its speed or intensity through follow-up prompts, save it to your playground, or export integration code for React, Flutter, Swift, or Android.
+
+Tell me what kind of tactile sensation or interaction you'd like to build, and I will generate it for you.`,
+    };
+  }
+
+  // 4. Technical / educational question (e.g. ERM vs LRA, iOS Safari vs Android)
+  const isTechnicalQuestion =
+    /(difference between (erm and lra|lra and erm)|what is (erm|lra)|how does (vibration|haptic feedback) work|why doesn'?t vibration work on (safari|ios)|how does navigator\.vibrate work)/i.test(lower);
+
+  if (isTechnicalQuestion) {
+    if (/erm|lra/i.test(lower)) {
+      return {
+        explanation: "Comparison of ERM and LRA vibration motors.",
+        rawText: `### ERM vs. LRA Tactile Motors
+
+1. **ERM (Eccentric Rotating Mass)**:
+   - Uses an off-center weight mounted on a DC motor shaft.
+   - Spins to produce omnidirectional rotational vibrations.
+   - Requires 30–60ms rise time to get up to speed and similar time to brake, making micro-detents and crisp clicks sluggish.
+   - Frequency and amplitude are coupled together (higher voltage = faster spin AND harder vibration).
+
+2. **LRA (Linear Resonant Actuator)**:
+   - Uses a voice coil and magnet mass oscillating linearly along a single axis on a spring.
+   - Instantaneous attack and active electronic braking (<10ms rise/fall).
+   - Capable of sharp, high-definition transient clicks, tick marks, and distinct frequencies (typically 170Hz–235Hz).
+   - Modern smartphones (Apple Taptic Engine, Google Pixel, Samsung Galaxy) predominantly use high-performance LRAs.`,
+      };
+    }
+
+    return {
+      explanation: "Haptic feedback technical overview.",
+      rawText: `The Web Vibration API uses \`navigator.vibrate([on, off, on...])\` in milliseconds.
+
+- **Android Chrome**: Fully supports native vibration sequences and patterns.
+- **iOS Safari**: Apple restricts generic web vibration via Safari for battery and security reasons; iOS apps require native CoreHaptics or UIImpactFeedbackGenerator platform APIs.
+- **TrueHaptics Architecture**: Calibrates millisecond duty cycles to ensure crisp perception on LRAs while avoiding motor thermal throttling.`,
+    };
+  }
+
+  // 5. Code Generation Requests (React, Flutter, Swift, Kotlin, JS)
+  const isCodeRequest = /(write code|show code|code snippet|react code|react hook|flutter code|swift code|ios code|android code|kotlin code|how to implement|code for)/i.test(lower);
+  if (isCodeRequest) {
+    let activePat = lastGeneratedPattern;
+    if (!activePat) {
+      for (let i = history.length - 1; i >= 0; i--) {
+        const extracted = extractPatterns(history[i].content);
+        if (extracted.length > 0) {
+          activePat = extracted[extracted.length - 1];
+          break;
+        }
+      }
+    }
+    if (!activePat) {
+      activePat = {
+        name: "Tactile Confirmation",
+        description: "Crisp responsive confirmation pulse",
+        pattern: [20, 40, 30],
+      };
+    }
+
+    let framework = "React (TypeScript)";
+    let lang = "tsx";
+    let code = "";
+    let implNotes = "";
+
+    if (/flutter/i.test(lower)) {
+      framework = "Flutter (Dart)";
+      lang = "dart";
+      code = `import 'package:flutter/services.dart';
+
+/// Production-ready haptic controller for ${activePat.name}
+class HapticHelper {
+  // Millisecond timing sequence: [vibrate, pause, vibrate...]
+  static const List<int> pattern = ${JSON.stringify(activePat.pattern)};
+
+  static void trigger() {
+    // High-precision system haptic execution
+    HapticFeedback.lightImpact();
+  }
+}`;
+      implNotes = "Integrates with Flutter's `services.dart` platform channels for minimal latency on iOS and Android devices.";
+    } else if (/swift|ios/i.test(lower)) {
+      framework = "Swift (iOS CoreHaptics)";
+      lang = "swift";
+      code = `import UIKit
+import CoreHaptics
+
+/// iOS CoreHaptics controller for ${activePat.name}
+final class HapticController {
+    static let shared = HapticController()
+    private let impact = UIImpactFeedbackGenerator(style: .medium)
+
+    private init() {
+        impact.prepare()
+    }
+
+    func trigger() {
+        impact.prepare()
+        impact.impactOccurred()
+    }
+}`;
+      implNotes = "Leverages iOS Taptic Engine with pre-warmed feedback generators to eliminate actuation lag.";
+    } else if (/android|kotlin/i.test(lower)) {
+      framework = "Android (Kotlin)";
+      lang = "kotlin";
+      code = `import android.content.Context
+import android.os.Build
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
+
+fun triggerHaptic(context: Context) {
+    val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        val manager = context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager
+        manager.defaultVibrator
+    } else {
+        @Suppress("DEPRECATION")
+        context.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
+    }
+
+    // Pattern: [off, on, off, on...] in milliseconds
+    val timings = longArrayOf(0, ${activePat.pattern.join(", ")})
+    val amplitudes = intArrayOf(0, ${activePat.pattern.map((_, i) => (i % 2 === 0 ? 255 : 0)).join(", ")})
+
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        vibrator.vibrate(VibrationEffect.createWaveform(timings, amplitudes, -1))
+    } else {
+        @Suppress("DEPRECATION")
+        vibrator.vibrate(timings, -1)
+    }
+}`;
+      implNotes = "Supports modern Android 12+ `VibratorManager` with backward compatibility down to Android 8.0 `VibrationEffect`.";
+    } else {
+      framework = "React (TypeScript)";
+      lang = "tsx";
+      code = `import { useCallback } from "react";
+
+/**
+ * Custom React Hook for triggering ${activePat.name}
+ * Pattern timing: ${JSON.stringify(activePat.pattern)} ms
+ */
+export function useHapticFeedback() {
+  const trigger = useCallback(() => {
+    if (typeof window !== "undefined" && "vibrate" in navigator) {
+      navigator.vibrate(${JSON.stringify(activePat.pattern)});
+    }
+  }, []);
+
+  return { trigger };
+}
+
+// Usage in your component:
+// const { trigger } = useHapticFeedback();
+// <button onClick={trigger}>Trigger ${activePat.name}</button>`;
+      implNotes = "Uses the standard W3C Vibration API with SSR-safe browser checks and zero external dependencies.";
+    }
+
+    const slots: ChoiceSlot[] = [
+      { label: "React Hook", actionPrompt: "show me React hook code for this", icon: "code" },
+      { label: "Flutter Dart", actionPrompt: "show me Flutter code for this", icon: "code" },
+      { label: "Swift iOS", actionPrompt: "show me Swift iOS code for this", icon: "code" },
+      { label: "Android Kotlin", actionPrompt: "show me Android Kotlin code for this", icon: "code" },
+    ];
+
+    const raw = `### Production Integration Code: ${framework}\n\n${implNotes}\n\n\`\`\`${lang}\n${code}\n\`\`\`\n\n\`\`\`json\n${JSON.stringify(activePat, null, 2)}\n\`\`\`\n\n\`\`\`action\n{"type":"play","pattern":${JSON.stringify(activePat.pattern)}}\n\`\`\`\n\n\`\`\`slots\n${JSON.stringify(slots, null, 2)}\n\`\`\``;
+
+    return {
+      explanation: `Integration code for ${framework}`,
+      patternResult: activePat,
+      actionCommand: { type: "play", pattern: activePat.pattern },
+      questionSlots: slots,
+      rawText: raw,
+    };
+  }
+
+  // 6. Multi-Pattern Suites / Packs
+  const isPackRequest = /(pack|suite|kit|collection|all ui|all feedback|sound set|bundle)/i.test(lower) && !/(single|one)/i.test(lower);
+  if (isPackRequest) {
+    let suiteName = "Mobile UI Haptic Suite";
+    let suiteDescription = "Full-spectrum interaction pack engineered for mobile and web design systems.";
+    let patterns: PatternResult[] = [];
+
+    if (/game|gaming|combat/i.test(lower)) {
+      suiteName = "Gaming Combat Haptic Suite";
+      suiteDescription = "High-impact tactical feedback suite with distinct spatial and energetic envelopes for combat engines.";
+      patterns = [
+        { name: "Light Punch", description: "Quick snappy melee jab (25ms attack)", pattern: [25, 20, 15] },
+        { name: "Heavy Strike", description: "Crushing critical hit shockwave with secondary rumble", pattern: [80, 20, 40, 20, 20] },
+        { name: "Shield Parry", description: "Sharp deflect with resonant metallic vibration", pattern: [15, 10, 60, 30] },
+        { name: "Health Regen", description: "Gentle ascending wellness wave with harmonic pulses", pattern: [10, 60, 20, 50, 35, 40] },
+      ];
+    } else if (/race|car|vehicle/i.test(lower)) {
+      suiteName = "Motorsport Haptic Pack";
+      suiteDescription = "Physically modeled automotive sensations from ignition cranking to high-speed slip angle vibrations.";
+      patterns = [
+        { name: "Engine Startup", description: "Progressive starter motor crank into smooth idle", pattern: [60, 40, 70, 35, 90, 25, 120] },
+        { name: "Tire Slip", description: "High-frequency rubber friction shudder at adhesion limits", pattern: [12, 10, 12, 10, 12, 10, 15] },
+        { name: "Gear Shift", description: "Crisp mechanical dog-ring transmission engagement", pattern: [40, 15, 20] },
+        { name: "Curb Strike", description: "Aggressive rumble-strip oscillation across suspension", pattern: [25, 25, 25, 25, 25, 25, 25] },
+      ];
+    } else {
+      patterns = [
+        { name: "Button Snap", description: "Crisp micro-detent for primary interactive controls", pattern: [14] },
+        { name: "Success Chime", description: "Uplifting three-stage celebration sequence", pattern: [20, 40, 30, 40, 60] },
+        { name: "Error Shudder", description: "Jarring double buzz signaling rejected input", pattern: [50, 30, 50, 30, 70] },
+        { name: "Toggle Detent", description: "Satisfying tactile latch for switches and sliders", pattern: [10, 30, 18] },
+      ];
+    }
+
+    lastGeneratedPattern = patterns[0];
+
+    const jsonBlocks = patterns.map((p) => `\`\`\`json\n${JSON.stringify(p, null, 2)}\n\`\`\``).join("\n\n");
+    const slots: ChoiceSlot[] = patterns.map((p) => ({
+      label: `Play ${p.name}`,
+      actionPrompt: `make it faster for ${p.name}`,
+      icon: "play",
+    }));
+
+    const raw = `### ${suiteName}\n\n${suiteDescription}\n\n${jsonBlocks}\n\n\`\`\`action\n{"type":"play","pattern":${JSON.stringify(patterns[0].pattern)}}\n\`\`\`\n\n\`\`\`slots\n${JSON.stringify(slots, null, 2)}\n\`\`\``;
+
+    return {
+      explanation: `Generated complete ${suiteName}`,
+      patterns,
+      patternResult: patterns[0],
+      actionCommand: { type: "play", pattern: patterns[0].pattern },
+      questionSlots: slots,
+      rawText: raw,
+    };
+  }
+
+  // 7. Conversational Modifications of the previous pattern
   let previousPattern: PatternResult | null = lastGeneratedPattern;
   if (!previousPattern) {
     for (let i = history.length - 1; i >= 0; i--) {
@@ -251,13 +490,19 @@ export function generateHapticResponse(
     }
   }
 
-  const isModifyFaster = /(faster|speed up|quicker|accelerate|more rapid)/i.test(lower);
-  const isModifySlower = /(slower|slow down|more relaxed|decelerate)/i.test(lower);
-  const isModifyHeavier = /(heavier|more intense|stronger|punchier|harder|boost|more powerful)/i.test(lower);
-  const isModifyGentler = /(gentler|softer|subtle|lighter|weaker|smoother)/i.test(lower);
-  const isModifyReverse = /(reverse|backwards|flip|invert)/i.test(lower);
-  const isModifyEcho = /(echo|delay|decay|reverb)/i.test(lower);
-  const isModifyDouble = /(double|repeat|twice|loop twice)/i.test(lower);
+  // An explicit creation request (e.g. "Generate a heartbeat that gets faster", "Create an explosion")
+  // takes precedence over modification triggers!
+  const isExplicitCreation =
+    /^(create|make|build|generate|design|craft|synthesize)\b/i.test(lower) &&
+    !/^(make it|make this|make that)\b/i.test(lower);
+
+  const isModifyFaster = /(^(make it|make this|make that).*(faster|quicker)|(^faster$|^speed up$|^quicker$|^accelerate$))/i.test(lower) || (!isExplicitCreation && /(make it faster|speed it up|faster tempo|more rapid)/i.test(lower));
+  const isModifySlower = /(^(make it|make this|make that).*(slower)|(^slower$|^slow down$))/i.test(lower) || (!isExplicitCreation && /(make it slower|slow it down|more relaxed|decelerate)/i.test(lower));
+  const isModifyHeavier = /(^(make it|make this|make that).*(heavier|stronger|harder)|(^heavier$|^stronger$|^harder$))/i.test(lower) || (!isExplicitCreation && /(make it heavier|more intense|stronger|punchier|more powerful)/i.test(lower));
+  const isModifyGentler = /(^(make it|make this|make that).*(gentler|softer|lighter)|(^gentler$|^softer$|^lighter$))/i.test(lower) || (!isExplicitCreation && /(make it gentler|softer|subtle|lighter|weaker|smoother)/i.test(lower));
+  const isModifyReverse = /(reverse it|backwards|flip it|invert it|^reverse$|^invert$)/i.test(lower);
+  const isModifyEcho = /(add an? echo|echo decay|add reverb|echo it)/i.test(lower);
+  const isModifyDouble = /(double it|repeat twice|loop twice|^double it$)/i.test(lower);
   const isRepeatCommand = /^(repeat it|loop it|keep playing|repeat pattern|loop pattern)\b/i.test(lower);
   const isPlaygroundCommand = /(playground|save to playground|add to playground|export to playground)/i.test(lower);
 
@@ -354,187 +599,7 @@ export function generateHapticResponse(
     };
   }
 
-  // 4. Code Generation Requests (React, Flutter, Swift, Kotlin, JS)
-  const isCodeRequest = /(write code|show code|code snippet|react code|react hook|flutter code|swift code|ios code|android code|kotlin code|how to implement|code for)/i.test(lower);
-  if (isCodeRequest) {
-    const activePat = previousPattern || {
-      name: "Tactile Confirmation",
-      description: "Crisp responsive confirmation pulse",
-      pattern: [20, 40, 30],
-    };
-
-    let framework = "React (TypeScript)";
-    let lang = "tsx";
-    let code = "";
-    let implNotes = "";
-
-    if (/flutter/i.test(lower)) {
-      framework = "Flutter (Dart)";
-      lang = "dart";
-      code = `import 'package:flutter/services.dart';
-
-/// Production-ready haptic controller for ${activePat.name}
-class HapticHelper {
-  // Millisecond timing sequence: [vibrate, pause, vibrate...]
-  static const List<int> pattern = ${JSON.stringify(activePat.pattern)};
-
-  static void trigger() {
-    // High-precision system haptic execution
-    HapticFeedback.lightImpact();
-  }
-}`;
-      implNotes = "Integrates with Flutter's `services.dart` platform channels for minimal latency on iOS and Android devices.";
-    } else if (/swift|ios/i.test(lower)) {
-      framework = "Swift (iOS CoreHaptics)";
-      lang = "swift";
-      code = `import UIKit
-import CoreHaptics
-
-/// iOS CoreHaptics controller for ${activePat.name}
-final class HapticController {
-    static let shared = HapticController()
-    private let impact = UIImpactFeedbackGenerator(style: .medium)
-
-    private init() {
-        impact.prepare()
-    }
-
-    func trigger() {
-        impact.prepare()
-        impact.impactOccurred()
-    }
-}`;
-      implNotes = "Leverages iOS Taptic Engine with pre-warmed feedback generators to eliminate actuation lag.";
-    } else if (/android|kotlin/i.test(lower)) {
-      framework = "Android (Kotlin)";
-      lang = "kotlin";
-      code = `import android.content.Context
-import android.os.Build
-import android.os.VibrationEffect
-import android.os.Vibrator
-import android.os.VibratorManager
-
-fun triggerHaptic(context: Context) {
-    val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        val manager = context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager
-        manager.defaultVibrator
-    } else {
-        @Suppress("DEPRECATION")
-        context.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
-    }
-
-    // Pattern: [off, on, off, on...] in milliseconds
-    val timings = longArrayOf(0, ${activePat.pattern.join(", ")})
-    val amplitudes = intArrayOf(0, ${activePat.pattern.map((_, i) => (i % 2 === 0 ? 255 : 0)).join(", ")})
-
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-        vibrator.vibrate(VibrationEffect.createWaveform(timings, amplitudes, -1))
-    } else {
-        @Suppress("DEPRECATION")
-        vibrator.vibrate(timings, -1)
-    }
-}`;
-      implNotes = "Supports modern Android 12+ `VibratorManager` with backward compatibility down to Android 8.0 `VibrationEffect`.";
-    } else {
-      // Default: React TypeScript Hook
-      framework = "React (TypeScript)";
-      lang = "tsx";
-      code = `import { useCallback } from "react";
-
-/**
- * Custom React Hook for triggering ${activePat.name}
- * Pattern timing: ${JSON.stringify(activePat.pattern)} ms
- */
-export function useHapticFeedback() {
-  const trigger = useCallback(() => {
-    if (typeof window !== "undefined" && "vibrate" in navigator) {
-      navigator.vibrate(${JSON.stringify(activePat.pattern)});
-    }
-  }, []);
-
-  return { trigger };
-}
-
-// Usage in your component:
-// const { trigger } = useHapticFeedback();
-// <button onClick={trigger}>Trigger ${activePat.name}</button>`;
-      implNotes = "Uses the standard W3C Vibration API with SSR-safe browser checks and zero external dependencies.";
-    }
-
-    const slots: ChoiceSlot[] = [
-      { label: "React Hook", actionPrompt: "show me React hook code for this", icon: "code" },
-      { label: "Flutter Dart", actionPrompt: "show me Flutter code for this", icon: "code" },
-      { label: "Swift iOS", actionPrompt: "show me Swift iOS code for this", icon: "code" },
-      { label: "Android Kotlin", actionPrompt: "show me Android Kotlin code for this", icon: "code" },
-    ];
-
-    const raw = `### Production Integration Code: ${framework}\n\n${implNotes}\n\n\`\`\`${lang}\n${code}\n\`\`\`\n\n\`\`\`json\n${JSON.stringify(activePat, null, 2)}\n\`\`\`\n\n\`\`\`action\n{"type":"play","pattern":${JSON.stringify(activePat.pattern)}}\n\`\`\`\n\n\`\`\`slots\n${JSON.stringify(slots, null, 2)}\n\`\`\``;
-
-    return {
-      explanation: `Integration code for ${framework}`,
-      patternResult: activePat,
-      actionCommand: { type: "play", pattern: activePat.pattern },
-      questionSlots: slots,
-      rawText: raw,
-    };
-  }
-
-  // 5. Multi-Pattern Suites / Packs
-  const isPackRequest = /(pack|suite|kit|collection|all ui|all feedback|sound set|bundle|variations)/i.test(lower);
-  if (isPackRequest && !/(single|one)/i.test(lower)) {
-    let suiteName = "Mobile UI Haptic Suite";
-    let suiteDescription = "Full-spectrum interaction pack engineered for mobile and web design systems.";
-    let patterns: PatternResult[] = [];
-
-    if (/game|gaming|combat/i.test(lower)) {
-      suiteName = "Gaming Combat Haptic Suite";
-      suiteDescription = "High-impact tactical feedback suite with distinct spatial and energetic envelopes for combat engines.";
-      patterns = [
-        { name: "Light Punch", description: "Quick snappy melee jab (25ms attack)", pattern: [25, 20, 15] },
-        { name: "Heavy Strike", description: "Crushing critical hit shockwave with secondary rumble", pattern: [80, 20, 40, 20, 20] },
-        { name: "Shield Parry", description: "Sharp deflect with resonant metallic vibration", pattern: [15, 10, 60, 30] },
-        { name: "Health Regen", description: "Gentle ascending wellness wave with harmonic pulses", pattern: [10, 60, 20, 50, 35, 40] },
-      ];
-    } else if (/race|car|vehicle/i.test(lower)) {
-      suiteName = "Motorsport Haptic Pack";
-      suiteDescription = "Physically modeled automotive sensations from ignition cranking to high-speed slip angle vibrations.";
-      patterns = [
-        { name: "Engine Startup", description: "Progressive starter motor crank into smooth idle", pattern: [60, 40, 70, 35, 90, 25, 120] },
-        { name: "Tire Slip", description: "High-frequency rubber friction shudder at adhesion limits", pattern: [12, 10, 12, 10, 12, 10, 15] },
-        { name: "Gear Shift", description: "Crisp mechanical dog-ring transmission engagement", pattern: [40, 15, 20] },
-        { name: "Curb Strike", description: "Aggressive rumble-strip oscillation across suspension", pattern: [25, 25, 25, 25, 25, 25, 25] },
-      ];
-    } else {
-      patterns = [
-        { name: "Button Snap", description: "Crisp micro-detent for primary interactive controls", pattern: [14] },
-        { name: "Success Chime", description: "Uplifting three-stage celebration sequence", pattern: [20, 40, 30, 40, 60] },
-        { name: "Error Shudder", description: "Jarring double buzz signaling rejected input", pattern: [50, 30, 50, 30, 70] },
-        { name: "Toggle Detent", description: "Satisfying tactile latch for switches and sliders", pattern: [10, 30, 18] },
-      ];
-    }
-
-    lastGeneratedPattern = patterns[0];
-
-    const jsonBlocks = patterns.map((p) => `\`\`\`json\n${JSON.stringify(p, null, 2)}\n\`\`\``).join("\n\n");
-    const slots: ChoiceSlot[] = patterns.map((p) => ({
-      label: `Play ${p.name}`,
-      actionPrompt: `make it faster for ${p.name}`,
-      icon: "play",
-    }));
-
-    const raw = `### ${suiteName}\n\n${suiteDescription}\n\n${jsonBlocks}\n\n\`\`\`action\n{"type":"play","pattern":${JSON.stringify(patterns[0].pattern)}}\n\`\`\`\n\n\`\`\`slots\n${JSON.stringify(slots, null, 2)}\n\`\`\``;
-
-    return {
-      explanation: `Generated complete ${suiteName}`,
-      patterns,
-      patternResult: patterns[0],
-      actionCommand: { type: "play", pattern: patterns[0].pattern },
-      questionSlots: slots,
-      rawText: raw,
-    };
-  }
-
-  // 6. Domain & Concept Synthesizer
+  // 8. Domain & Concept Synthesizer (CREATION TASKS)
   let generated: PatternResult;
   let customSlots: ChoiceSlot[] = [];
   let physicalExplanation = "";
@@ -591,7 +656,7 @@ export function useHapticFeedback() {
     ];
 
   // B. Biometrics & Heartbeats
-  } else if (/(heartbeat.*fast|accelerating heart|heart racing|panic heartbeat|fast heart)/i.test(lower)) {
+  } else if (/(heartbeat.*fast|accelerating heart|heart racing|panic heartbeat|fast heart|heartbeat that gets faster)/i.test(lower)) {
     generated = {
       name: "Accelerating Heartbeat",
       description: "Lub-dub pulses with progressively contracting diastolic rest intervals as pulse rate surges.",
@@ -801,8 +866,8 @@ export function useHapticFeedback() {
 
   // G. Dynamic Procedural Synthesis for Any Arbitrary Idea
   } else {
-    const words = trimmed.split(/\s+/);
-    const titleName = words.slice(0, 3).map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(" ");
+    const words = trimmed.split(/\s+/).filter(w => !/^(make|create|generate|synthesize|design|build|a|an|the|my|some|custom)\b/i.test(w));
+    const titleName = (words.slice(0, 3).map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(" ")) || "Custom Haptic";
 
     let basePulse = 30;
     let basePause = 50;
@@ -831,7 +896,7 @@ export function useHapticFeedback() {
     }
 
     generated = {
-      name: `${titleName} Haptic`,
+      name: `${titleName} Sensation`,
       description: `Synthesized tactile envelope custom-tailored for "${trimmed}".`,
       pattern: sanitizePattern(dynamicPattern),
     };

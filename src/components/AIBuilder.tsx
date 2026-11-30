@@ -906,8 +906,8 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
                   <p className="text-sm leading-relaxed whitespace-pre-wrap">{msg.content || ""}</p>
                 )}
 
-                {/* Pre-allocated Waveform Skeleton during streaming when pattern is not yet fully parsed */}
-                {msg.isStreaming && (!msg.patterns || msg.patterns.length === 0) && (
+                {/* Pre-allocated Waveform Skeleton during streaming when a pattern is being synthesized */}
+                {msg.isStreaming && (!msg.patterns || msg.patterns.length === 0) && (msg.content.includes("```json") || msg.content.includes('"pattern"')) && (
                   <div className="mt-3 rounded-2xl border border-primary/20 bg-card/60 p-3.5 shadow-sm">
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-1.5">

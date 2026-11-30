@@ -88,6 +88,29 @@ describe("TrueHaptics Intelligent AI Engine", () => {
       expect(res.actionCommand?.type).toBe("stop");
       expect(res.patternResult).toBeUndefined();
     });
+
+    it("answers capability questions conversationally without forcing a pattern or preset", () => {
+      const res = generateHapticResponse("can you actually make my haptics?");
+      expect(res.patternResult).toBeUndefined();
+      expect(res.actionCommand).toBeUndefined();
+      expect(res.rawText).toContain("Yes, I can design and synthesize custom haptic patterns");
+      expect(res.rawText).not.toContain("Can You Actually");
+    });
+
+    it("answers greetings naturally without dumping preset buttons or patterns", () => {
+      const res = generateHapticResponse("hi");
+      expect(res.patternResult).toBeUndefined();
+      expect(res.rawText).toContain("Hello! I am your TrueHaptics AI assistant");
+      expect(res.questionSlots).toBeUndefined();
+    });
+
+    it("answers technical questions directly without forcing a pattern", () => {
+      const res = generateHapticResponse("what is the difference between ERM and LRA?");
+      expect(res.patternResult).toBeUndefined();
+      expect(res.rawText).toContain("ERM vs. LRA");
+      expect(res.rawText).toContain("Eccentric Rotating Mass");
+      expect(res.rawText).toContain("Linear Resonant Actuator");
+    });
   });
 
   describe("Conversational Refinement & Modification", () => {
