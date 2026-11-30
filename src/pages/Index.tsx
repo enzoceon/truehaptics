@@ -37,17 +37,26 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
   const [showOnboarding, setShowOnboarding] = useState(() => {
     return !localStorage.getItem(ONBOARDING_KEY);
   });
-  const [activeTab, setActiveTab] = useState<TabId>(initialTab || TAB_ROUTE_MAP[location.pathname] || "playground");
+  const resolvedTab = initialTab || TAB_ROUTE_MAP[location.pathname] || "playground";
+  const [activeTab, setActiveTab] = useState<TabId>(resolvedTab);
   const [tabsVisible, setTabsVisible] = useState(true);
   const playgroundScrollRef = useRef<HTMLDivElement>(null);
   const lastScrollTop = useRef(0);
   const [deviceType, setDeviceType] = useState<"mobile" | "tablet" | "desktop">("mobile");
-  const [visitedTabs, setVisitedTabs] = useState<Record<TabId, boolean>>({
-    playground: (initialTab || TAB_ROUTE_MAP[location.pathname] || "playground") === "playground",
-    builder: false,
-    ai: false,
-    docs: false,
-  });
+  const [visitedTabs, setVisitedTabs] = useState<Record<TabId, boolean>>(() => ({
+    playground: true,
+    builder: resolvedTab === "builder",
+    ai: resolvedTab === "ai",
+    docs: resolvedTab === "docs",
+  }));
+
+  useEffect(() => {
+    const tab = initialTab || TAB_ROUTE_MAP[location.pathname];
+    if (tab && tab !== activeTab) {
+      setActiveTab(tab);
+      setVisitedTabs((prev) => ({ ...prev, [tab]: true }));
+    }
+  }, [initialTab, location.pathname, activeTab]);
 
   useEffect(() => {
     const syncDeviceType = () => {
@@ -159,7 +168,7 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
           style={{ display: activeTab === "playground" ? "block" : "none" }}
           className="h-full overflow-y-auto overflow-x-hidden overscroll-y-contain touch-pan-y scrollbar-hide pb-16"
         >
-          {visitedTabs.playground && <PlaygroundTab />}
+          {(visitedTabs.playground || activeTab === "playground") && <PlaygroundTab />}
         </div>
 
         {/* Editor */}
@@ -167,7 +176,7 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
           style={{ display: activeTab === "builder" ? "block" : "none" }}
           className="h-full overflow-y-auto overflow-x-hidden overscroll-y-contain touch-pan-y scrollbar-hide pb-16"
         >
-          {visitedTabs.builder && <EditorTab />}
+          {(visitedTabs.builder || activeTab === "builder") && <EditorTab />}
         </div>
 
         {/* AI Builder */}
@@ -180,7 +189,7 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
             <span className="text-sm text-muted-foreground ml-1.5">— describe what you need</span>
           </div>
           <div className="flex-1 min-h-0">
-            {visitedTabs.ai && <AIBuilder />}
+            {(visitedTabs.ai || activeTab === "ai") && <AIBuilder />}
           </div>
         </div>
 
@@ -189,7 +198,7 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
           style={{ display: activeTab === "docs" ? "block" : "none" }}
           className="h-full overflow-y-auto overflow-x-hidden overscroll-y-contain touch-pan-y scrollbar-hide pb-16"
         >
-          {visitedTabs.docs && <DocsTab />}
+          {(visitedTabs.docs || activeTab === "docs") && <DocsTab />}
         </div>
       </div>
 

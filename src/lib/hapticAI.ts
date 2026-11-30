@@ -59,6 +59,7 @@ export function sanitizePattern(pattern: number[]): number[] {
  * Multi-tier extraction of pattern objects from text.
  */
 export function extractPatterns(text: string): PatternResult[] {
+  if (!text || typeof text !== "string") return [];
   const patterns: PatternResult[] = [];
 
   // Tier 1: ```json { "name": ..., "pattern": [...] } ``` blocks (supports multiple in one text)
@@ -130,6 +131,7 @@ export function extractPatterns(text: string): PatternResult[] {
  * Extracts interactive choice/question slots from text.
  */
 export function extractChoiceSlots(text: string): ChoiceSlot[] {
+  if (!text || typeof text !== "string") return [];
   const slots: ChoiceSlot[] = [];
   const slotBlockRegex = /```(?:slots|choices)?\s*\n?\s*(\[[\s\S]*?\])\s*\n?\s*```/g;
   let match: RegExpExecArray | null;
@@ -156,6 +158,7 @@ export function extractChoiceSlots(text: string): ChoiceSlot[] {
  * Extracts action commands from text.
  */
 export function extractActions(text: string, patternsFallback?: PatternResult[]): ActionCommand[] {
+  if (!text || typeof text !== "string") return [];
   const actions: ActionCommand[] = [];
 
   const actionRegex = /```action\s*\n?\s*(\{[\s\S]*?\})\s*\n?\s*```/g;
@@ -190,11 +193,12 @@ export function extractActions(text: string, patternsFallback?: PatternResult[])
 /**
  * Removes code, action, and slots blocks for clean markdown prose presentation.
  */
-export function removeTechnicalBlocks(text: string): string {
+export function removeTechnicalBlocks(text: string = ""): string {
+  if (!text || typeof text !== "string") return "";
   return text
-    .replace(/```action\s*\n?\s*\{[\s\S]*?\}\s*\n?\s*```/gi, "")
-    .replace(/```(?:slots|choices)\s*\n?\s*\[[\s\S]*?\]\s*\n?\s*```/gi, "")
-    .replace(/```(?:json)?\s*\n?\s*\{[\s\S]*?\}\s*\n?\s*```/gi, "")
+    .replace(/```action[\s\S]*?(?:```|$)/gi, "")
+    .replace(/```(?:slots|choices)[\s\S]*?(?:```|$)/gi, "")
+    .replace(/```(?:json)?\s*\{[\s\S]*?"pattern"[\s\S]*?\}(?:\s*```|$)/gi, "")
     .trim();
 }
 

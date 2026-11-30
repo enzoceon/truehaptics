@@ -66,7 +66,15 @@ function loadStoredMessages(): Message[] {
   try {
     const raw = localStorage.getItem(AI_CHAT_STORAGE_KEY);
     if (!raw) return [];
-    return JSON.parse(raw);
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (m): m is Message =>
+        Boolean(m) &&
+        typeof m === "object" &&
+        (m.role === "user" || m.role === "assistant") &&
+        typeof m.content === "string"
+    );
   } catch {
     return [];
   }
@@ -136,7 +144,6 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
   const abortRef = useRef<AbortController | null>(null);
   const loadingIntervalRef = useRef<ReturnType<typeof setInterval>>();
   const repeatIntervalRef = useRef<ReturnType<typeof setInterval>>();
-  const pendingSendRef = useRef<string | null>(null);
   const recognitionRef = useRef<any>(null);
   const mediaStreamRef = useRef<MediaStream | null>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
@@ -208,15 +215,7 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
     sample();
   }, []);
 
-  // Handle pending send after suggestion click
-  useEffect(() => {
-    if (pendingSendRef.current && input === pendingSendRef.current && !isLoading) {
-      pendingSendRef.current = null;
-      const sendBtn = document.querySelector("[data-ai-send]") as HTMLButtonElement;
-      if (sendBtn) sendBtn.click();
-    }
-  }, [input, isLoading]);
-
+  // Auto-scroll on new messages
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
@@ -385,110 +384,125 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
     el.style.height = Math.min(el.scrollHeight, maxH) + "px";
   }, []);
 
-  const handleSend = useCallback(async () => {
-    const text = input.trim();
-    if (!text || isLoading) return;
+  const handleSendMessage = useCallback(
+    async (overrideText?: string) => {
+      const text = (overrideText !== undefined ? overrideText : input).trim();
+      if (!text || isLoading) return;
 
-    trigger("click" as any);
+      trigger("click" as any);
 
-    setActiveLoadingMsgs(getUniqueLoadingMessages(text));
+      setActiveLoadingMsgs(getUniqueLoadingMessages(text));
 
-    const userMsg: Message = { id: `msg-${++msgId}`, role: "user", content: text };
-    setMessages((prev) => {
-      const next = [...prev, userMsg];
-      saveStoredMessages(next);
-      return next;
-    });
-    setInput("");
-    setIsLoading(true);
+      const userMsg: Message = { id: `msg-${++msgId}`, role: "user", content: text };
+      setMessages((prev) => {
+        const next = [...prev, userMsg];
+        saveStoredMessages(next);
+        return next;
+      });
+      setInput("");
+      setIsLoading(true);
 
-    const controller = new AbortController();
-    abortRef.current = controller;
+      const controller = new AbortController();
+      abortRef.current = controller;
 
-    const conversationHistory = [
-      ...messages.filter((m) => !m.isStreaming || m.content).map((m) => ({ role: m.role, content: m.content })),
-      { role: "user", content: text },
-    ];
+      const conversationHistory = [
+        ...messages.filter((m) => !m.isStreaming || m.content).map((m) => ({ role: m.role, content: m.content })),
+        { role: "user", content: text },
+      ];
 
-    try {
-      const finalContent = await streamLocalChat(conversationHistory, {
-        signal: controller.signal,
-        onChunk: (_delta, fullText) => {
-          setMessages((prev) => {
-            const last = prev[prev.length - 1];
-            if (last?.role === "assistant") {
-              return prev.map((m, i) =>
-                i === prev.length - 1 ? { ...m, content: fullText, isStreaming: true } : m
-              );
-            }
-            return [
+      try {
+        const finalContent = await streamLocalChat(conversationHistory, {
+          signal: controller.signal,
+          onChunk: (_delta, fullText) => {
+            const streamingPatterns = extractPatterns(fullText);
+            const streamingChoices = extractChoiceSlots(fullText);
+            setMessages((prev) => {
+              const last = prev[prev.length - 1];
+              if (last?.role === "assistant") {
+                return prev.map((m, i) =>
+                  i === prev.length - 1
+                    ? {
+                        ...m,
+                        content: fullText,
+                        patterns: streamingPatterns.length > 0 ? streamingPatterns : m.patterns,
+                        choiceSlots: streamingChoices.length > 0 ? streamingChoices : m.choiceSlots,
+                        isStreaming: true,
+                      }
+                    : m
+                );
+              }
+              return [
+                ...prev,
+                {
+                  id: `msg-${++msgId}`,
+                  role: "assistant",
+                  content: fullText,
+                  patterns: streamingPatterns,
+                  choiceSlots: streamingChoices,
+                  isStreaming: true,
+                },
+              ];
+            });
+          },
+        });
+
+        const patterns = extractPatterns(finalContent);
+        const actions = extractActions(finalContent, patterns);
+        const choiceSlots = extractChoiceSlots(finalContent);
+
+        setMessages((prev) => {
+          const last = prev[prev.length - 1];
+          let next: Message[];
+          if (last?.role === "assistant") {
+            next = prev.map((m, i) =>
+              i === prev.length - 1
+                ? { ...m, content: finalContent, patterns, actions, choiceSlots, isStreaming: false }
+                : m
+            );
+          } else {
+            next = [
               ...prev,
               {
                 id: `msg-${++msgId}`,
                 role: "assistant",
-                content: fullText,
-                isStreaming: true,
+                content: finalContent,
+                patterns,
+                actions,
+                choiceSlots,
+                isStreaming: false,
               },
             ];
-          });
-        },
-      });
+          }
+          saveStoredMessages(next);
+          return next;
+        });
 
-      const patterns = extractPatterns(finalContent);
-      const actions = extractActions(finalContent, patterns);
-      const choiceSlots = extractChoiceSlots(finalContent);
-
-      setMessages((prev) => {
-        const last = prev[prev.length - 1];
-        let next: Message[];
-        if (last?.role === "assistant") {
-          next = prev.map((m, i) =>
-            i === prev.length - 1
-              ? { ...m, content: finalContent, patterns, actions, choiceSlots, isStreaming: false }
-              : m
-          );
-        } else {
-          next = [
+        // Auto-execute play or action
+        for (const action of actions) {
+          executeAction(action);
+        }
+        trigger("success" as any);
+      } catch (e: any) {
+        if (e.name === "AbortError") return;
+        setMessages((prev) => {
+          const next = [
             ...prev,
             {
               id: `msg-${++msgId}`,
               role: "assistant",
-              content: finalContent,
-              patterns,
-              actions,
-              choiceSlots,
+              content: `⚠️ ${e.message || "Failed to generate haptic pattern."}`,
               isStreaming: false,
             },
           ];
-        }
-        saveStoredMessages(next);
-        return next;
-      });
-
-      // Auto-execute play or action
-      for (const action of actions) {
-        executeAction(action);
+          saveStoredMessages(next);
+          return next;
+        });
+      } finally {
+        setIsLoading(false);
       }
-      trigger("success" as any);
-    } catch (e: any) {
-      if (e.name === "AbortError") return;
-      setMessages((prev) => {
-        const next = [
-          ...prev,
-          {
-            id: `msg-${++msgId}`,
-            role: "assistant",
-            content: `⚠️ ${e.message || "Failed to generate haptic pattern."}`,
-            isStreaming: false,
-          },
-        ];
-        saveStoredMessages(next);
-        return next;
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  }, [input, isLoading, trigger, messages, executeAction]);
+    },
+    [input, isLoading, trigger, messages, executeAction]
+  );
 
   const handlePlay = useCallback(
     (patternKey: string, pattern: number[]) => {
@@ -600,6 +614,7 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
   }, []);
 
   const renderPatternCard = (p: PatternResult, msgId: string, pi: number) => {
+    if (!p || !Array.isArray(p.pattern) || p.pattern.length === 0) return null;
     const patKey = `${msgId}-${pi}`;
     const isPlaying = playingPattern === patKey || playingPattern === `suite-${pi}`;
     const isCopied = copiedPattern === patKey;
@@ -846,9 +861,7 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
                 <button
                   key={i}
                   onClick={() => {
-                    pendingSendRef.current = s;
-                    setInput(s);
-                    trigger("click" as any);
+                    handleSendMessage(s);
                   }}
                   className="text-left p-2.5 rounded-xl border border-border bg-card hover:border-primary/40 transition-all active:scale-95 shadow-sm"
                 >
@@ -884,15 +897,18 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
                 {msg.role === "assistant" ? (
                   <div className="text-sm leading-relaxed text-foreground prose prose-sm prose-neutral dark:prose-invert max-w-none [&_p]:my-1.5 [&_ul]:my-1.5 [&_ol]:my-1.5 [&_li]:my-0.5 [&_pre]:my-0 [&_pre]:bg-transparent [&_pre]:p-0 [&_code]:font-mono">
                     <ReactMarkdown components={renderMarkdownCode(msg.id)}>
-                      {removeTechnicalBlocks(msg.content)}
+                      {removeTechnicalBlocks(msg.content) ||
+                        (msg.patterns && msg.patterns.length > 0
+                          ? "Here is your generated haptic sequence:"
+                          : msg.content || "")}
                     </ReactMarkdown>
                   </div>
                 ) : (
-                  <p className="text-sm leading-relaxed whitespace-pre-wrap">{msg.content}</p>
+                  <p className="text-sm leading-relaxed whitespace-pre-wrap">{msg.content || ""}</p>
                 )}
 
                 {/* Multiple Pattern Suite Header & Cards */}
-                {msg.patterns && msg.patterns.length > 0 && !msg.isStreaming && (
+                {msg.patterns && msg.patterns.length > 0 && (
                   <div className="mt-3.5 space-y-2.5">
                     {msg.patterns.length > 1 && (
                       <div className="flex items-center justify-between px-1 mb-1">
@@ -927,9 +943,7 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
                         <button
                           key={si}
                           onClick={() => {
-                            setInput(slot.actionPrompt);
-                            pendingSendRef.current = slot.actionPrompt;
-                            trigger("click" as any);
+                            handleSendMessage(slot.actionPrompt);
                           }}
                           className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-card hover:bg-primary/10 hover:border-primary/50 px-3 py-1 text-[11px] font-heading font-medium text-foreground transition-all active:scale-95 shadow-sm"
                         >
@@ -1077,7 +1091,7 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey) {
                   e.preventDefault();
-                  handleSend();
+                  handleSendMessage();
                 }
               }}
               placeholder="Describe any haptic, sound, or code..."
@@ -1118,7 +1132,7 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
             )}
           </div>
           <button
-            onClick={handleSend}
+            onClick={() => handleSendMessage()}
             disabled={!input.trim() || isLoading}
             data-ai-send
             className="h-10 w-10 rounded-xl gradient-primary flex items-center justify-center disabled:opacity-50 flex-shrink-0 active:scale-90 transition-transform"
