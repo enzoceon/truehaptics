@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import {
   extractPatterns,
   extractActions,
+  extractChoiceSlots,
   removeTechnicalBlocks,
   streamLocalChat,
 } from "../lib/webllm";
@@ -25,6 +26,7 @@ describe("TrueHaptics Intelligent AI Engine", () => {
       expect(res.patternResult?.name).toBe("Engine Startup");
       expect(res.patternResult?.pattern.length).toBeGreaterThan(4);
       expect(res.actionCommand?.type).toBe("play");
+      expect(res.questionSlots?.length).toBeGreaterThan(0);
     });
 
     it("generates an accelerating heartbeat pattern", () => {
@@ -33,6 +35,20 @@ describe("TrueHaptics Intelligent AI Engine", () => {
       expect(res.patternResult?.pattern).toEqual([
         40, 120, 50, 400, 45, 90, 55, 300, 50, 70, 60, 200, 55, 50, 65,
       ]);
+    });
+
+    it("generates production code snippets for React, Flutter, Swift, and Android", () => {
+      const res = generateHapticResponse("show me react code for this button click");
+      expect(res.rawText).toContain("useHapticFeedback");
+      expect(res.rawText).toContain("navigator.vibrate");
+      expect(res.questionSlots?.some((s) => s.label.includes("Flutter"))).toBe(true);
+    });
+
+    it("generates complete multi-pattern suites for UI or gaming packs", () => {
+      const res = generateHapticResponse("Create a complete mobile UI feedback pack");
+      expect(res.patterns).toBeDefined();
+      expect(res.patterns!.length).toBeGreaterThanOrEqual(3);
+      expect(res.rawText).toContain("Button Snap");
     });
 
     it("generates a car horn pattern", () => {
@@ -169,6 +185,23 @@ Enjoy!`;
       expect(actions).toHaveLength(1);
       expect(actions[0].type).toBe("playground");
       expect(actions[0].name).toBe("Phonk");
+    });
+  });
+
+  describe("extractChoiceSlots", () => {
+    it("extracts interactive choice slots from slots blocks", () => {
+      const output = `Here are some options:
+\`\`\`slots
+[
+  {"label": "⚡ Faster Tempo", "actionPrompt": "make it 30% faster"},
+  {"label": "🔥 Heavier Punch", "actionPrompt": "make it heavier"}
+]
+\`\`\``;
+      const slots = extractChoiceSlots(output);
+      expect(slots).toHaveLength(2);
+      expect(slots[0].label).toBe("⚡ Faster Tempo");
+      expect(slots[0].actionPrompt).toBe("make it 30% faster");
+      expect(slots[1].label).toBe("🔥 Heavier Punch");
     });
   });
 

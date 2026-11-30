@@ -8,9 +8,11 @@
 export {
   type PatternResult,
   type ActionCommand,
+  type ChoiceSlot,
   type HapticGenerationResult,
   extractPatterns,
   extractActions,
+  extractChoiceSlots,
   removeTechnicalBlocks,
   streamLocalChat,
   generateHapticResponse,
