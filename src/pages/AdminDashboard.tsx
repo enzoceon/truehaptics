@@ -11,7 +11,6 @@ import { Input } from "@/components/ui/input";
 import { Pencil, Save, Play, Square } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { useAdmin } from "@/hooks/useAdmin";
 import { supabase } from "@/integrations/supabase/client";
 import { useCustomPresets, type CustomCategoryData } from "@/hooks/useCustomPresets";
 import { toast } from "sonner";
@@ -71,32 +70,9 @@ const NAV_ITEMS: { id: Tab; label: string; icon: typeof Settings }[] = [
 ];
 
 export default function AdminDashboard() {
-  const { user, isAdmin, loading, signOut } = useAdmin();
   const navigate = useNavigate();
   const [tab, setTab] = useState<Tab>("overview");
   const [sidebarOpen, setSidebarOpen] = useState(false);
-
-  useEffect(() => {
-    if (!loading && (!user || !isAdmin)) {
-      navigate("/admin", { replace: true });
-    }
-  }, [user, isAdmin, loading, navigate]);
-
-  if (loading) {
-    return (
-      <div className="fixed inset-0 flex items-center justify-center bg-background">
-        <Loader2 className="w-6 h-6 animate-spin text-primary" />
-      </div>
-    );
-  }
-
-  if (!user || !isAdmin) return null;
-
-  const handleSignOut = async () => {
-    haptic("click");
-    await signOut();
-    navigate("/admin");
-  };
 
   const handleTabChange = (t: Tab) => {
     haptic("selection");
@@ -130,7 +106,7 @@ export default function AdminDashboard() {
           </div>
           <div className="flex-1 min-w-0">
             <span className="font-heading font-bold text-foreground text-sm block leading-tight">Admin Panel</span>
-            <span className="text-[9px] text-muted-foreground font-heading truncate block">{user.email}</span>
+            <span className="text-[9px] text-muted-foreground font-heading truncate block">Platform Management</span>
           </div>
         </div>
 
@@ -158,11 +134,7 @@ export default function AdminDashboard() {
 
         {/* Sidebar footer */}
         <div className="px-3 py-3 border-t border-border/50">
-          <Button variant="ghost" onClick={handleSignOut} className="w-full justify-start gap-2 text-muted-foreground hover:text-foreground font-heading text-xs">
-            <LogOut className="w-4 h-4" />
-            Sign Out
-          </Button>
-          <Button variant="ghost" onClick={() => navigate("/")} className="w-full justify-start gap-2 text-muted-foreground hover:text-foreground font-heading text-xs mt-1">
+          <Button variant="ghost" onClick={() => navigate("/")} className="w-full justify-start gap-2 text-muted-foreground hover:text-foreground font-heading text-xs">
             <Home className="w-4 h-4" />
             Back to App
           </Button>
@@ -719,8 +691,7 @@ function AdminsTab({ currentUserId }: { currentUserId: string }) {
   };
 
   // Check if current user's email matches
-  const { user: currentUser } = useAdmin();
-  const currentEmail = currentUser?.email?.toLowerCase() || "";
+  const currentEmail = "";
 
   return (
     <div className="space-y-6">

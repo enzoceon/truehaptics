@@ -1,6 +1,6 @@
-import { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { Copy, Check, Zap, Terminal, Layers, Globe, Smartphone, Tablet, Monitor, Code2, Gauge, Palette, Activity, Vibrate, User, LogOut, Pencil, Camera, Loader2 } from "lucide-react";
+import { Copy, Check, Zap, Terminal, Layers, Globe, Smartphone, Tablet, Monitor, Code2, Gauge, Palette, Activity, Vibrate } from "lucide-react";
 import HapticPlayground from "@/components/HapticPlayground";
 import PatternBuilder from "@/components/PatternBuilder";
 import CodeExamples from "@/components/CodeExamples";
@@ -9,17 +9,9 @@ import AIPromptSection from "@/components/AIPromptSection";
 import AIBuilder from "@/components/AIBuilder";
 import Onboarding from "@/components/Onboarding";
 import BottomTabs, { type TabId } from "@/components/BottomTabs";
-import { AuthDialog } from "@/components/AuthDialog";
-import { UserOnboarding } from "@/components/UserOnboarding";
 import { useHaptics } from "@/hooks/useHaptics";
-import { useAuth } from "@/hooks/useAuth";
-import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { LIBRARY_CATEGORY_COUNT, LIBRARY_PRESET_COUNT, trigger as haptic } from "@/lib/haptics";
-import { toast } from "sonner";
 
 const ONBOARDING_KEY = "truehaptics_onboarded";
 
@@ -39,7 +31,6 @@ const ROUTE_TAB_MAP: Record<TabId, string> = {
 
 export default function Index({ initialTab }: { initialTab?: TabId }) {
   const { trigger, isSupported, isMobile: hapticMobile } = useHaptics();
-  const { user, profile, loading: authLoading, signOut, needsOnboarding, refreshProfile, updateProfile } = useAuth();
   const isMobile = useIsMobile();
   const navigate = useNavigate();
   const location = useLocation();
@@ -48,16 +39,8 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
   });
   const [activeTab, setActiveTab] = useState<TabId>(initialTab || TAB_ROUTE_MAP[location.pathname] || "playground");
   const [tabsVisible, setTabsVisible] = useState(true);
-  const [showAuthDialog, setShowAuthDialog] = useState(false);
-  const [showUserOnboarding, setShowUserOnboarding] = useState(false);
-  const [showProfileSheet, setShowProfileSheet] = useState(false);
   const playgroundScrollRef = useRef<HTMLDivElement>(null);
   const lastScrollTop = useRef(0);
-  const [tempName, setTempName] = useState(profile?.display_name || "");
-  const [showNameSheet, setShowNameSheet] = useState(false);
-  const [showAvatarSheet, setShowAvatarSheet] = useState(false);
-  const [savingName, setSavingName] = useState(false);
-  const [savingAvatarId, setSavingAvatarId] = useState<string | null>(null);
   const [deviceType, setDeviceType] = useState<"mobile" | "tablet" | "desktop">("mobile");
   const [visitedTabs, setVisitedTabs] = useState<Record<TabId, boolean>>({
     playground: (initialTab || TAB_ROUTE_MAP[location.pathname] || "playground") === "playground",
@@ -65,10 +48,6 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
     ai: false,
     docs: false,
   });
-
-  useEffect(() => {
-    setTempName(profile?.display_name || "");
-  }, [profile?.display_name]);
 
   useEffect(() => {
     const syncDeviceType = () => {
@@ -89,18 +68,6 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
     trigger("success" as any);
   };
 
-  // Show user onboarding after login if not onboarded
-  useEffect(() => {
-    if (authLoading) return;
-
-    if (user && (!profile || !profile.onboarded)) {
-      setShowUserOnboarding(true);
-      return;
-    }
-
-    setShowUserOnboarding(false);
-  }, [authLoading, user, profile]);
-
   // Sync URL when tab changes
   const handleTabChange = useCallback((tab: TabId) => {
     setActiveTab(tab);
@@ -119,7 +86,7 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
     };
     window.addEventListener("switch-tab", handler);
     return () => window.removeEventListener("switch-tab", handler);
-  }, []);
+  }, [handleTabChange]);
 
   const handleScroll = useCallback(() => {
     const el = playgroundScrollRef.current;
@@ -154,143 +121,13 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
     setVisitedTabs((prev) => (prev[activeTab] ? prev : { ...prev, [activeTab]: true }));
   }, [activeTab]);
 
-  const handleProfileClick = () => {
-    haptic("click");
-    if (user) {
-      setShowProfileSheet(true);
-    } else {
-      setShowAuthDialog(true);
-    }
-  };
-
-  const handleSignOut = async () => {
-    haptic("click");
-    await signOut();
-    setShowProfileSheet(false);
-  };
-
-  const AVATAR_PRESETS: { id: string; label: string; url: string; bg: string }[] = [
-    { id: "avatar_blue", label: "Blue", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=blue&backgroundColor=b6e3f4", bg: "bg-blue-500/20" },
-    { id: "avatar_orange", label: "Orange", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=orange&backgroundColor=ffdfbf", bg: "bg-orange-500/20" },
-    { id: "avatar_green", label: "Green", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=green&backgroundColor=c0f0c0", bg: "bg-green-500/20" },
-    { id: "avatar_purple", label: "Purple", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=purple&backgroundColor=d5b8ff", bg: "bg-purple-500/20" },
-    { id: "avatar_red", label: "Red", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=red&backgroundColor=ffc0c0", bg: "bg-red-500/20" },
-    { id: "avatar_cyan", label: "Cyan", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=cyan&backgroundColor=b8f0f0", bg: "bg-cyan-500/20" },
-    { id: "avatar_pink", label: "Pink", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=pink&backgroundColor=ffd6e8", bg: "bg-pink-500/20" },
-    { id: "avatar_amber", label: "Amber", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=amber&backgroundColor=ffe0a0", bg: "bg-amber-500/20" },
-    { id: "avatar_indigo", label: "Indigo", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=indigo&backgroundColor=c8c8ff", bg: "bg-indigo-500/20" },
-    { id: "avatar_teal", label: "Teal", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=teal&backgroundColor=b0e0d0", bg: "bg-teal-500/20" },
-    { id: "avatar_slate", label: "Slate", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=slate&backgroundColor=d0d0d0", bg: "bg-slate-500/20" },
-    { id: "avatar_rose", label: "Rose", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=rose&backgroundColor=ffc8d8", bg: "bg-rose-500/20" },
-  ];
-
-  const getAvatarUrl = (avatarId: string | null | undefined) => {
-    if (!avatarId) return null;
-    const preset = AVATAR_PRESETS.find(a => a.id === avatarId);
-    return preset?.url || null;
-  };
-
-
-  const handleSaveName = async () => {
-    if (!user || savingName) return;
-    const nextName = tempName.trim().slice(0, 20);
-    setSavingName(true);
-    const { error } = await updateProfile({ display_name: nextName || null });
-    setSavingName(false);
-    if (error) {
-      if (!isMobile) toast.error("Failed to save name");
-      return;
-    }
-    await refreshProfile();
-    setShowNameSheet(false);
-    if (!isMobile) toast.success("Name updated");
-    haptic("success");
-  };
-
-  const handleChangeAvatar = async (avatarId: string) => {
-    if (!user || savingAvatarId) return;
-    setSavingAvatarId(avatarId);
-    const { error } = await updateProfile({ avatar: avatarId });
-    setSavingAvatarId(null);
-    if (error) {
-      if (!isMobile) toast.error("Failed to save avatar");
-      return;
-    }
-    await refreshProfile();
-    setShowAvatarSheet(false);
-    if (!isMobile) toast.success("Avatar updated");
-    haptic("success");
-  };
-
-  const openNestedProfileSheet = useCallback((target: "name" | "avatar") => {
-    const openTarget = () => {
-      if (target === "name") setShowNameSheet(true);
-      else setShowAvatarSheet(true);
-    };
-
-    if (isMobile && showProfileSheet) {
-      setShowProfileSheet(false);
-      window.setTimeout(openTarget, 180);
-      return;
-    }
-
-    openTarget();
-  }, [isMobile, showProfileSheet]);
-
-  const userAvatarUrl = getAvatarUrl(profile?.avatar);
   const StatusIcon = deviceType === "desktop" ? Monitor : deviceType === "tablet" ? Tablet : Smartphone;
   const statusText = !isSupported ? "Unsupported" : deviceType === "desktop" ? "Visual Mode" : hapticMobile ? "Haptics Active" : "Visual Mode";
   const statusDotClass = !isSupported || deviceType === "desktop" ? "bg-destructive" : "bg-success";
-  const currentAuthRedirect = useMemo(() => {
-    if (typeof window === "undefined") return undefined;
-    return `${window.location.origin}${location.pathname}${location.search}${location.hash}`;
-  }, [location.hash, location.pathname, location.search]);
 
   if (showOnboarding) {
     return <Onboarding onComplete={completeOnboarding} />;
   }
-
-  const ProfileContent = () => (
-    <div className="space-y-5">
-      <div className="flex flex-col items-center text-center">
-        {/* Avatar with camera edit */}
-        <div className="relative mb-3">
-          <div className="w-16 h-16 rounded-[16px] gradient-primary flex items-center justify-center overflow-hidden">
-            {userAvatarUrl ? (
-              <img src={userAvatarUrl} alt="Avatar" className="w-full h-full object-cover" />
-            ) : (
-              <User className="w-8 h-8 text-primary-foreground" />
-            )}
-          </div>
-          <button
-            onClick={() => { openNestedProfileSheet("avatar"); haptic("click"); }}
-            className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-primary flex items-center justify-center border-2 border-background"
-          >
-            <Camera className="w-3 h-3 text-primary-foreground" />
-          </button>
-        </div>
-        <div className="flex items-center gap-1.5 mb-1">
-          <h3 className="font-heading text-base font-bold text-foreground">
-            {profile?.display_name || user?.email?.split("@")[0] || "User"}
-          </h3>
-          <button onClick={() => { setTempName(profile?.display_name || ""); openNestedProfileSheet("name"); haptic("click"); }}>
-            <Pencil className="w-3 h-3 text-muted-foreground hover:text-foreground" />
-          </button>
-        </div>
-
-        <p className="text-xs text-muted-foreground">{user?.email}</p>
-        {profile?.use_case && (
-          <span className="mt-2 text-[10px] font-heading px-2.5 py-1 rounded-full bg-primary/10 text-primary">
-            {profile.use_case.replace(/_/g, " ")}
-          </span>
-        )}
-      </div>
-      <Button onClick={handleSignOut} variant="outline" className="w-full font-heading gap-2">
-        <LogOut className="w-4 h-4" />
-        Sign Out
-      </Button>
-    </div>
-  );
 
   return (
     <div className="fixed inset-0 flex flex-col bg-background">
@@ -310,21 +147,6 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
               <StatusIcon className="w-3 h-3" />
             </span>
           </div>
-          {/* Profile icon */}
-          <button
-            onClick={handleProfileClick}
-            className="w-7 h-7 rounded-[8px] border border-border bg-card flex items-center justify-center hover:border-primary/30 transition-colors"
-          >
-            {user && userAvatarUrl ? (
-              <img src={userAvatarUrl} alt="Profile avatar" className="w-full h-full object-cover rounded-[8px]" />
-            ) : user ? (
-              <span className="text-[10px] font-heading font-bold text-primary">
-                {(profile?.display_name || user.email || "U")[0].toUpperCase()}
-              </span>
-            ) : (
-              <User className="w-3.5 h-3.5 text-muted-foreground" />
-            )}
-          </button>
         </div>
       </header>
 
@@ -358,7 +180,7 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
             <span className="text-sm text-muted-foreground ml-1.5">— describe what you need</span>
           </div>
           <div className="flex-1 min-h-0">
-            {visitedTabs.ai && <AIBuilder onRequestLogin={() => setShowAuthDialog(true)} />}
+            {visitedTabs.ai && <AIBuilder />}
           </div>
         </div>
 
@@ -373,90 +195,6 @@ export default function Index({ initialTab }: { initialTab?: TabId }) {
 
       {/* Bottom tabs */}
       <BottomTabs active={activeTab} onChange={handleTabChange} visible={tabsVisible} onDoubleTap={handleDoubleTap} />
-
-      {/* Auth Dialog */}
-      <AuthDialog open={showAuthDialog} onOpenChange={setShowAuthDialog} redirectTo={currentAuthRedirect} />
-
-      {/* User Onboarding */}
-      {user && (
-        <UserOnboarding
-          open={showUserOnboarding}
-          onComplete={() => { setShowUserOnboarding(false); refreshProfile(); }}
-          userId={user.id}
-        />
-      )}
-
-      {/* Profile Sheet */}
-      {isMobile ? (
-        <Drawer open={showProfileSheet} onOpenChange={setShowProfileSheet}>
-          <DrawerContent className="max-h-[62dvh] overflow-y-auto overscroll-contain px-6 pb-[calc(2rem+env(safe-area-inset-bottom))]">
-            <DrawerHeader className="px-0">
-              <DrawerTitle className="sr-only">Profile</DrawerTitle>
-              <DrawerDescription className="sr-only">Manage your profile details.</DrawerDescription>
-            </DrawerHeader>
-            <ProfileContent />
-          </DrawerContent>
-        </Drawer>
-      ) : (
-        <Dialog open={showProfileSheet} onOpenChange={setShowProfileSheet}>
-          <DialogContent className="sm:max-w-sm">
-            <DialogHeader>
-              <DialogTitle className="sr-only">Profile</DialogTitle>
-              <DialogDescription className="sr-only">Manage your profile details.</DialogDescription>
-            </DialogHeader>
-            <ProfileContent />
-          </DialogContent>
-        </Dialog>
-      )}
-
-      <Drawer open={showNameSheet} onOpenChange={setShowNameSheet}>
-        <DrawerContent className="px-6 max-h-[46dvh] overflow-y-auto overscroll-contain pb-[calc(2rem+env(safe-area-inset-bottom))]">
-          <DrawerHeader className="px-0 text-left">
-            <DrawerTitle>Edit name</DrawerTitle>
-            <DrawerDescription>Update the name shown across your profile and AI experience.</DrawerDescription>
-          </DrawerHeader>
-          <div className="space-y-4">
-            <Input
-              value={tempName}
-              onChange={(e) => setTempName(e.target.value.slice(0, 20))}
-              maxLength={20}
-              placeholder="Enter your name"
-              className="font-heading"
-              autoFocus
-            />
-            <p className="text-[10px] text-muted-foreground">{tempName.length}/20 characters</p>
-            <div className="sticky bottom-0 bg-background pt-2">
-              <Button onClick={handleSaveName} disabled={savingName} className="w-full gradient-primary text-primary-foreground font-heading">
-                {savingName ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-                {savingName ? "Saving name" : "Save Name"}
-              </Button>
-            </div>
-          </div>
-        </DrawerContent>
-      </Drawer>
-
-      <Drawer open={showAvatarSheet} onOpenChange={setShowAvatarSheet}>
-        <DrawerContent className="px-6 max-h-[88dvh] overflow-y-auto overscroll-contain pb-[calc(2rem+env(safe-area-inset-bottom))]">
-          <DrawerHeader className="px-0 text-left">
-            <DrawerTitle>Choose avatar</DrawerTitle>
-            <DrawerDescription>Pick the profile image that should appear in your header and profile sheet.</DrawerDescription>
-          </DrawerHeader>
-          <div className="grid grid-cols-4 gap-3">
-            {AVATAR_PRESETS.map((av) => (
-              <button
-                key={av.id}
-                disabled={!!savingAvatarId}
-                onClick={() => handleChangeAvatar(av.id)}
-                className={`w-full aspect-square rounded-2xl border-2 flex items-center justify-center transition-all overflow-hidden ${av.bg} ${
-                  profile?.avatar === av.id ? "border-primary ring-2 ring-primary/30 scale-105" : "border-border hover:border-primary/30"
-                }`}
-              >
-                {savingAvatarId === av.id ? <Loader2 className="w-4 h-4 animate-spin text-foreground" /> : <img src={av.url} alt={av.label} className="w-full h-full object-cover" />}
-              </button>
-            ))}
-          </div>
-        </DrawerContent>
-      </Drawer>
     </div>
   );
 }

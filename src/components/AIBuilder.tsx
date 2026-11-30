@@ -1,11 +1,9 @@
 import { useState, useRef, useEffect, useCallback, type ComponentPropsWithoutRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Send, Bot, Play, Square, Copy, Check, ArrowRight, Loader2, LogIn, Repeat, Download, StopCircle, Mic, MicOff } from "lucide-react";
+import { Send, Bot, Play, Square, Copy, Check, ArrowRight, Loader2, Repeat, Download, StopCircle, Mic, MicOff } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { useHaptics } from "@/hooks/useHaptics";
 import { triggerCustom, stopVibration } from "@/lib/haptics";
-import { useAuth } from "@/hooks/useAuth";
-import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 
 interface PatternResult {
@@ -30,9 +28,7 @@ interface Message {
   isStreaming?: boolean;
 }
 
-interface AIBuilderProps {
-  onRequestLogin?: () => void;
-}
+interface AIBuilderProps {}
 
 const SUGGESTIONS = [
   "Create a crisp button click",
@@ -44,6 +40,23 @@ const SUGGESTIONS = [
 ];
 
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/chat`;
+const AI_CHAT_STORAGE_KEY = "truehaptics_ai_chat_messages";
+
+function loadStoredMessages(): Message[] {
+  try {
+    const raw = localStorage.getItem(AI_CHAT_STORAGE_KEY);
+    if (!raw) return [];
+    return JSON.parse(raw);
+  } catch {
+    return [];
+  }
+}
+
+function saveStoredMessages(messages: Message[]) {
+  try {
+    localStorage.setItem(AI_CHAT_STORAGE_KEY, JSON.stringify(messages.slice(-50)));
+  } catch {}
+}
 
 function extractPatterns(text: string): PatternResult[] {
   const patterns: PatternResult[] = [];
@@ -129,10 +142,9 @@ function getUniqueLoadingMessages(input: string): string[] {
 
 let msgId = 0;
 
-export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
+export default function AIBuilder(_props: AIBuilderProps = {}) {
   const { trigger } = useHaptics();
-  const { user } = useAuth();
-  const [messages, setMessages] = useState<Message[]>([]);
+  const [messages, setMessages] = useState<Message[]>(() => loadStoredMessages());
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [playingPattern, setPlayingPattern] = useState<string | null>(null);
@@ -142,7 +154,6 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
   const [activeLoadingMsgs, setActiveLoadingMsgs] = useState<string[]>(["Typing..."]);
   const [repeatPattern, setRepeatPattern] = useState<number[] | null>(null);
   const [isListening, setIsListening] = useState(false);
-  const [threadId, setThreadId] = useState<string | null>(null);
   const [voiceLevels, setVoiceLevels] = useState<number[]>(() => Array.from({ length: 20 }, () => 0.16));
   const [voiceError, setVoiceError] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -156,8 +167,6 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
   const audioContextRef = useRef<AudioContext | null>(null);
   const analyserRef = useRef<AnalyserNode | null>(null);
   const animationFrameRef = useRef<number>();
-  const loadedUserIdRef = useRef<string | null>(null);
-  const threadPromiseRef = useRef<Promise<string | null> | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const stopVoiceVisualizer = useCallback(() => {
@@ -223,131 +232,6 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
 
     sample();
   }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    if (!user) {
-      loadedUserIdRef.current = null;
-      threadPromiseRef.current = null;
-      setThreadId(null);
-      setMessages([]);
-      return;
-    }
-
-    if (loadedUserIdRef.current === user.id) return;
-    loadedUserIdRef.current = user.id;
-
-    const loadHistory = async () => {
-      try {
-        const { data: threads, error: threadError } = await supabase
-          .from("ai_chat_threads")
-          .select("id")
-          .eq("user_id", user.id)
-          .order("updated_at", { ascending: false })
-          .limit(1);
-
-        if (threadError) throw threadError;
-
-        let latestThreadId: string | null = null;
-        let restoredMessages: Message[] = [];
-
-        if (threads?.length) {
-          latestThreadId = threads[0].id;
-          const { data: dbMessages, error: messageError } = await supabase
-            .from("ai_chat_messages")
-            .select("id, role, content, created_at")
-            .eq("thread_id", latestThreadId)
-            .eq("user_id", user.id)
-            .order("created_at", { ascending: true })
-            .limit(100);
-
-          if (messageError) throw messageError;
-
-          restoredMessages = (dbMessages ?? []).map((message) => ({
-            id: message.id,
-            role: message.role as "user" | "assistant",
-            content: message.content,
-            patterns: message.role === "assistant" ? extractPatterns(message.content) : undefined,
-            actions: message.role === "assistant" ? extractActions(message.content) : undefined,
-            isStreaming: false,
-          }));
-        }
-
-        if (cancelled) return;
-
-        setThreadId(latestThreadId);
-        setMessages(
-          restoredMessages.length > 0
-            ? restoredMessages
-            : [{
-                id: `msg-${++msgId}`,
-                role: "assistant",
-                content: `You're logged in as **${user.email || "your account"}** — start chatting and I'll remember this thread for you.`,
-                isStreaming: false,
-              }],
-        );
-      } catch (error) {
-        console.error("Failed to load chat history:", error);
-        if (cancelled) return;
-        setThreadId(null);
-        setMessages([]);
-      }
-    };
-
-    loadHistory();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [user]);
-
-  const ensureThread = useCallback(async (title: string) => {
-    if (!user) return null;
-    if (threadId) return threadId;
-    if (threadPromiseRef.current) return threadPromiseRef.current;
-
-    threadPromiseRef.current = (async () => {
-      try {
-        const { data, error } = await supabase
-          .from("ai_chat_threads")
-          .insert({ user_id: user.id, title: title.slice(0, 60) })
-          .select("id")
-          .single();
-
-        if (error) throw error;
-        setThreadId(data.id);
-        return data.id;
-      } catch (error) {
-        console.error("Failed to create chat thread:", error);
-        return null;
-      } finally {
-        threadPromiseRef.current = null;
-      }
-    })();
-
-    return threadPromiseRef.current;
-  }, [user, threadId]);
-
-  const persistMessage = useCallback(async (role: string, content: string) => {
-    if (!user) return;
-
-    try {
-      const tid = await ensureThread(content);
-      if (!tid) return;
-
-      const { error } = await supabase.from("ai_chat_messages").insert({
-        thread_id: tid,
-        user_id: user.id,
-        role,
-        content,
-      });
-
-      if (error) throw error;
-    } catch (error) {
-      console.error("Failed to persist message:", error);
-    }
-  }, [ensureThread, user]);
 
   // Handle pending send after suggestion click
   useEffect(() => {
@@ -593,33 +477,16 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
 
     trigger("click" as any);
 
-    // If not logged in, show login prompt
-    if (!user) {
-      const userMsg: Message = { id: `msg-${++msgId}`, role: "user", content: text };
-      setMessages(prev => [...prev, userMsg]);
-      setInput("");
-      setIsLoading(true);
-      setActiveLoadingMsgs(["Typing..."]);
-      await new Promise(r => setTimeout(r, 1200 + Math.random() * 800));
-      const loginMsg: Message = {
-        id: `msg-${++msgId}`,
-        role: "assistant",
-        content: "Hey! You need to **log in** to use the AI Builder. It's free and takes seconds. 👇",
-        isStreaming: false,
-      };
-      setMessages(prev => [...prev, loginMsg]);
-      setIsLoading(false);
-      return;
-    }
-
     setActiveLoadingMsgs(getUniqueLoadingMessages(text));
 
     const userMsg: Message = { id: `msg-${++msgId}`, role: "user", content: text };
-    setMessages(prev => [...prev, userMsg]);
+    setMessages(prev => {
+      const next = [...prev, userMsg];
+      saveStoredMessages(next);
+      return next;
+    });
     setInput("");
     setIsLoading(true);
-
-    await persistMessage("user", text);
 
     const conversationHistory = [
       ...messages.filter(m => !m.isStreaming || m.content).map(m => ({ role: m.role, content: m.content })),
@@ -632,15 +499,17 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
       const actions = extractActions(finalContent);
       setMessages(prev => {
         const last = prev[prev.length - 1];
+        let next: Message[];
         if (last?.role === "assistant") {
-          return prev.map((m, i) =>
+          next = prev.map((m, i) =>
             i === prev.length - 1 ? { ...m, content: finalContent, patterns, actions, isStreaming: false } : m
           );
+        } else {
+          next = [...prev, { id: `msg-${++msgId}`, role: "assistant", content: finalContent, patterns, actions, isStreaming: false }];
         }
-        return prev;
+        saveStoredMessages(next);
+        return next;
       });
-
-      await persistMessage("assistant", finalContent);
 
       // Auto-execute actions
       for (const action of actions) {
@@ -649,14 +518,18 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
       trigger("success" as any);
     } catch (e: any) {
       if (e.name === "AbortError") return;
-      setMessages(prev => [
-        ...prev,
-        { id: `msg-${++msgId}`, role: "assistant", content: `⚠️ ${e.message || "Something went wrong."}`, isStreaming: false },
-      ]);
+      setMessages(prev => {
+        const next = [
+          ...prev,
+          { id: `msg-${++msgId}`, role: "assistant", content: `⚠️ ${e.message || "Something went wrong."}`, isStreaming: false },
+        ];
+        saveStoredMessages(next);
+        return next;
+      });
     } finally {
       setIsLoading(false);
     }
-  }, [input, isLoading, trigger, messages, streamChat, user, onRequestLogin, executeAction, persistMessage]);
+  }, [input, isLoading, trigger, messages, streamChat, executeAction]);
 
   const handlePlay = useCallback((patternKey: string, pattern: number[]) => {
     if (playingPattern === patternKey) {
@@ -826,8 +699,6 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
         )}
 
         {messages.map((msg) => {
-          const isLoginPrompt = !user && msg.role === "assistant" && msg.content.includes("log in");
-
           return (
           <div
             key={msg.id}
@@ -859,15 +730,6 @@ export default function AIBuilder({ onRequestLogin }: AIBuilderProps) {
               {msg.patterns && msg.patterns.length > 0 && !msg.isStreaming && (
                 <div className="mt-3 space-y-2">
                   {msg.patterns.map((p, pi) => renderPatternCard(p, msg.id, pi))}
-                </div>
-              )}
-
-              {isLoginPrompt && (
-                <div className="mt-3">
-                  <Button onClick={onRequestLogin} size="sm" className="gradient-primary text-primary-foreground font-heading gap-2">
-                    <LogIn className="w-3.5 h-3.5" />
-                    Login
-                  </Button>
                 </div>
               )}
             </div>
