@@ -15,8 +15,6 @@ import {
   Mic,
   MicOff,
   Plus,
-  Cpu,
-  AlertCircle,
   Sparkles,
 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
@@ -25,18 +23,12 @@ import { triggerCustom, stopVibration } from "@/lib/haptics";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import {
-  checkWebGPUSupport,
-  initializeLocalEngine,
   streamLocalChat,
   extractPatterns,
   extractActions,
   removeTechnicalBlocks,
-  getActiveEngine,
-  type EngineProgress,
-  type WebGPUCompatibility,
   type PatternResult,
   type ActionCommand,
-  PRIMARY_MODEL_ID,
 } from "@/lib/webllm";
 import { saveCustomPresetToPlayground } from "@/hooks/useCustomPresets";
 
@@ -83,15 +75,15 @@ function getLoadingMessages(input: string): string[] {
   const isGreeting = /^(hi|hey|hello|sup|yo|what'?s up|howdy|hola)\b/.test(lower);
   if (isGreeting) return ["Thinking..."];
   const isCode = /code|snippet|implement|javascript|typescript|navigator\.vibrate/.test(lower);
-  if (isCode) return ["Compiling vibration timing...", "Formatting parameters...", "Structuring pattern..."];
+  if (isCode) return ["Structuring code snippet...", "Formatting vibration timing..."];
   const isPlay = /play|start|run|execute|test|try/.test(lower);
-  if (isPlay) return ["Executing pattern...", "Initializing tactile pulse..."];
+  if (isPlay) return ["Preparing pattern...", "Initializing tactile pulse..."];
   const isStop = /stop|pause|end|halt/.test(lower);
   if (isStop) return ["Stopping vibration..."];
   const isBuild = /create|make|build|generate|design|craft/.test(lower);
   if (isBuild)
     return [
-      "Inferring tactile dynamics (WebGPU)...",
+      "Designing tactile sequence...",
       "Calculating millisecond pulses...",
       "Synthesizing haptic envelope...",
       "Calibrating motor cadence...",
@@ -100,8 +92,8 @@ function getLoadingMessages(input: string): string[] {
   if (isModify)
     return ["Refining previous pattern...", "Scaling pulse intervals...", "Applying frequency adjustment..."];
   const isMusic = /music|bpm|beat|rhythm|tempo|phonk|song/.test(lower);
-  if (isMusic) return ["Calculating BPM intervals...", "Generating rhythmic cadence...", "Structuring beat grid..."];
-  return ["Inferring on WebGPU...", "Synthesizing haptic sequence...", "Formulating tactile pattern..."];
+  if (isMusic) return ["Calculating tempo intervals...", "Generating rhythmic cadence...", "Structuring beat grid..."];
+  return ["Designing tactile sequence...", "Synthesizing haptic pattern...", "Formulating vibration rhythm..."];
 }
 
 let lastUsedLoadingMsgs: string[] = [];
@@ -125,80 +117,13 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
   const [copiedPattern, setCopiedPattern] = useState<string | null>(null);
   const [copiedCodeId, setCopiedCodeId] = useState<string | null>(null);
   const [loadingMsgIndex, setLoadingMsgIndex] = useState(0);
-  const [activeLoadingMsgs, setActiveLoadingMsgs] = useState<string[]>(["Inferring on local GPU..."]);
+  const [activeLoadingMsgs, setActiveLoadingMsgs] = useState<string[]>(["Designing tactile pattern..."]);
   const [repeatPattern, setRepeatPattern] = useState<number[] | null>(null);
   const [isListening, setIsListening] = useState(false);
   const [voiceLevels, setVoiceLevels] = useState<number[]>(() => Array.from({ length: 20 }, () => 0.16));
   const [voiceError, setVoiceError] = useState<string | null>(null);
 
-  // Local WebLLM Engine States
-  const [webgpuStatus, setWebgpuStatus] = useState<WebGPUCompatibility | null>(null);
-  const [engineProgress, setEngineProgress] = useState<EngineProgress>({
-    status: "uninitialized",
-    progress: 0,
-    percentage: 0,
-    text: "Local Qwen3-0.6B WebGPU model ready to load",
-  });
-  const [isInitializingModel, setIsInitializingModel] = useState(false);
-
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const playTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
-  const abortRef = useRef<AbortController | null>(null);
-  const loadingIntervalRef = useRef<ReturnType<typeof setInterval>>();
-  const repeatIntervalRef = useRef<ReturnType<typeof setInterval>>();
-  const pendingSendRef = useRef<string | null>(null);
-  const recognitionRef = useRef<any>(null);
-  const mediaStreamRef = useRef<MediaStream | null>(null);
-  const audioContextRef = useRef<AudioContext | null>(null);
-  const analyserRef = useRef<AnalyserNode | null>(null);
-  const animationFrameRef = useRef<number>();
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
-
-  // Initial WebGPU check on mount
-  useEffect(() => {
-    let mounted = true;
-    checkWebGPUSupport().then((status) => {
-      if (!mounted) return;
-      setWebgpuStatus(status);
-      if (!status.isSupported) {
-        setEngineProgress({
-          status: "error",
-          progress: 0,
-          percentage: 0,
-          text: status.reason || "WebGPU not supported",
-          error: status.reason,
-        });
-      } else {
-        const existing = getActiveEngine();
-        if (existing) {
-          setEngineProgress({
-            status: "ready",
-            progress: 1,
-            percentage: 100,
-            text: "Local AI ready (WebGPU · Qwen3-0.6B)",
-          });
-        }
-      }
-    });
-
-    return () => {
-      mounted = false;
-    };
-  }, []);
-
-  const handleWarmupEngine = useCallback(async () => {
-    if (isInitializingModel) return;
-    setIsInitializingModel(true);
-    trigger("click" as any);
-    try {
-      await initializeLocalEngine(setEngineProgress);
-      toast.success("Local Qwen3-0.6B model loaded into browser VRAM!");
-    } catch (err: any) {
-      toast.error(err?.message || "Failed to initialize local model.");
-    } finally {
-      setIsInitializingModel(false);
-    }
-  }, [isInitializingModel, trigger]);
 
   const stopVoiceVisualizer = useCallback(() => {
     if (animationFrameRef.current) {
@@ -463,12 +388,6 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
     const text = input.trim();
     if (!text || isLoading) return;
 
-    // Check WebGPU hardware support
-    if (webgpuStatus && !webgpuStatus.isSupported) {
-      toast.error(webgpuStatus.reason || "WebGPU is not supported by your browser.");
-      return;
-    }
-
     trigger("click" as any);
 
     setActiveLoadingMsgs(getUniqueLoadingMessages(text));
@@ -493,7 +412,6 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
     try {
       const finalContent = await streamLocalChat(conversationHistory, {
         signal: controller.signal,
-        onProgress: setEngineProgress,
         onChunk: (_delta, fullText) => {
           setMessages((prev) => {
             const last = prev[prev.length - 1];
@@ -777,91 +695,6 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
 
   return (
     <div className="flex flex-col h-full bg-background">
-      {/* WebGPU Local AI Engine Status Header */}
-      <div className="border-b border-border/40 bg-card/60 backdrop-blur-md px-4 py-2 flex items-center justify-between text-xs font-heading">
-        <div className="flex items-center gap-2 min-w-0">
-          <div className="w-2.5 h-2.5 rounded-full flex-shrink-0 relative flex items-center justify-center">
-            {engineProgress.status === "ready" ? (
-              <>
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 block animate-ping opacity-75 absolute" />
-                <span className="w-2 h-2 rounded-full bg-emerald-500 block relative" />
-              </>
-            ) : engineProgress.status === "downloading" || engineProgress.status === "loading_vram" ? (
-              <span className="w-2 h-2 rounded-full bg-amber-500 block animate-pulse" />
-            ) : engineProgress.status === "error" ? (
-              <span className="w-2 h-2 rounded-full bg-destructive block" />
-            ) : (
-              <span className="w-2 h-2 rounded-full bg-primary/40 block" />
-            )}
-          </div>
-          <span className="truncate text-[11px] text-muted-foreground">
-            {engineProgress.status === "ready" ? (
-              <span className="text-foreground font-medium flex items-center gap-1.5">
-                Local WebGPU AI Active{" "}
-                <span className="text-[10px] text-emerald-500 font-semibold uppercase tracking-wider">
-                  · Qwen3-0.6B
-                </span>
-              </span>
-            ) : engineProgress.status === "downloading" || engineProgress.status === "loading_vram" ? (
-              <span className="text-amber-500 font-medium">
-                {engineProgress.text} ({engineProgress.percentage}%)
-              </span>
-            ) : engineProgress.status === "error" ? (
-              <span className="text-destructive font-medium">WebGPU Hardware Warning</span>
-            ) : (
-              <span className="text-foreground/90 font-medium">Local Browser Model (Qwen3-0.6B · WebGPU)</span>
-            )}
-          </span>
-        </div>
-
-        {engineProgress.status === "uninitialized" && (
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={handleWarmupEngine}
-            disabled={isInitializingModel || !webgpuStatus?.isSupported}
-            className="h-6 text-[10px] px-2.5 font-heading font-semibold rounded-lg border-primary/20 hover:border-primary/40 text-primary"
-          >
-            {isInitializingModel ? (
-              <>
-                <Loader2 className="w-3 h-3 mr-1 animate-spin" />
-                Initializing...
-              </>
-            ) : (
-              <>
-                <Cpu className="w-3 h-3 mr-1" />
-                Initialize AI
-              </>
-            )}
-          </Button>
-        )}
-      </div>
-
-      {/* Progress bar when downloading/loading */}
-      {(engineProgress.status === "downloading" || engineProgress.status === "loading_vram") && (
-        <div className="w-full bg-secondary h-1 overflow-hidden">
-          <div
-            className="bg-primary h-full transition-all duration-300 ease-out"
-            style={{ width: `${Math.max(5, engineProgress.percentage)}%` }}
-          />
-        </div>
-      )}
-
-      {/* Error banner if WebGPU is unsupported */}
-      {engineProgress.status === "error" && (
-        <div className="bg-destructive/10 border-b border-destructive/20 px-4 py-2.5 flex items-start gap-2.5">
-          <AlertCircle className="w-4 h-4 text-destructive flex-shrink-0 mt-0.5" />
-          <div className="flex-1 text-[11px] text-destructive leading-snug">
-            <span className="font-semibold block mb-0.5">Hardware WebGPU Requirement:</span>
-            {engineProgress.error || "WebGPU is not supported by your browser."}
-            <span className="block text-muted-foreground mt-1 text-[10px]">
-              Tip: Local inference runs 100% in-browser on your device GPU via WebGPU (available in Chrome 113+, Edge 113+,
-              and modern Android Chrome).
-            </span>
-          </div>
-        </div>
-      )}
-
       {/* Messages */}
       <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4 scrollbar-hide">
         {messages.length === 0 && (
@@ -871,7 +704,7 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
             </div>
 
             <p className="text-xs text-muted-foreground mb-5 max-w-[280px] leading-relaxed">
-              Describe any physical vibration in natural words. Powered by a local Qwen3-0.6B WebGPU model running 100% on your device.
+              Describe any physical vibration in natural words. I'll generate the timing array and let you test it instantly.
             </p>
             <div className="grid grid-cols-2 gap-2 w-full max-w-sm">
               {SUGGESTIONS.map((s, i) => (
@@ -941,9 +774,7 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
             <div className="flex items-center gap-1.5">
               <Loader2 className="w-3.5 h-3.5 text-primary animate-spin" />
               <span className="text-xs text-muted-foreground font-heading">
-                {engineProgress.status === "downloading" || engineProgress.status === "loading_vram"
-                  ? `${engineProgress.text} (${engineProgress.percentage}%)`
-                  : activeLoadingMsgs[loadingMsgIndex % activeLoadingMsgs.length]}
+                {activeLoadingMsgs[loadingMsgIndex % activeLoadingMsgs.length]}
               </span>
             </div>
           </div>

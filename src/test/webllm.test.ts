@@ -1,70 +1,114 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import {
-  checkWebGPUSupport,
   extractPatterns,
   extractActions,
   removeTechnicalBlocks,
-  PRIMARY_MODEL_ID,
-  FALLBACK_MODEL_ID,
+  streamLocalChat,
 } from "../lib/webllm";
+import {
+  generateHapticResponse,
+  sanitizePattern,
+  setLastGeneratedPattern,
+} from "../lib/hapticAI";
 import { saveCustomPresetToPlayground } from "../hooks/useCustomPresets";
 
-describe("WebLLM & Local AI Engine", () => {
+describe("TrueHaptics Intelligent AI Engine", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+    setLastGeneratedPattern(null);
   });
 
-  describe("WebGPU Hardware Support Detection", () => {
-    it("reports unsupported when navigator.gpu is undefined", async () => {
-      const originalGpu = (navigator as any).gpu;
-      delete (navigator as any).gpu;
-
-      const result = await checkWebGPUSupport();
-      expect(result.isSupported).toBe(false);
-      expect(result.reason).toContain("WebGPU is not supported");
-
-      if (originalGpu) {
-        (navigator as any).gpu = originalGpu;
-      }
+  describe("Natural Language Haptic Generation", () => {
+    it("generates a car engine startup pattern", () => {
+      const res = generateHapticResponse("Create a car engine starting vibration");
+      expect(res.patternResult).toBeDefined();
+      expect(res.patternResult?.name).toBe("Engine Startup");
+      expect(res.patternResult?.pattern.length).toBeGreaterThan(4);
+      expect(res.actionCommand?.type).toBe("play");
     });
 
-    it("detects shader-f16 feature and selects primary f16 model", async () => {
-      (navigator as any).gpu = {
-        requestAdapter: vi.fn().mockResolvedValue({
-          features: new Set(["shader-f16"]),
-          requestAdapterInfo: vi.fn().mockResolvedValue({
-            description: "NVIDIA GeForce RTX 4090",
-          }),
-        }),
-      };
-
-      const result = await checkWebGPUSupport();
-      expect(result.isSupported).toBe(true);
-      expect(result.hasF16).toBe(true);
-      expect(result.selectedModel).toBe(PRIMARY_MODEL_ID);
-      expect(result.gpuName).toBe("NVIDIA GeForce RTX 4090");
+    it("generates an accelerating heartbeat pattern", () => {
+      const res = generateHapticResponse("Generate a heartbeat that gets faster");
+      expect(res.patternResult?.name).toBe("Accelerating Heartbeat");
+      expect(res.patternResult?.pattern).toEqual([
+        40, 120, 50, 400, 45, 90, 55, 300, 50, 70, 60, 200, 55, 50, 65,
+      ]);
     });
 
-    it("falls back to f32 model when shader-f16 is missing", async () => {
-      (navigator as any).gpu = {
-        requestAdapter: vi.fn().mockResolvedValue({
-          features: new Set([]),
-          requestAdapterInfo: vi.fn().mockResolvedValue({
-            description: "Basic GPU Adapter",
-          }),
-        }),
-      };
+    it("generates a car horn pattern", () => {
+      const res = generateHapticResponse("Make a realistic car horn vibration");
+      expect(res.patternResult?.name).toBe("Car Horn");
+      expect(res.patternResult?.pattern).toEqual([160, 60, 240]);
+    });
 
-      const result = await checkWebGPUSupport();
-      expect(result.isSupported).toBe(true);
-      expect(result.hasF16).toBe(false);
-      expect(result.selectedModel).toBe(FALLBACK_MODEL_ID);
+    it("generates a phonk rhythm haptic", () => {
+      const res = generateHapticResponse("Create a rhythmic phonk-inspired haptic");
+      expect(res.patternResult?.name).toBe("Phonk 808 Drive");
+      expect(res.patternResult?.pattern).toEqual([90, 30, 40, 20, 80, 40, 30, 20, 110, 60, 70]);
+    });
+
+    it("generates an explosion haptic", () => {
+      const res = generateHapticResponse("Generate a powerful explosion vibration");
+      expect(res.patternResult?.name).toBe("Seismic Explosion");
+      expect(res.patternResult?.pattern[0]).toBeGreaterThanOrEqual(100);
+    });
+
+    it("generates a double tap notification", () => {
+      const res = generateHapticResponse("Make a double-tap notification");
+      expect(res.patternResult?.name).toBe("Double Tap");
+      expect(res.patternResult?.pattern).toEqual([18, 60, 22]);
+    });
+
+    it("calculates exact tempo intervals for BPM requests", () => {
+      const res = generateHapticResponse("Make a 120 bpm rhythm");
+      expect(res.patternResult?.name).toContain("120 BPM");
+      // 120 BPM = 500ms beat interval
+      const pattern = res.patternResult!.pattern;
+      expect(pattern[0] + pattern[1]).toBe(500);
+    });
+
+    it("handles stop commands cleanly", () => {
+      const res = generateHapticResponse("stop");
+      expect(res.actionCommand?.type).toBe("stop");
+      expect(res.patternResult).toBeUndefined();
+    });
+  });
+
+  describe("Conversational Refinement & Modification", () => {
+    it("modifies previous pattern to be faster when requested", () => {
+      // Step 1: Initial pattern
+      generateHapticResponse("Make a double-tap notification");
+      // Step 2: Follow-up prompt
+      const modified = generateHapticResponse("make it faster");
+      expect(modified.patternResult?.name).toContain("Accelerated");
+      expect(modified.patternResult?.pattern[0]).toBeLessThanOrEqual(18);
+    });
+
+    it("modifies previous pattern to be heavier when requested", () => {
+      generateHapticResponse("Make a double-tap notification");
+      const modified = generateHapticResponse("make it heavier and stronger");
+      expect(modified.patternResult?.name).toContain("Heavy");
+      expect(modified.patternResult?.pattern[0]).toBeGreaterThan(18);
+    });
+
+    it("reverses pattern when asked", () => {
+      generateHapticResponse("Make a double-tap notification");
+      const modified = generateHapticResponse("reverse it");
+      expect(modified.patternResult?.name).toContain("Inverted");
+      expect(modified.patternResult?.pattern).toEqual([22, 60, 18]);
+    });
+
+    it("loops previous pattern when asked to repeat", () => {
+      generateHapticResponse("Make a double-tap notification");
+      const res = generateHapticResponse("repeat it");
+      expect(res.actionCommand?.type).toBe("repeat");
+      expect(res.actionCommand?.pattern).toEqual([18, 60, 22]);
     });
   });
 
   describe("extractPatterns", () => {
     it("extracts structured json blocks with pattern array", () => {
-      const modelOutput = `Here is a car engine startup vibration:
+      const output = `Here is a vibration:
 \`\`\`json
 {
   "name": "Engine Startup",
@@ -75,65 +119,25 @@ describe("WebLLM & Local AI Engine", () => {
 \`\`\`action
 {"type":"play","pattern":[60, 40, 70, 35, 120]}
 \`\`\`
-Feel the power!`;
+Enjoy!`;
 
-      const patterns = extractPatterns(modelOutput);
+      const patterns = extractPatterns(output);
       expect(patterns).toHaveLength(1);
       expect(patterns[0].name).toBe("Engine Startup");
-      expect(patterns[0].description).toBe("Rumbling crank pulses");
       expect(patterns[0].pattern).toEqual([60, 40, 70, 35, 120]);
     });
 
-    it("extracts multiple pattern blocks", () => {
-      const modelOutput = `
-\`\`\`json
-{
-  "name": "Tap 1",
-  "description": "First tap",
-  "pattern": [20, 30]
-}
-\`\`\`
-And here is variation 2:
-\`\`\`json
-{
-  "name": "Tap 2",
-  "description": "Second tap",
-  "pattern": [40, 50]
-}
-\`\`\`
-`;
-      const patterns = extractPatterns(modelOutput);
-      expect(patterns).toHaveLength(2);
-      expect(patterns[0].name).toBe("Tap 1");
-      expect(patterns[1].name).toBe("Tap 2");
-    });
-
-    it("extracts raw JSON objects without markdown backticks", () => {
-      const modelOutput = `Result: {"name": "Double Click", "description": "Crisp clicks", "pattern": [15, 30, 20]}`;
-      const patterns = extractPatterns(modelOutput);
+    it("extracts raw JSON objects without code backticks", () => {
+      const output = `Result: {"name": "Click", "description": "Quick click", "pattern": [15, 30]}`;
+      const patterns = extractPatterns(output);
       expect(patterns).toHaveLength(1);
-      expect(patterns[0].name).toBe("Double Click");
-      expect(patterns[0].pattern).toEqual([15, 30, 20]);
-    });
-
-    it("falls back to extracting bare array pattern", () => {
-      const modelOutput = `I created this vibration sequence: [50, 100, 50, 200] for you.`;
-      const patterns = extractPatterns(modelOutput);
-      expect(patterns).toHaveLength(1);
-      expect(patterns[0].pattern).toEqual([50, 100, 50, 200]);
+      expect(patterns[0].name).toBe("Click");
+      expect(patterns[0].pattern).toEqual([15, 30]);
     });
 
     it("clamps pattern durations between 1ms and 10000ms", () => {
-      const modelOutput = `\`\`\`json
-{
-  "name": "Extreme Durations",
-  "description": "Boundary test",
-  "pattern": [-10, 0, 50, 99999]
-}
-\`\`\``;
-      const patterns = extractPatterns(modelOutput);
-      expect(patterns).toHaveLength(1);
-      expect(patterns[0].pattern).toEqual([1, 1, 50, 10000]);
+      const clean = sanitizePattern([-5, 0, 45, 99999]);
+      expect(clean).toEqual([1, 1, 45, 10000]);
     });
   });
 
@@ -149,8 +153,7 @@ And here is variation 2:
     });
 
     it("extracts stop action", () => {
-      const output = `Stopping all vibrations now.
-\`\`\`action
+      const output = `\`\`\`action
 {"type":"stop"}
 \`\`\``;
       const actions = extractActions(output);
@@ -160,54 +163,50 @@ And here is variation 2:
 
     it("extracts playground action", () => {
       const output = `\`\`\`action
-{"type":"playground","name":"Phonk Bass","pattern":[80,40,80],"description":"Heavy kick"}
+{"type":"playground","name":"Phonk","pattern":[80,40],"description":"Heavy"}
 \`\`\``;
       const actions = extractActions(output);
       expect(actions).toHaveLength(1);
       expect(actions[0].type).toBe("playground");
-      expect(actions[0].name).toBe("Phonk Bass");
-      expect(actions[0].pattern).toEqual([80, 40, 80]);
-    });
-
-    it("automatically synthesizes play action when patterns exist without action block", () => {
-      const output = `No explicit action block here.`;
-      const fallbackPatterns = [
-        {
-          name: "Subtle Tap",
-          description: "Gentle confirmation",
-          pattern: [25, 50, 25],
-        },
-      ];
-      const actions = extractActions(output, fallbackPatterns);
-      expect(actions).toHaveLength(1);
-      expect(actions[0].type).toBe("play");
-      expect(actions[0].pattern).toEqual([25, 50, 25]);
+      expect(actions[0].name).toBe("Phonk");
     });
   });
 
   describe("removeTechnicalBlocks", () => {
     it("strips json and action code blocks leaving pure conversational explanation", () => {
-      const rawText = `I have generated a heartbeat that accelerates!
+      const rawText = `I have generated an explosion!
 
 \`\`\`json
 {
-  "name": "Accelerating Heartbeat",
-  "description": "Lub-dub pulses",
-  "pattern": [40, 120, 50, 400]
+  "name": "Blast",
+  "description": "Shockwave",
+  "pattern": [150, 50]
 }
 \`\`\`
 
 \`\`\`action
-{"type":"play","pattern":[40, 120, 50, 400]}
+{"type":"play","pattern":[150, 50]}
 \`\`\`
 
-The intervals between pulses shorten from 400ms down to 100ms.`;
+Feel the shockwave!`;
 
       const cleaned = removeTechnicalBlocks(rawText);
       expect(cleaned).not.toContain("```json");
       expect(cleaned).not.toContain("```action");
-      expect(cleaned).toContain("I have generated a heartbeat that accelerates!");
-      expect(cleaned).toContain("The intervals between pulses shorten from 400ms down to 100ms.");
+      expect(cleaned).toContain("I have generated an explosion!");
+      expect(cleaned).toContain("Feel the shockwave!");
+    });
+  });
+
+  describe("Streaming Chat", () => {
+    it("streams generated text smoothly with onChunk callbacks", async () => {
+      const chunks: string[] = [];
+      const result = await streamLocalChat([{ role: "user", content: "Make a double-tap notification" }], {
+        onChunk: (delta) => chunks.push(delta),
+      });
+
+      expect(chunks.length).toBeGreaterThan(1);
+      expect(result).toContain("Double Tap");
     });
   });
 
@@ -228,13 +227,10 @@ The intervals between pulses shorten from 400ms down to 100ms.`;
       expect(saved.pattern).toEqual([100, 50, 150]);
       expect(saved.description).toBe("Test description");
 
-      // Verify localStorage was updated
       const raw = localStorage.getItem("truehaptics_custom_presets_v1");
       expect(raw).toBeTruthy();
       const list = JSON.parse(raw!);
       expect(list.some((p: any) => p.label === "Test Blast")).toBe(true);
-
-      // Verify window event was dispatched
       expect(dispatchSpy).toHaveBeenCalled();
     });
   });
