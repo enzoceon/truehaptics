@@ -10,8 +10,8 @@
 
 <p align="center">
   <a href="https://truehaptics.lovable.app/"><img src="https://img.shields.io/badge/Live%20Demo-truehaptics.lovable.app-00C7B7?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Demo" /></a>
-  <a href="#-preset-library"><img src="https://img.shields.io/badge/Presets-100%2C000%2B-8A2BE2?style=for-the-badge&logo=waveform&logoColor=white" alt="100,000+ Presets" /></a>
-  <a href="#-categories-showcase"><img src="https://img.shields.io/badge/Categories-690%2B-FF69B4?style=for-the-badge" alt="690+ Categories" /></a>
+  <a href="#-preset-library"><img src="https://img.shields.io/badge/Presets-2%2C900%2B-8A2BE2?style=for-the-badge&logo=waveform&logoColor=white" alt="2,900+ Presets" /></a>
+  <a href="#-categories-showcase"><img src="https://img.shields.io/badge/Categories-220%2B-FF69B4?style=for-the-badge" alt="220+ Categories" /></a>
   <a href="#-zero-dependencies"><img src="https://img.shields.io/badge/Dependencies-Zero-2ea44f?style=for-the-badge" alt="Zero Dependencies" /></a>
   <a href="#license"><img src="https://img.shields.io/badge/License-MIT-blue?style=for-the-badge" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/TypeScript-Ready-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript Ready" />
@@ -30,7 +30,7 @@
 
 Digital interfaces have historically felt flat and disconnected. On touchscreens, buttons lack physical snap, form errors lack palpable resistance, and mobile web experiences feel secondary to native apps.
 
-**TrueHaptics** bridges this sensory divide. It delivers over **100,000 precision-crafted vibration patterns across 690+ curated categories**, giving your web applications, progressive web apps (PWAs), and hybrid mobile apps authentic tactile feedback.
+**TrueHaptics** bridges this sensory divide. It delivers over **2,900 precision-crafted, genuinely distinct vibration patterns across 220+ curated categories**, giving your web applications, progressive web apps (PWAs), and hybrid mobile apps authentic tactile feedback.
 
 - **Zero Runtime Dependencies**: Powered entirely by the W3C standard Web Vibration API (`navigator.vibrate`).
 - **100% Free & Open Access**: No login walls, no paywalls. Every tool, preset, and generator is completely accessible out of the box.
@@ -44,8 +44,8 @@ Digital interfaces have historically felt flat and disconnected. On touchscreens
 
 | Feature | Description |
 | :--- | :--- |
-| **📳 100,000+ Presets** | Precision-engineered vibration patterns from 5ms micro-clicks to complex cinematic crescendo sequences. |
-| **🗂️ 690+ Categories** | Comprehensive collections covering Core UI, Alerts, Retro Arcade, Combat, Music, Nature, Sci-Fi, and Biometrics. |
+| **📳 2,900+ Distinct Presets** | Precision-engineered, deduplicated vibration patterns from 5ms micro-clicks to complex cinematic crescendo sequences. |
+| **🗂️ 220+ Categories** | Comprehensive collections covering Core UI, Alerts, Retro Arcade, Combat, Music, Nature, Sci-Fi, and Biometrics. |
 | **🤖 AI Haptic Studio** | Natural language prompt-to-vibration generator with real-time streaming, auto-playback, voice input, and export. |
 | **🎛️ Visual Sequencer** | Drag-and-drop timeline builder with millisecond granularity, loop mode, safety clamping (10,000ms), and templates. |
 | **🪶 Zero Dependencies** | Pure native TypeScript/JavaScript utility. Copy a single file into your repository and ship. |
@@ -60,7 +60,7 @@ Digital interfaces have historically felt flat and disconnected. On touchscreens
 TrueHaptics is designed as an all-in-one tactile design workstation:
 
 ### 1. Haptic Playground (`/playground`)
-- Browse and test over 100,000 presets filtered across 690+ rich categories.
+- Browse and test over 2,900 distinct presets filtered across 220+ rich categories.
 - Real-time animated waveform with duration breakdown, pulse counters, and gap analysis.
 - One-tap code copy: Raw vibration arrays, Vanilla JavaScript, React hooks, or JSON schema.
 - Continuous loop/repeat mode with instant emergency stop (`navigator.vibrate(0)`).
@@ -272,7 +272,7 @@ State      [ 20ms ]      40ms      [ 20ms ]         100ms           [ 60ms ]
 
 ## 🗃️ Categories Showcase
 
-TrueHaptics organizes its 100,000+ presets into dedicated functional, emotional, and genre-specific categories:
+TrueHaptics organizes its 2,900+ distinct presets into dedicated functional, emotional, and genre-specific categories:
 
 | Category | Primary Use Cases | Signature Patterns | Sample Timing |
 | :--- | :--- | :--- | :--- |
@@ -318,7 +318,7 @@ truehaptics/
 ├── src/
 │   ├── components/         # UI components & studio modules
 │   │   ├── AIBuilder.tsx           # Streaming natural language haptic generator
-│   │   ├── HapticPlayground.tsx    # 100k+ preset soundboard & category browser
+│   │   ├── HapticPlayground.tsx    # Preset soundboard & category browser
 │   │   ├── PatternBuilder.tsx      # Millisecond visual timeline sequencer
 │   │   ├── CodeExamples.tsx        # Multi-framework integration snippets
 │   │   ├── FAQSection.tsx          # Technical FAQ & best practices
@@ -329,8 +329,8 @@ truehaptics/
 │   │   └── use-mobile.tsx          # Device viewport & touch detection
 │   ├── lib/                # Haptic libraries & pattern datasets
 │   │   ├── haptics.ts              # Core engine, dispatchers & category maps
-│   │   ├── haptics-extended.ts     # Extended preset registry
-│   │   └── ... (690+ categories)   # Curated themed preset modules
+│   │   ├── haptics-presets.ts      # 2,900+ deduplicated precision presets
+│   │   └── utils.ts                # Tailwind class utility helpers
 │   └── pages/              # Route entrypoints
 │       ├── Index.tsx               # Main application container
 │       ├── Admin.tsx               # Admin router
