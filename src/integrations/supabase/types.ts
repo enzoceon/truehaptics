@@ -14,30 +14,6 @@ export type Database = {
   }
   public: {
     Tables: {
-      admin_emails: {
-        Row: {
-          created_at: string
-          created_by: string | null
-          email: string
-          id: string
-          updated_at: string
-        }
-        Insert: {
-          created_at?: string
-          created_by?: string | null
-          email: string
-          id?: string
-          updated_at?: string
-        }
-        Update: {
-          created_at?: string
-          created_by?: string | null
-          email?: string
-          id?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
       ai_chat_messages: {
         Row: {
           action_payload: Json | null
@@ -231,60 +207,6 @@ export type Database = {
           },
         ]
       }
-      profiles: {
-        Row: {
-          avatar: string | null
-          created_at: string
-          display_name: string | null
-          experience_level: string | null
-          id: string
-          onboarded: boolean
-          updated_at: string
-          use_case: string | null
-        }
-        Insert: {
-          avatar?: string | null
-          created_at?: string
-          display_name?: string | null
-          experience_level?: string | null
-          id: string
-          onboarded?: boolean
-          updated_at?: string
-          use_case?: string | null
-        }
-        Update: {
-          avatar?: string | null
-          created_at?: string
-          display_name?: string | null
-          experience_level?: string | null
-          id?: string
-          onboarded?: boolean
-          updated_at?: string
-          use_case?: string | null
-        }
-        Relationships: []
-      }
-      user_roles: {
-        Row: {
-          created_at: string
-          id: string
-          role: Database["public"]["Enums"]["app_role"]
-          user_id: string
-        }
-        Insert: {
-          created_at?: string
-          id?: string
-          role: Database["public"]["Enums"]["app_role"]
-          user_id: string
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          role?: Database["public"]["Enums"]["app_role"]
-          user_id?: string
-        }
-        Relationships: []
-      }
       x_cron_table: {
         Row: {
           id: number
@@ -326,21 +248,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      has_role: {
-        Args: {
-          _role: Database["public"]["Enums"]["app_role"]
-          _user_id: string
-        }
-        Returns: boolean
-      }
-      sync_admin_role_from_email: {
-        Args: { _email: string; _user_id: string }
-        Returns: boolean
-      }
       x_cron_heartbeat: { Args: never; Returns: undefined }
     }
     Enums: {
-      app_role: "admin" | "user"
+      [_ in never]: never
     }
     CompositeTypes: {
       [_ in never]: never
@@ -467,8 +378,6 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {
-      app_role: ["admin", "user"],
-    },
+    Enums: {},
   },
 } as const

@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://truehaptics.lovable.app/"><img src="https://img.shields.io/badge/Live%20Demo-truehaptics.lovable.app-00C7B7?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Demo" /></a>
+  <a href="https://truehaptics.dev/"><img src="https://img.shields.io/badge/Live%20Demo-truehaptics.dev-00C7B7?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Demo" /></a>
   <a href="#-preset-library"><img src="https://img.shields.io/badge/Presets-2%2C900%2B-8A2BE2?style=for-the-badge&logo=waveform&logoColor=white" alt="2,900+ Presets" /></a>
   <a href="#-categories-showcase"><img src="https://img.shields.io/badge/Categories-220%2B-FF69B4?style=for-the-badge" alt="220+ Categories" /></a>
   <a href="#-zero-dependencies"><img src="https://img.shields.io/badge/Dependencies-Zero-2ea44f?style=for-the-badge" alt="Zero Dependencies" /></a>
@@ -18,10 +18,10 @@
 </p>
 
 <p align="center">
-  <a href="https://truehaptics.lovable.app/playground"><strong>Explore Playground</strong></a> •
-  <a href="https://truehaptics.lovable.app/editor"><strong>Pattern Builder</strong></a> •
-  <a href="https://truehaptics.lovable.app/ai-builder"><strong>AI Haptic Studio</strong></a> •
-  <a href="https://truehaptics.lovable.app/docs"><strong>Documentation</strong></a>
+  <a href="/playground"><strong>Explore Playground</strong></a> •
+  <a href="/editor"><strong>Pattern Builder</strong></a> •
+  <a href="/ai-builder"><strong>AI Haptic Studio</strong></a> •
+  <a href="/docs"><strong>Documentation</strong></a>
 </p>
 
 ---

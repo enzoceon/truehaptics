@@ -17,7 +17,7 @@ import { toast } from "sonner";
 import { LIBRARY_PRESET_COUNT, getAllCategories, getAllPresets, getCategoryLabel, trigger as haptic, triggerCustom, stopVibration, type HapticCategory } from "@/lib/haptics";
 import AdminPresets from "@/components/AdminPresets";
 
-type Tab = "overview" | "admins" | "ai" | "presets" | "library";
+type Tab = "overview" | "presets" | "library" | "ai";
 
 interface LibraryPresetData {
   type: string;
@@ -55,17 +55,10 @@ interface AIProvider {
   is_active: boolean;
 }
 
-interface AdminEmail {
-  id?: string;
-  email: string;
-  created_at?: string;
-}
-
 const NAV_ITEMS: { id: Tab; label: string; icon: typeof Settings }[] = [
   { id: "overview", label: "Overview", icon: Home },
   { id: "presets", label: "Presets", icon: Layers },
   { id: "library", label: "Library", icon: Vibrate },
-  { id: "admins", label: "Admins", icon: Users },
   { id: "ai", label: "AI Config", icon: Bot },
 ];
 
@@ -158,15 +151,14 @@ export default function AdminDashboard() {
           <h1 className="font-heading text-lg font-bold text-foreground">
             {NAV_ITEMS.find(n => n.id === tab)?.label || "Admin"}
           </h1>
-          <span className="text-xs text-muted-foreground font-heading">{user.email}</span>
+          <span className="text-xs text-muted-foreground font-heading">Admin Mode</span>
         </header>
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto px-4 lg:px-6 py-5 scrollbar-hide">
-          {tab === "overview" && <OverviewTab user={user} />}
+          {tab === "overview" && <OverviewTab />}
           {tab === "presets" && <AdminPresets />}
           {tab === "library" && <LibraryTab />}
-          {tab === "admins" && <AdminsTab currentUserId={user.id} />}
           {tab === "ai" && <AIConfigTab />}
         </div>
       </div>
@@ -175,7 +167,7 @@ export default function AdminDashboard() {
 }
 
 /* ─── Overview Tab ─── */
-function OverviewTab({ user }: { user: { email?: string } }) {
+function OverviewTab() {
   return (
     <div className="space-y-6">
       <div>
@@ -185,8 +177,8 @@ function OverviewTab({ user }: { user: { email?: string } }) {
 
       <div className="grid grid-cols-2 gap-3">
         {[
-          { icon: Shield, label: "Role", value: "Admin", gradient: "gradient-primary" },
-          { icon: Users, label: "Account", value: user.email?.split("@")[0] || "—", gradient: "gradient-accent" },
+          { icon: Shield, label: "Role", value: "Administrator", gradient: "gradient-primary" },
+          { icon: Users, label: "Access", value: "Full Control", gradient: "gradient-accent" },
           { icon: Bot, label: "AI Status", value: "Active", gradient: "gradient-success" },
           { icon: Activity, label: "Presets", value: LIBRARY_PRESET_COUNT.toLocaleString(), gradient: "gradient-warning" },
         ].map((card, i) => (
@@ -626,144 +618,6 @@ function LibraryTab() {
   );
 }
 
-/* ─── Admins Tab ─── */
-function AdminsTab({ currentUserId }: { currentUserId: string }) {
-  const [admins, setAdmins] = useState<AdminEmail[]>([]);
-  const [newEmail, setNewEmail] = useState("");
-  const [adding, setAdding] = useState(false);
-  const [loadingAdmins, setLoadingAdmins] = useState(true);
-  const [removingId, setRemovingId] = useState<string | null>(null);
-
-  const fetchAdmins = useCallback(async () => {
-    setLoadingAdmins(true);
-    try {
-      const { data, error } = await supabase.functions.invoke("manage-admin", {
-        body: { action: "list" },
-      });
-      if (data?.admins) setAdmins(data.admins);
-    } catch (e) {
-      console.error(e);
-    }
-    setLoadingAdmins(false);
-  }, []);
-
-  useEffect(() => {
-    fetchAdmins();
-  }, [fetchAdmins]);
-
-  const handleAddAdmin = async () => {
-    const email = newEmail.trim();
-    if (!email) return;
-    setAdding(true);
-    haptic("click");
-
-    const { data, error } = await supabase.functions.invoke("manage-admin", {
-      body: { action: "add", email },
-    });
-
-    if (error) {
-      toast.error(error.message || "Failed to add admin");
-    } else {
-      haptic("success");
-      toast.success(data?.message || `${email} added as admin`);
-      setNewEmail("");
-      fetchAdmins();
-    }
-    setAdding(false);
-  };
-
-  const handleRemoveAdmin = async (admin: AdminEmail) => {
-    haptic("click");
-    setRemovingId(admin.id || null);
-
-    const { data, error } = await supabase.functions.invoke("manage-admin", {
-      body: { action: "remove", email: admin.email },
-    });
-
-    if (error || data?.error) {
-      toast.error(data?.error || error?.message || "Failed to remove admin");
-    } else {
-      haptic("success");
-      toast.success(data?.message || "Admin removed");
-      fetchAdmins();
-    }
-    setRemovingId(null);
-  };
-
-  // Check if current user's email matches
-  const currentEmail = "";
-
-  return (
-    <div className="space-y-6">
-      <div>
-        <h2 className="font-heading text-lg font-bold text-foreground">Admin Management</h2>
-        <p className="text-xs text-muted-foreground mt-1">Add or remove admins by email — no verification needed</p>
-      </div>
-
-      {/* Add admin */}
-      <div className="flex gap-2">
-        <Input
-          type="email"
-          placeholder="admin@example.com"
-          value={newEmail}
-          onChange={(e) => setNewEmail(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && handleAddAdmin()}
-          className="flex-1"
-        />
-        <Button onClick={handleAddAdmin} disabled={adding || !newEmail.trim()} className="gradient-primary text-primary-foreground font-heading">
-          {adding ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
-          Add
-        </Button>
-      </div>
-
-      {/* Admin list */}
-      <div className="space-y-2">
-        {loadingAdmins ? (
-          <div className="flex justify-center py-8">
-            <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
-          </div>
-        ) : admins.length === 0 ? (
-          <p className="text-xs text-muted-foreground text-center py-8">No admins found</p>
-        ) : (
-          admins.map((admin) => (
-            <motion.div
-              key={admin.id || admin.email}
-              initial={{ opacity: 0, x: -10 }}
-              animate={{ opacity: 1, x: 0 }}
-              className="flex items-center justify-between p-3 rounded-xl border border-border bg-card"
-            >
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-lg gradient-accent flex items-center justify-center">
-                  <Shield className="w-4 h-4 text-accent-foreground" />
-                </div>
-                <div>
-                  <p className="font-heading font-semibold text-foreground text-xs">{admin.email || "Unknown"}</p>
-                  <p className="text-[9px] text-muted-foreground">
-                    {admin.email === currentEmail ? "You" : "Admin"}
-                  </p>
-                </div>
-              </div>
-              {admin.email !== currentEmail && (
-                <button
-                  onClick={() => handleRemoveAdmin(admin)}
-                  disabled={removingId === admin.id}
-                  className="w-8 h-8 rounded-lg bg-destructive/10 flex items-center justify-center hover:bg-destructive/20 transition-colors disabled:opacity-50"
-                >
-                  {removingId === admin.id ? (
-                    <Loader2 className="w-3.5 h-3.5 text-destructive animate-spin" />
-                  ) : (
-                    <Trash2 className="w-3.5 h-3.5 text-destructive" />
-                  )}
-                </button>
-              )}
-            </motion.div>
-          ))
-        )}
-      </div>
-    </div>
-  );
-}
-
 /* ─── AI Config Tab ─── */
 function AIConfigTab() {
   const [providers, setProviders] = useState<AIProvider[]>([]);
@@ -796,10 +650,10 @@ function AIConfigTab() {
       await supabase.from("ai_settings").update({ is_active: true } as any).eq("id", provider.id);
     } else {
       await supabase.from("ai_settings").update({ is_active: false } as any).eq("id", provider.id);
-      await supabase.from("ai_settings").update({ is_active: true } as any).eq("provider", "lovable");
+      await supabase.from("ai_settings").update({ is_active: true } as any).eq("provider", "default");
     }
 
-    toast.success(`Switched to ${provider.is_active ? "Lovable AI" : provider.provider}`);
+    toast.success(`Switched to ${provider.is_active ? "Default AI" : provider.provider}`);
     fetchProviders();
   };
 
@@ -823,7 +677,7 @@ function AIConfigTab() {
   };
 
   const providerLabels: Record<string, { name: string; gradient: string }> = {
-    lovable: { name: "Lovable AI (Default)", gradient: "gradient-primary" },
+    default: { name: "Default AI", gradient: "gradient-primary" },
     openai: { name: "OpenAI", gradient: "gradient-success" },
     anthropic: { name: "Anthropic", gradient: "gradient-accent" },
     google: { name: "Google AI", gradient: "gradient-info" },
@@ -873,7 +727,7 @@ function AIConfigTab() {
                   </button>
                 </div>
 
-                {provider.provider !== "lovable" && (
+                {provider.provider !== "default" && (
                   <div className="px-4 pb-4 pt-0">
                     <Separator className="mb-3" />
                     <Label className="font-heading text-[10px] text-muted-foreground uppercase tracking-wider">

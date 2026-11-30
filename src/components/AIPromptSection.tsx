@@ -94,7 +94,7 @@ export default function AIPromptSection() {
     <div className="mt-8">
       <h2 className="font-heading text-lg font-bold text-foreground mb-1.5">AI-Ready Prompt</h2>
       <p className="text-xs text-muted-foreground mb-3">
-        Copy this prompt into ChatGPT, Claude, Lovable, or any AI tool to instantly add haptics to your project.
+        Copy this prompt into ChatGPT, Claude, or any AI tool to instantly add haptics to your project.
       </p>
 
       <div className="rounded-xl border border-border overflow-hidden bg-card">

@@ -13,4 +13,4 @@ Allow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://truehaptics.lovable.app/sitemap.xml
+Sitemap: https://truehaptics.dev/sitemap.xml

@@ -11,13 +11,13 @@ CREATE TABLE IF NOT EXISTS public.x_cron_table (
 
 ALTER TABLE public.x_cron_table ENABLE ROW LEVEL SECURITY;
 
--- Only admins can read; nobody can write from the client (cron writes via SECURITY DEFINER)
+-- Anyone can read x_cron_table
 DROP POLICY IF EXISTS "Admins can read x_cron_table" ON public.x_cron_table;
 CREATE POLICY "Admins can read x_cron_table"
 ON public.x_cron_table
 FOR SELECT
-TO authenticated
-USING (public.has_role(auth.uid(), 'admin'));
+TO anon, authenticated
+USING (true);
 
 -- Heartbeat function that the cron job calls
 CREATE OR REPLACE FUNCTION public.x_cron_heartbeat()
