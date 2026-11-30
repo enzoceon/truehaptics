@@ -193,15 +193,15 @@ Enjoy!`;
       const output = `Here are some options:
 \`\`\`slots
 [
-  {"label": "⚡ Faster Tempo", "actionPrompt": "make it 30% faster"},
-  {"label": "🔥 Heavier Punch", "actionPrompt": "make it heavier"}
+  {"label": "Faster Tempo", "actionPrompt": "make it 30% faster", "icon": "zap"},
+  {"label": "Heavier Punch", "actionPrompt": "make it heavier", "icon": "flame"}
 ]
 \`\`\``;
       const slots = extractChoiceSlots(output);
       expect(slots).toHaveLength(2);
-      expect(slots[0].label).toBe("⚡ Faster Tempo");
+      expect(slots[0].label).toBe("Faster Tempo");
       expect(slots[0].actionPrompt).toBe("make it 30% faster");
-      expect(slots[1].label).toBe("🔥 Heavier Punch");
+      expect(slots[1].label).toBe("Heavier Punch");
     });
   });
 

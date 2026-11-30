@@ -1,5 +1,4 @@
 import { useState, useRef, useEffect, useCallback, type ComponentPropsWithoutRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import {
   Send,
   Bot,
@@ -11,21 +10,24 @@ import {
   Loader2,
   Repeat,
   Download,
-  StopCircle,
   Mic,
   MicOff,
   Plus,
   Sparkles,
   Zap,
-  Sliders,
   Layers,
   Code2,
   Activity,
+  Flame,
+  Heart,
+  Car,
+  Volume2,
+  Cpu,
+  AlertCircle,
 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { useHaptics } from "@/hooks/useHaptics";
 import { triggerCustom, stopVibration } from "@/lib/haptics";
-import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import {
   streamLocalChat,
@@ -89,24 +91,24 @@ function saveStoredMessages(messages: Message[]) {
 function getLoadingMessages(input: string): string[] {
   const lower = input.trim().toLowerCase();
   const isGreeting = /^(hi|hey|hello|sup|yo|what'?s up|howdy|hola)\b/.test(lower);
-  if (isGreeting) return ["Thinking...", "Formulating tactile response..."];
+  if (isGreeting) return ["Synthesizing response...", "Formulating tactile dynamics..."];
   const isCode = /code|snippet|implement|javascript|typescript|navigator\.vibrate|flutter|swift|kotlin/.test(lower);
   if (isCode) return ["Analyzing framework APIs...", "Structuring production code...", "Optimizing motor timings..."];
   const isPlay = /play|start|run|execute|test|try/.test(lower);
   if (isPlay) return ["Preparing pattern...", "Initializing tactile pulse..."];
   const isStop = /stop|pause|end|halt/.test(lower);
-  if (isStop) return ["Stopping vibration..."];
+  if (isStop) return ["Resetting vibration state..."];
   const isBuild = /create|make|build|generate|design|craft/.test(lower);
   if (isBuild)
     return [
-      "Deconstructing acoustic & physical dynamics...",
+      "Deconstructing physical acoustics...",
       "Calculating millisecond duty cycles...",
       "Synthesizing haptic envelope...",
       "Calibrating motor cadence...",
     ];
   const isModify = /change|modify|edit|adjust|longer|shorter|faster|slower|reverse|combine|mix|morph/.test(lower);
   if (isModify)
-    return ["Refining previous pattern...", "Scaling pulse intervals...", "Applying frequency adjustment..."];
+    return ["Recalibrating previous pattern...", "Scaling pulse intervals...", "Applying frequency adjustment..."];
   const isMusic = /music|bpm|beat|rhythm|tempo|phonk|song/.test(lower);
   if (isMusic) return ["Calculating tempo intervals...", "Generating rhythmic cadence...", "Structuring beat grid..."];
   return ["Analyzing physical tactile dynamics...", "Synthesizing haptic pattern...", "Formulating vibration rhythm..."];
@@ -136,7 +138,6 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
   const [activeLoadingMsgs, setActiveLoadingMsgs] = useState<string[]>(["Analyzing physical tactile dynamics..."]);
   const [repeatPattern, setRepeatPattern] = useState<number[] | null>(null);
   const [isListening, setIsListening] = useState(false);
-  const [voiceLevels, setVoiceLevels] = useState<number[]>(() => Array.from({ length: 20 }, () => 0.16));
   const [voiceError, setVoiceError] = useState<string | null>(null);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -145,77 +146,9 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
   const loadingIntervalRef = useRef<ReturnType<typeof setInterval>>();
   const repeatIntervalRef = useRef<ReturnType<typeof setInterval>>();
   const recognitionRef = useRef<any>(null);
-  const mediaStreamRef = useRef<MediaStream | null>(null);
-  const audioContextRef = useRef<AudioContext | null>(null);
-  const analyserRef = useRef<AnalyserNode | null>(null);
-  const animationFrameRef = useRef<number>();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  const stopVoiceVisualizer = useCallback(() => {
-    if (animationFrameRef.current) {
-      cancelAnimationFrame(animationFrameRef.current);
-      animationFrameRef.current = undefined;
-    }
-
-    analyserRef.current?.disconnect();
-    analyserRef.current = null;
-
-    if (audioContextRef.current) {
-      void audioContextRef.current.close().catch(() => undefined);
-      audioContextRef.current = null;
-    }
-
-    mediaStreamRef.current?.getTracks().forEach((track) => track.stop());
-    mediaStreamRef.current = null;
-    setVoiceLevels(Array.from({ length: 20 }, () => 0.16));
-  }, []);
-
-  const startVoiceVisualizer = useCallback(async () => {
-    const stream = await navigator.mediaDevices.getUserMedia({
-      audio: {
-        echoCancellation: true,
-        noiseSuppression: true,
-        autoGainControl: true,
-      },
-    });
-
-    mediaStreamRef.current = stream;
-
-    const AudioContextCtor = window.AudioContext || (window as any).webkitAudioContext;
-    if (!AudioContextCtor) return;
-
-    const context = new AudioContextCtor();
-    const analyser = context.createAnalyser();
-    analyser.fftSize = 128;
-    analyser.smoothingTimeConstant = 0.82;
-
-    const source = context.createMediaStreamSource(stream);
-    source.connect(analyser);
-
-    audioContextRef.current = context;
-    analyserRef.current = analyser;
-
-    const frequencyData = new Uint8Array(analyser.frequencyBinCount);
-    const sample = () => {
-      if (!analyserRef.current) return;
-
-      analyserRef.current.getByteFrequencyData(frequencyData);
-      const bucketSize = Math.max(1, Math.floor(frequencyData.length / 20));
-      const nextLevels = Array.from({ length: 20 }, (_, index) => {
-        const start = index * bucketSize;
-        const slice = frequencyData.slice(start, start + bucketSize);
-        const average = slice.reduce((sum, value) => sum + value, 0) / Math.max(slice.length, 1);
-        return Math.max(0.14, average / 255);
-      });
-
-      setVoiceLevels(nextLevels);
-      animationFrameRef.current = requestAnimationFrame(sample);
-    };
-
-    sample();
-  }, []);
-
-  // Auto-scroll on new messages
+  // Smooth auto-scroll on new messages
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
@@ -229,27 +162,26 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
       abortRef.current?.abort();
       if (recognitionRef.current) {
         try {
-          recognitionRef.current.stop();
+          recognitionRef.current.abort();
         } catch {}
       }
-      stopVoiceVisualizer();
     };
-  }, [stopVoiceVisualizer]);
+  }, []);
 
-  // Rotate loading messages
+  // Rotate loading messages smoothly
   useEffect(() => {
-    if (isLoading && messages[messages.length - 1]?.role === "user") {
+    if (isLoading) {
       setLoadingMsgIndex(0);
       loadingIntervalRef.current = setInterval(() => {
         setLoadingMsgIndex((prev) => (prev + 1) % activeLoadingMsgs.length);
-      }, 1200);
+      }, 1400);
     } else {
       if (loadingIntervalRef.current) clearInterval(loadingIntervalRef.current);
     }
     return () => {
       if (loadingIntervalRef.current) clearInterval(loadingIntervalRef.current);
     };
-  }, [isLoading, messages, activeLoadingMsgs]);
+  }, [isLoading, activeLoadingMsgs]);
 
   const executeAction = useCallback(
     (action: ActionCommand) => {
@@ -320,60 +252,83 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
     setRepeatPattern(null);
   }, []);
 
-  // Voice input
-  const toggleVoiceInput = useCallback(async () => {
-    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    if (!SpeechRecognition) {
-      setVoiceError("Voice input is not supported on this device.");
+  // Voice input handling with standard Web Speech API (no audio-locking stream conflicts)
+  const toggleVoiceInput = useCallback(() => {
+    const SpeechRecognitionClass =
+      (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+
+    if (!SpeechRecognitionClass) {
+      setVoiceError("Voice input is not supported in this browser. Please use Chrome, Edge, or Safari.");
       return;
     }
 
     if (isListening) {
-      recognitionRef.current?.stop();
+      if (recognitionRef.current) {
+        try {
+          recognitionRef.current.stop();
+        } catch {}
+      }
       setIsListening(false);
-      stopVoiceVisualizer();
       return;
     }
 
     setVoiceError(null);
+
     try {
-      await startVoiceVisualizer();
-    } catch {
-      setVoiceError("Microphone access was denied.");
-      return;
-    }
+      const recognition = new SpeechRecognitionClass();
+      // Continuous = false is vital for cross-platform reliability on mobile Android and Safari
+      recognition.continuous = false;
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 1;
+      recognition.lang = typeof navigator !== "undefined" && navigator.language ? navigator.language : "en-US";
 
-    const recognition = new SpeechRecognition();
-    recognition.continuous = true;
-    recognition.interimResults = true;
-    recognition.lang = "en-US";
-    recognitionRef.current = recognition;
+      recognition.onstart = () => {
+        setIsListening(true);
+        setVoiceError(null);
+      };
 
-    recognition.onresult = (event: any) => {
-      let transcript = "";
-      for (let i = 0; i < event.results.length; i++) {
-        transcript += event.results[i][0].transcript;
-      }
-      setInput(transcript);
-      if (event.results[0]?.isFinal) {
+      recognition.onresult = (event: any) => {
+        let transcript = "";
+        for (let i = 0; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript;
+        }
+        if (transcript) {
+          setInput(transcript);
+          if (textareaRef.current) {
+            textareaRef.current.style.height = "auto";
+            textareaRef.current.style.height = Math.min(textareaRef.current.scrollHeight, 96) + "px";
+          }
+        }
+      };
+
+      recognition.onerror = (event: any) => {
         setIsListening(false);
-        stopVoiceVisualizer();
-      }
-    };
+        const err = event.error;
+        if (err === "not-allowed" || err === "service-not-allowed") {
+          setVoiceError("Microphone access was denied. Please allow microphone permissions in your browser.");
+        } else if (err === "no-speech") {
+          setVoiceError("No speech detected. Tap microphone and speak again.");
+        } else if (err === "audio-capture") {
+          setVoiceError("Microphone hardware was unavailable.");
+        } else if (err === "network") {
+          setVoiceError("Speech recognition network error occurred.");
+        } else {
+          setVoiceError("Voice input stopped. Please try again.");
+        }
+      };
 
-    recognition.onerror = () => {
-      setVoiceError("Voice capture stopped. Try again.");
+      recognition.onend = () => {
+        setIsListening(false);
+      };
+
+      recognitionRef.current = recognition;
+      recognition.start();
+      trigger("click" as any);
+    } catch {
       setIsListening(false);
-      stopVoiceVisualizer();
-    };
-    recognition.onend = () => {
-      setIsListening(false);
-      stopVoiceVisualizer();
-    };
-    recognition.start();
-    setIsListening(true);
-    trigger("click" as any);
-  }, [isListening, trigger, startVoiceVisualizer, stopVoiceVisualizer]);
+      setVoiceError("Could not initialize voice recognition.");
+    }
+  }, [isListening, trigger]);
 
   // Auto-resize textarea
   const resizeTextarea = useCallback(() => {
@@ -390,15 +345,23 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
       if (!text || isLoading) return;
 
       trigger("click" as any);
-
       setActiveLoadingMsgs(getUniqueLoadingMessages(text));
 
       const userMsg: Message = { id: `msg-${++msgId}`, role: "user", content: text };
+      const assistantMsgId = `msg-${++msgId}`;
+      const placeholderAssistant: Message = {
+        id: assistantMsgId,
+        role: "assistant",
+        content: "",
+        isStreaming: true,
+      };
+
       setMessages((prev) => {
-        const next = [...prev, userMsg];
+        const next = [...prev, userMsg, placeholderAssistant];
         saveStoredMessages(next);
         return next;
       });
+
       setInput("");
       setIsLoading(true);
 
@@ -406,7 +369,7 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
       abortRef.current = controller;
 
       const conversationHistory = [
-        ...messages.filter((m) => !m.isStreaming || m.content).map((m) => ({ role: m.role, content: m.content })),
+        ...messages.filter((m) => !m.isStreaming && m.content).map((m) => ({ role: m.role, content: m.content })),
         { role: "user", content: text },
       ];
 
@@ -416,32 +379,19 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
           onChunk: (_delta, fullText) => {
             const streamingPatterns = extractPatterns(fullText);
             const streamingChoices = extractChoiceSlots(fullText);
+
             setMessages((prev) => {
-              const last = prev[prev.length - 1];
-              if (last?.role === "assistant") {
-                return prev.map((m, i) =>
-                  i === prev.length - 1
-                    ? {
-                        ...m,
-                        content: fullText,
-                        patterns: streamingPatterns.length > 0 ? streamingPatterns : m.patterns,
-                        choiceSlots: streamingChoices.length > 0 ? streamingChoices : m.choiceSlots,
-                        isStreaming: true,
-                      }
-                    : m
-                );
-              }
-              return [
-                ...prev,
-                {
-                  id: `msg-${++msgId}`,
-                  role: "assistant",
-                  content: fullText,
-                  patterns: streamingPatterns,
-                  choiceSlots: streamingChoices,
-                  isStreaming: true,
-                },
-              ];
+              return prev.map((m) =>
+                m.id === assistantMsgId
+                  ? {
+                      ...m,
+                      content: fullText,
+                      patterns: streamingPatterns.length > 0 ? streamingPatterns : m.patterns,
+                      choiceSlots: streamingChoices.length > 0 ? streamingChoices : m.choiceSlots,
+                      isStreaming: true,
+                    }
+                  : m
+              );
             });
           },
         });
@@ -451,28 +401,18 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
         const choiceSlots = extractChoiceSlots(finalContent);
 
         setMessages((prev) => {
-          const last = prev[prev.length - 1];
-          let next: Message[];
-          if (last?.role === "assistant") {
-            next = prev.map((m, i) =>
-              i === prev.length - 1
-                ? { ...m, content: finalContent, patterns, actions, choiceSlots, isStreaming: false }
-                : m
-            );
-          } else {
-            next = [
-              ...prev,
-              {
-                id: `msg-${++msgId}`,
-                role: "assistant",
-                content: finalContent,
-                patterns,
-                actions,
-                choiceSlots,
-                isStreaming: false,
-              },
-            ];
-          }
+          const next = prev.map((m) =>
+            m.id === assistantMsgId
+              ? {
+                  ...m,
+                  content: finalContent,
+                  patterns,
+                  actions,
+                  choiceSlots,
+                  isStreaming: false,
+                }
+              : m
+          );
           saveStoredMessages(next);
           return next;
         });
@@ -485,15 +425,15 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
       } catch (e: any) {
         if (e.name === "AbortError") return;
         setMessages((prev) => {
-          const next = [
-            ...prev,
-            {
-              id: `msg-${++msgId}`,
-              role: "assistant",
-              content: `⚠️ ${e.message || "Failed to generate haptic pattern."}`,
-              isStreaming: false,
-            },
-          ];
+          const next = prev.map((m) =>
+            m.id === assistantMsgId
+              ? {
+                  ...m,
+                  content: `Failed to synthesize haptic response: ${e.message || "Unknown error occurred."}`,
+                  isStreaming: false,
+                }
+              : m
+          );
           saveStoredMessages(next);
           return next;
         });
@@ -613,9 +553,36 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
     toast.info(`Playing sequence of ${suitePatterns.length} tactile patterns...`);
   }, []);
 
-  const renderPatternCard = (p: PatternResult, msgId: string, pi: number) => {
+  const renderSlotIcon = (icon?: string) => {
+    switch (icon) {
+      case "car":
+        return <Car className="w-3 h-3 text-primary" />;
+      case "heart":
+        return <Heart className="w-3 h-3 text-rose-500" />;
+      case "flame":
+        return <Flame className="w-3 h-3 text-amber-500" />;
+      case "zap":
+        return <Zap className="w-3 h-3 text-primary" />;
+      case "repeat":
+        return <Repeat className="w-3 h-3 text-primary" />;
+      case "plus":
+        return <Plus className="w-3 h-3 text-primary" />;
+      case "code":
+        return <Code2 className="w-3 h-3 text-primary" />;
+      case "play":
+        return <Play className="w-3 h-3 text-primary" />;
+      case "volume":
+        return <Volume2 className="w-3 h-3 text-primary" />;
+      case "activity":
+        return <Activity className="w-3 h-3 text-primary" />;
+      default:
+        return <Sparkles className="w-3 h-3 text-primary" />;
+    }
+  };
+
+  const renderPatternCard = (p: PatternResult, messageId: string, pi: number) => {
     if (!p || !Array.isArray(p.pattern) || p.pattern.length === 0) return null;
-    const patKey = `${msgId}-${pi}`;
+    const patKey = `${messageId}-${pi}`;
     const isPlaying = playingPattern === patKey || playingPattern === `suite-${pi}`;
     const isCopied = copiedPattern === patKey;
     const duration = p.pattern.reduce((a, b) => a + b, 0);
@@ -672,7 +639,7 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
                       height={barH}
                       rx={1.5}
                       fill="hsl(var(--primary))"
-                      opacity={isPlaying ? 1 : 0.65}
+                      opacity={isPlaying ? 1 : 0.75}
                     />
                   ) : null;
                   x += val;
@@ -792,7 +759,7 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
   };
 
   const renderMarkdownCode = useCallback(
-    (msgId: string) => {
+    (messageId: string) => {
       let blockIndex = 0;
 
       return {
@@ -808,7 +775,7 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
           }
 
           const language = className?.replace("language-", "") || "code";
-          const codeKey = `${msgId}-code-${blockIndex++}`;
+          const codeKey = `${messageId}-code-${blockIndex++}`;
           const isCopied = copiedCodeId === codeKey;
 
           return (
@@ -844,19 +811,19 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
     typeof window !== "undefined" && ("SpeechRecognition" in window || "webkitSpeechRecognition" in window);
 
   return (
-    <div className="flex flex-col h-full bg-background">
+    <div className="flex flex-col h-full bg-background overflow-hidden">
       {/* Messages Scroll Area */}
-      <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4 scrollbar-hide">
+      <div className="flex-1 overflow-y-auto px-3.5 sm:px-4 py-4 space-y-4 scrollbar-hide">
         {messages.length === 0 && (
           <div className="flex flex-col items-center justify-center py-6 text-center">
             <div className="w-14 h-14 rounded-2xl gradient-primary flex items-center justify-center mb-3 shadow-lg shadow-primary/20">
               <Bot className="w-7 h-7 text-primary-foreground" />
             </div>
 
-            <p className="text-xs text-muted-foreground mb-5 max-w-[300px] leading-relaxed">
+            <p className="text-xs text-muted-foreground mb-5 max-w-[320px] leading-relaxed">
               Describe any physical vibration, sound, rhythm, or request code in plain words. Tested and played instantly.
             </p>
-            <div className="grid grid-cols-2 gap-2 w-full max-w-sm">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full max-w-sm">
               {SUGGESTIONS.map((s, i) => (
                 <button
                   key={i}
@@ -876,40 +843,99 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
           return (
             <div key={msg.id} className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
               <div
-                className={`max-w-[88%] ${
+                className={`max-w-[92%] sm:max-w-[85%] ${
                   msg.role === "user"
                     ? "gradient-primary text-primary-foreground rounded-2xl rounded-br-md px-4 py-2.5 shadow-md shadow-primary/10"
-                    : ""
+                    : "w-full"
                 }`}
               >
                 {msg.role === "assistant" && (
-                  <div className="flex items-center gap-2 mb-1.5">
-                    <div className="w-5 h-5 rounded-[6px] gradient-primary flex items-center justify-center shadow-sm">
-                      <Bot className="w-3 h-3 text-primary-foreground" />
+                  <div className="space-y-2">
+                    {/* Assistant Header & Real-time Neural Activity Bar */}
+                    <div className="flex items-center justify-between border-b border-border/30 pb-2">
+                      <div className="flex items-center gap-2">
+                        <div className="w-6 h-6 rounded-lg gradient-primary flex items-center justify-center shadow-sm">
+                          <Bot className="w-3.5 h-3.5 text-primary-foreground" />
+                        </div>
+                        <span className="text-[11px] font-heading font-semibold text-foreground tracking-wide">
+                          TrueHaptics AI
+                        </span>
+                      </div>
+
+                      {msg.isStreaming ? (
+                        <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-primary/10 border border-primary/20 text-[10px] font-heading font-medium text-primary">
+                          <Loader2 className="w-3 h-3 animate-spin text-primary" />
+                          <span>{activeLoadingMsgs[loadingMsgIndex % activeLoadingMsgs.length]}</span>
+                        </div>
+                      ) : (
+                        <span className="text-[10px] font-mono text-muted-foreground flex items-center gap-1">
+                          <Cpu className="w-3 h-3 text-primary" />
+                          Synthesized
+                        </span>
+                      )}
                     </div>
-                    <span className="text-[10px] font-heading font-semibold text-muted-foreground uppercase tracking-wider">
-                      TrueHaptics AI
-                    </span>
-                    {msg.isStreaming && <Loader2 className="w-3 h-3 text-primary animate-spin" />}
+
+                    {/* Progress Shimmer during streaming */}
+                    {msg.isStreaming && (
+                      <div className="h-1 w-full bg-secondary rounded-full overflow-hidden relative">
+                        <div className="absolute top-0 bottom-0 left-0 right-0 bg-gradient-to-r from-transparent via-primary to-transparent animate-[shimmer_1.5s_infinite]" />
+                        <style>{`
+                          @keyframes shimmer {
+                            0% { transform: translateX(-100%); }
+                            100% { transform: translateX(100%); }
+                          }
+                        `}</style>
+                      </div>
+                    )}
                   </div>
                 )}
 
+                {/* Message Body */}
                 {msg.role === "assistant" ? (
-                  <div className="text-sm leading-relaxed text-foreground prose prose-sm prose-neutral dark:prose-invert max-w-none [&_p]:my-1.5 [&_ul]:my-1.5 [&_ol]:my-1.5 [&_li]:my-0.5 [&_pre]:my-0 [&_pre]:bg-transparent [&_pre]:p-0 [&_code]:font-mono">
+                  <div className="mt-2 text-sm leading-relaxed text-foreground prose prose-sm prose-neutral dark:prose-invert max-w-none [&_p]:my-1.5 [&_ul]:my-1.5 [&_ol]:my-1.5 [&_li]:my-0.5 [&_pre]:my-0 [&_pre]:bg-transparent [&_pre]:p-0 [&_code]:font-mono">
                     <ReactMarkdown components={renderMarkdownCode(msg.id)}>
-                      {removeTechnicalBlocks(msg.content) ||
-                        (msg.patterns && msg.patterns.length > 0
-                          ? "Here is your generated haptic sequence:"
-                          : msg.content || "")}
+                      {removeTechnicalBlocks(msg.content) || (msg.isStreaming ? "" : "Tactile pattern ready:")}
                     </ReactMarkdown>
+
+                    {/* High-tech streaming blinking cursor */}
+                    {msg.isStreaming && (
+                      <span className="inline-block w-1.5 h-3.5 bg-primary ml-1 rounded-sm animate-pulse align-middle" />
+                    )}
                   </div>
                 ) : (
                   <p className="text-sm leading-relaxed whitespace-pre-wrap">{msg.content || ""}</p>
                 )}
 
+                {/* Pre-allocated Waveform Skeleton during streaming when pattern is not yet fully parsed */}
+                {msg.isStreaming && (!msg.patterns || msg.patterns.length === 0) && (
+                  <div className="mt-3 rounded-2xl border border-primary/20 bg-card/60 p-3.5 shadow-sm">
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="flex items-center gap-1.5">
+                        <Activity className="w-3.5 h-3.5 text-primary animate-pulse" />
+                        <span className="text-[11px] font-heading font-medium text-muted-foreground">
+                          Calibrating tactile envelope...
+                        </span>
+                      </div>
+                      <span className="text-[10px] font-mono text-primary/70">Computing</span>
+                    </div>
+                    <div className="flex items-center justify-between gap-1 h-7 px-2 rounded-lg bg-secondary/40 border border-border/30">
+                      {[25, 45, 75, 90, 60, 40, 70, 85, 50, 30, 65, 80, 40, 20].map((h, i) => (
+                        <div
+                          key={i}
+                          className="w-1 rounded-full bg-primary/40 animate-pulse"
+                          style={{
+                            height: `${Math.max(6, h * 0.22)}px`,
+                            animationDelay: `${(i * 0.08).toFixed(2)}s`,
+                          }}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                )}
+
                 {/* Multiple Pattern Suite Header & Cards */}
                 {msg.patterns && msg.patterns.length > 0 && (
-                  <div className="mt-3.5 space-y-2.5">
+                  <div className="mt-3 space-y-2.5">
                     {msg.patterns.length > 1 && (
                       <div className="flex items-center justify-between px-1 mb-1">
                         <span className="text-[11px] font-heading font-semibold text-foreground flex items-center gap-1.5">
@@ -929,11 +955,11 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
                   </div>
                 )}
 
-                {/* Interactive Choice / Question Slots */}
+                {/* Interactive Choice / Question Slots (Strictly vector icons, zero emojis) */}
                 {msg.choiceSlots && msg.choiceSlots.length > 0 && !msg.isStreaming && (
                   <div className="mt-3.5 pt-2.5 border-t border-border/40">
                     <div className="flex items-center gap-1.5 mb-2">
-                      <Sparkles className="w-3 h-3 text-primary animate-pulse" />
+                      <Sparkles className="w-3 h-3 text-primary" />
                       <span className="text-[10px] font-heading font-semibold uppercase tracking-wider text-muted-foreground">
                         Suggested Actions & Variations
                       </span>
@@ -945,8 +971,9 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
                           onClick={() => {
                             handleSendMessage(slot.actionPrompt);
                           }}
-                          className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-card hover:bg-primary/10 hover:border-primary/50 px-3 py-1 text-[11px] font-heading font-medium text-foreground transition-all active:scale-95 shadow-sm"
+                          className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-card hover:bg-primary/10 hover:border-primary/50 px-3 py-1.5 text-[11px] font-heading font-medium text-foreground transition-all active:scale-95 shadow-sm"
                         >
+                          {renderSlotIcon(slot.icon)}
                           <span>{slot.label}</span>
                           <ArrowRight className="w-2.5 h-2.5 text-primary opacity-60" />
                         </button>
@@ -959,67 +986,12 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
           );
         })}
 
-        {/* Dedicated Thinking Canvas / State Screen */}
-        {isLoading && messages[messages.length - 1]?.role === "user" && (
-          <div className="rounded-2xl border border-primary/25 bg-gradient-to-br from-card via-card/95 to-primary/5 p-4 shadow-xl shadow-primary/5 backdrop-blur-md overflow-hidden relative">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-full blur-2xl pointer-events-none" />
-
-            <div className="flex items-center justify-between mb-3 relative z-10">
-              <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-xl gradient-primary flex items-center justify-center shadow-md shadow-primary/20">
-                  <Bot className="w-4 h-4 text-primary-foreground animate-pulse" />
-                </div>
-                <div>
-                  <span className="text-xs font-heading font-semibold text-foreground tracking-wide flex items-center gap-1.5">
-                    TrueHaptics Neural AI
-                    <span className="inline-block w-1.5 h-1.5 rounded-full bg-primary animate-ping" />
-                  </span>
-                  <p className="text-[10px] text-muted-foreground font-body">Synthesizing physical tactile profile</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/10 px-2.5 py-1 text-[10px] font-heading font-semibold text-primary">
-                <Loader2 className="w-3 h-3 animate-spin" />
-                <span>Synthesizing</span>
-              </div>
-            </div>
-
-            {/* Live Frequency Spectrum Animation */}
-            <div className="flex items-center justify-center gap-1 h-10 px-4 rounded-xl bg-background/60 border border-border/40 my-3 overflow-hidden relative z-10">
-              {[16, 32, 55, 75, 95, 65, 45, 80, 100, 70, 48, 28, 60, 85, 38].map((h, i) => (
-                <div
-                  key={i}
-                  className="w-1.5 rounded-full bg-gradient-to-t from-primary/30 to-primary"
-                  style={{
-                    height: `${Math.max(8, h * 0.28)}px`,
-                    animation: `soundWaveBar 0.8s ease-in-out ${(i * 0.06).toFixed(2)}s infinite alternate`,
-                  }}
-                />
-              ))}
-              <style>{`
-                @keyframes soundWaveBar {
-                  0% { height: 6px; opacity: 0.35; }
-                  100% { height: 26px; opacity: 1; }
-                }
-              `}</style>
-            </div>
-
-            {/* Dynamic phase message */}
-            <div className="flex items-center justify-between pt-1 text-[11px] font-heading text-muted-foreground relative z-10">
-              <span className="flex items-center gap-1.5 text-foreground/90 font-medium">
-                <Sparkles className="w-3.5 h-3.5 text-primary animate-spin" />
-                {activeLoadingMsgs[loadingMsgIndex % activeLoadingMsgs.length]}
-              </span>
-              <span className="text-[10px] text-primary/70 font-mono">Instant engine</span>
-            </div>
-          </div>
-        )}
-
         <div ref={messagesEndRef} />
       </div>
 
       {/* Repeat indicator */}
       {repeatPattern && (
-        <div className="flex items-center justify-between px-4 py-2 border-t border-border/30 bg-primary/5">
+        <div className="flex items-center justify-between px-4 py-2 border-t border-border/30 bg-primary/5 flex-shrink-0">
           <div className="flex items-center gap-2">
             <Repeat className="w-3.5 h-3.5 text-primary animate-spin" />
             <span className="text-[11px] font-heading font-semibold text-primary">Repeating pattern</span>
@@ -1033,24 +1005,25 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
         </div>
       )}
 
+      {/* Voice Recognition Active Tray */}
       {isListening && (
-        <div className="border-t border-border/30 bg-primary/5 px-4 py-3">
+        <div className="border-t border-border/30 bg-primary/5 px-4 py-3 flex-shrink-0">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
-                <Mic className="h-3.5 w-3.5 text-primary" />
+                <Mic className="h-3.5 w-3.5 text-primary animate-pulse" />
                 <span className="text-[11px] font-heading font-semibold text-primary">
-                  Listening… turn your voice into text
+                  Listening... speak naturally
                 </span>
               </div>
               <p className="mt-1 text-[11px] text-muted-foreground line-clamp-2">
-                {input.trim() || "Speak naturally — your transcript will appear here live."}
+                {input.trim() || "Your voice transcript will appear here in real time."}
               </p>
             </div>
 
             <button
               onClick={toggleVoiceInput}
-              className="rounded-lg border border-border bg-background px-2 py-1 text-[10px] font-heading font-semibold text-muted-foreground transition-colors hover:text-foreground"
+              className="rounded-lg border border-border bg-background px-2.5 py-1 text-[10px] font-heading font-semibold text-muted-foreground transition-colors hover:text-foreground active:scale-95"
             >
               <span className="inline-flex items-center gap-1">
                 <MicOff className="h-3 w-3" />
@@ -1059,28 +1032,48 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
             </button>
           </div>
 
-          <div className="mt-3 flex h-10 items-end gap-1 rounded-xl border border-border/50 bg-background/70 px-2 py-2">
-            {voiceLevels.map((level, index) => (
+          {/* Smooth CSS Voice Waveform Bars without hardware audio-stream lock */}
+          <div className="mt-2.5 flex h-8 items-end gap-1 rounded-xl border border-border/50 bg-background/70 px-2 py-1.5">
+            {[40, 70, 95, 60, 35, 80, 100, 75, 45, 90, 65, 30, 85, 95, 55, 35].map((h, index) => (
               <div
-                key={`${index}-${Math.round(level * 100)}`}
-                className="flex-1 rounded-full bg-primary/80 transition-[height] duration-100 ease-out"
-                style={{ height: `${Math.max(18, Math.min(100, level * 100))}%` }}
+                key={index}
+                className="flex-1 rounded-full bg-primary/80"
+                style={{
+                  height: `${h}%`,
+                  animation: `voiceBarPulse 0.6s ease-in-out ${(index * 0.05).toFixed(2)}s infinite alternate`,
+                }}
               />
             ))}
+            <style>{`
+              @keyframes voiceBarPulse {
+                0% { height: 20%; opacity: 0.4; }
+                100% { height: 95%; opacity: 1; }
+              }
+            `}</style>
           </div>
         </div>
       )}
 
+      {/* Voice Recognition Error Alert */}
       {voiceError && !isListening && (
-        <div className="border-t border-border/30 px-4 py-2">
-          <p className="text-[11px] text-destructive">{voiceError}</p>
+        <div className="border-t border-border/30 px-4 py-2 bg-destructive/10 flex items-center justify-between flex-shrink-0">
+          <div className="flex items-center gap-1.5">
+            <AlertCircle className="w-3.5 h-3.5 text-destructive" />
+            <p className="text-[11px] text-destructive font-medium">{voiceError}</p>
+          </div>
+          <button
+            onClick={() => setVoiceError(null)}
+            className="text-[10px] text-muted-foreground hover:text-foreground font-mono"
+          >
+            Dismiss
+          </button>
         </div>
       )}
 
       {/* Input Tray */}
       <div className="border-t border-border/50 p-3 glass flex-shrink-0">
         <div className="flex items-end gap-2">
-          <div className="flex-1 flex items-end rounded-xl border border-border bg-card overflow-hidden">
+          <div className="flex-1 flex items-end rounded-xl border border-border bg-card overflow-hidden focus-within:border-primary/50 transition-colors">
             <textarea
               ref={textareaRef}
               value={input}
@@ -1101,29 +1094,24 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
             />
             {hasSpeechRecognition && (
               <button
+                type="button"
                 onClick={toggleVoiceInput}
+                title={isListening ? "Stop voice input" : "Start voice input"}
                 className={`h-10 w-10 flex items-center justify-center flex-shrink-0 transition-colors ${
                   isListening ? "text-destructive" : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {isListening ? (
                   <div className="flex items-center gap-[2px] h-4">
-                    {[0, 1, 2, 3, 4].map((i) => (
+                    {[0, 1, 2, 3].map((i) => (
                       <div
                         key={i}
-                        className="w-[3px] rounded-full bg-destructive"
+                        className="w-[2.5px] rounded-full bg-destructive animate-pulse"
                         style={{
-                          animation: `voiceBar 0.6s ease-in-out ${i * 0.1}s infinite alternate`,
-                          height: "4px",
+                          height: `${10 + (i % 2) * 6}px`,
                         }}
                       />
                     ))}
-                    <style>{`
-                      @keyframes voiceBar {
-                        0% { height: 4px; }
-                        100% { height: 16px; }
-                      }
-                    `}</style>
                   </div>
                 ) : (
                   <Mic className="w-4 h-4" />

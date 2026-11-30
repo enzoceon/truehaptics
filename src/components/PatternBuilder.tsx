@@ -5,7 +5,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { stopVibration } from "@/lib/haptics";
 import {
   Plus, Minus, Play, Square, RotateCcw, Copy, Check, Trash2,
-  Download, Upload, Shuffle, Zap, Clock, Layers, ChevronDown,
+  Download, Upload, Shuffle, Zap, Pause, Clock, Layers, ChevronDown,
   Repeat, Volume2, GripVertical, Pencil, Eye, FileCode, FileUp, ClipboardPaste,
 } from "lucide-react";
 
@@ -480,9 +480,19 @@ export default function PatternBuilder() {
                 {/* Type toggle */}
                 <button
                   onClick={() => toggleSegmentType(seg.id)}
-                  className="text-[9px] uppercase tracking-wider font-heading font-semibold text-muted-foreground hover:text-foreground transition-colors"
+                  className="text-[9px] uppercase tracking-wider font-heading font-semibold text-muted-foreground hover:text-foreground transition-colors inline-flex items-center gap-1"
                 >
-                  {seg.isVibration ? "⚡ Vibrate" : "⏸ Pause"}
+                  {seg.isVibration ? (
+                    <>
+                      <Zap className="w-2.5 h-2.5 text-primary" />
+                      <span>Vibrate</span>
+                    </>
+                  ) : (
+                    <>
+                      <Pause className="w-2.5 h-2.5 text-muted-foreground" />
+                      <span>Pause</span>
+                    </>
+                  )}
                 </button>
 
                 <div className="flex items-center gap-1">
