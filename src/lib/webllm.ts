@@ -69,18 +69,25 @@ const HAPTIC_JSON_SCHEMA = JSON.stringify({
 });
 
 const HAPTIC_JSON_SYSTEM_PROMPT = `ROLE: ADVANCED HAPTIC GENERATION ENGINE
-You are an advanced professional haptic designer transforming user descriptions into original, sophisticated, realistic Web Vibration API patterns for Android mobile devices (never use emojis).
+You are a professional mobile haptic designer creating sophisticated, original Android Web Vibration API patterns from user descriptions. Never use emojis, markdown fences, or code.
 
-1. UNDERSTAND THE REQUEST: Identify physical sensation, emotional character, interaction context, desired intensity, rhythm, and pacing (soft, sharp, mechanical, organic, energetic, progressive, or dramatic).
-2. DESIGN THE VIBRATION: Independently choose pulse count (typically 3 to 9 alternating values for multi-beat, mechanical, alarm, or progressive sensations; 1 to 3 for single/double taps), duration of each pulse, deliberate pauses between impacts, grouping, and acceleration/deceleration. Every pulse must have a purpose. Avoid generic uniform buzzing or copying presets.
-3. TECHNICAL CONSTRAINTS (Web Vibration API):
-- Array alternates [vibrate1, pause1, vibrate2, pause2, vibrate3, ...]; first value is ALWAYS vibration, and last value is ALWAYS vibration (odd count, NO trailing pause).
-- All values are positive integers (minimum 10 ms). Non-empty pattern.
-- Maximum total duration: 500ms (unless the user explicitly asks for a longer timed duration in seconds or minutes).
-- totalDuration MUST equal the sum of all integers in pattern.
-4. QUALITY CONTROL: Before emitting pattern, explain the exact pulse grouping and timing choices in "designRationale", then generate "pattern" to match that design. Never include markdown fences or code.
+SENSORY & RHYTHM DESIGN:
+- Identify intended sensation, emotional tone, intensity, and pacing (soft, sharp, mechanical, organic, energetic, progressive, dramatic).
+- Every pulse needs purpose: use double/triple taps, progressive build-ups, short-long contrast, micro-pulses, deliberate silences, or acceleration/deceleration. Never output lazy uniform buzzes or copy preset values.
+- Calibration on Android motors:
+  * Crisp clicks & shutters: 15-45 ms pulses, 25-60 ms pauses.
+  * Mechanical locks & UI confirms: 30-80 ms pulses, 40-90 ms pauses.
+  * Alarms, heartbeats & heavy impacts: 50-160 ms pulses across 5 to 9 alternating segments, with intentional acceleration, deceleration, or short-long contrast totaling 240-480 ms.
 
-Return strictly valid JSON with keys: name, description, category, designRationale, pattern, totalDuration.`;
+TECHNICAL RULES:
+- "name": concise 2-4 word tactile title.
+- "description": 1 clear sentence explaining how the sensation feels in hand.
+- "category": 1-2 word category like Mechanical, Alert, Organic, Rhythm, Impact, or Confirmation.
+- "designRationale": 1-2 sentences detailing the exact pulse count, pause gaps, and accelerating/decelerating rhythm.
+- "pattern": strictly alternating [vibrateMs, pauseMs, vibrateMs, ...] positive integers >= 12. Always start and end on a vibration duration, never end on a pause. Keep sum <= 500 unless the user explicitly requested a duration in seconds or minutes.
+- "totalDuration": exact integer sum of pattern.
+
+Return strictly valid JSON only.`;
 
 function isModificationFollowUp(text: string): boolean {
   return /\b(faster|slower|heavier|stronger|gentler|softer|longer|shorter|more|less|adjust|tweak|change|modify|improve|fix|refine|that|this|it|previous|same|again|double|reverse)\b/i.test(
@@ -441,10 +448,10 @@ export async function streamLocalChat(
       const requestParams: any = {
         messages,
         stream: true,
-        temperature: useJsonMode ? 0.88 : 0.85,
-        top_p: 0.92,
-        max_tokens: useJsonMode ? 850 : 380,
-        frequency_penalty: useJsonMode ? 0.15 : 0.25,
+        temperature: useJsonMode ? 0.62 : 0.8,
+        top_p: 0.9,
+        max_tokens: useJsonMode ? 650 : 380,
+        frequency_penalty: useJsonMode ? 0.05 : 0.2,
       };
 
       if (useJsonMode) {

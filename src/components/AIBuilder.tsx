@@ -938,8 +938,8 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
         className="rounded-2xl border border-border/80 bg-card overflow-hidden shadow-sm transition-colors hover:border-primary/40"
       >
         <div className="p-3 sm:p-3.5">
-          <div className="flex items-start justify-between gap-2 mb-1.5">
-            <span className="font-heading font-semibold text-xs text-foreground flex items-center gap-1.5 min-w-0">
+          <div className="flex items-start justify-between gap-2 mb-1.5 min-w-0">
+            <span className="font-heading font-semibold text-xs text-foreground flex items-center gap-1.5 flex-1 min-w-0">
               <span
                 className={`w-2 h-2 rounded-full flex-shrink-0 ${
                   isPlaying ? "bg-primary animate-ping" : "bg-primary/60"
