@@ -35,7 +35,7 @@ describe("AIBuilder Component", () => {
     render(<AIBuilder />);
     expect(screen.getByText(/Describe any physical vibration/i)).toBeInTheDocument();
     expect(screen.getByText("Create a car engine starting vibration")).toBeInTheDocument();
-    expect(screen.getByPlaceholderText(/Describe any haptic, sound, or code.../i)).toBeInTheDocument();
+    expect(screen.getByPlaceholderText("Describe any haptic or sound")).toBeInTheDocument();
   });
 
   it("safely handles and recovers from corrupted or invalid localStorage messages", () => {
@@ -65,7 +65,7 @@ describe("AIBuilder Component", () => {
 
   it("submitting a prompt via input triggers generation and renders choice slots", async () => {
     render(<AIBuilder />);
-    const input = screen.getByPlaceholderText(/Describe any haptic, sound, or code.../i);
+    const input = screen.getByPlaceholderText("Describe any haptic or sound");
     fireEvent.change(input, { target: { value: "Make a double-tap notification" } });
 
     const sendBtn = screen.getByRole("button", { name: "" });

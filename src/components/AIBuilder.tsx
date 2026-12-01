@@ -1014,7 +1014,7 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
                   handleSendMessage();
                 }
               }}
-              placeholder="Describe any haptic, sound, or code..."
+              placeholder="Describe any haptic or sound"
               rows={1}
               className="flex-1 min-h-[40px] max-h-[96px] px-3 py-2.5 bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none font-body resize-none scrollbar-hide"
               style={{ lineHeight: "1.4" }}
