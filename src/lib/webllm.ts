@@ -52,42 +52,49 @@ export interface EngineProgress {
 
 const CHAT_SYSTEM_PROMPT = `You are a concise, natural AI assistant running locally in the browser. Reply conversationally and directly to greetings or questions. Never use emojis.`;
 
-const HAPTIC_JSON_SCHEMA = JSON.stringify({
-  type: "object",
-  properties: {
-    name: { type: "string" },
-    description: { type: "string" },
-    category: { type: "string" },
-    designRationale: { type: "string" },
-    pattern: {
-      type: "array",
-      items: { type: "integer" },
+function isSingleImpactPrompt(prompt: string): boolean {
+  return /\b(single\s+(?:tap|click|tick|pulse|snap)|one\s+(?:tap|click|tick)|micro[\s-]?tick)\b/i.test(prompt);
+}
+
+function buildHapticJsonSchema(userPrompt: string, strictConstraints = true): string {
+  const minItems = isSingleImpactPrompt(userPrompt) ? 1 : 5;
+  const patternItems: Record<string, any> = strictConstraints
+    ? { type: "integer", minimum: 14, maximum: 220 }
+    : { type: "integer" };
+
+  return JSON.stringify({
+    type: "object",
+    properties: {
+      name: strictConstraints ? { type: "string", minLength: 3, maxLength: 36 } : { type: "string" },
+      description: strictConstraints ? { type: "string", minLength: 18, maxLength: 140 } : { type: "string" },
+      category: strictConstraints ? { type: "string", minLength: 3, maxLength: 24 } : { type: "string" },
+      designRationale: strictConstraints ? { type: "string", minLength: 24, maxLength: 200 } : { type: "string" },
+      pattern: strictConstraints
+        ? { type: "array", items: patternItems, minItems, maxItems: 13 }
+        : { type: "array", items: patternItems },
+      totalDuration: strictConstraints ? { type: "integer", minimum: 14, maximum: 500 } : { type: "integer" },
     },
-    totalDuration: { type: "integer" },
-  },
-  required: ["name", "description", "category", "designRationale", "pattern", "totalDuration"],
-});
+    required: ["name", "description", "category", "designRationale", "pattern", "totalDuration"],
+    additionalProperties: false,
+  });
+}
 
 const HAPTIC_JSON_SYSTEM_PROMPT = `ROLE: ADVANCED HAPTIC GENERATION ENGINE
-You are a professional mobile haptic designer creating sophisticated, original Android Web Vibration API patterns from user descriptions. Never use emojis, markdown fences, or code.
+You are a senior mobile sensory & haptic designer creating original Android Web Vibration API tactile effects. Never use emojis, markdown fences, or code. Never copy wording from these instructions into your JSON values — write fresh descriptions tailored strictly to the user's request.
 
-SENSORY & RHYTHM DESIGN:
-- Identify intended sensation, emotional tone, intensity, and pacing (soft, sharp, mechanical, organic, energetic, progressive, dramatic).
-- Every pulse needs purpose: use double/triple taps, progressive build-ups, short-long contrast, micro-pulses, deliberate silences, or acceleration/deceleration. Never output lazy uniform buzzes or copy preset values.
-- Calibration on Android motors:
-  * Crisp clicks & shutters: 15-45 ms pulses, 25-60 ms pauses.
-  * Mechanical locks & UI confirms: 30-80 ms pulses, 40-90 ms pauses.
-  * Alarms, heartbeats & heavy impacts: 50-160 ms pulses across 5 to 9 alternating segments, with intentional acceleration, deceleration, or short-long contrast totaling 240-480 ms.
-
-TECHNICAL RULES:
-- "name": concise 2-4 word tactile title.
-- "description": 1 clear sentence explaining how the sensation feels in hand.
-- "category": 1-2 word category like Mechanical, Alert, Organic, Rhythm, Impact, or Confirmation.
-- "designRationale": 1-2 sentences detailing the exact pulse count, pause gaps, and accelerating/decelerating rhythm.
-- "pattern": strictly alternating [vibrateMs, pauseMs, vibrateMs, ...] positive integers >= 12. Always start and end on a vibration duration, never end on a pause. Keep sum <= 500 unless the user explicitly requested a duration in seconds or minutes.
-- "totalDuration": exact integer sum of pattern.
-
-Return strictly valid JSON only.`;
+DESIGN METHODOLOGY:
+1. Analyze the requested sensation, emotional character, interaction context, desired intensity, and feel (soft, sharp, mechanical, organic, energetic, progressive, or dramatic).
+2. Craft a purposeful rhythmic sequence: choose varied pulse durations and deliberate silent pauses using multi-tap groups, short-long contrast, uneven syncopation, micro-pulses, or accelerating/decelerating progression. Avoid monotonous equal pulses or single tiny clicks for complex requests.
+3. Technical rules:
+- "pattern" alternates strictly [vibrate, pause, vibrate, pause, ...] positive integers starting and ending on vibration (odd element count, no trailing pause).
+- Keep totalDuration equal to the exact sum of integers in "pattern", staying at or under half a second total unless the user asks for seconds or minutes.
+4. Output JSON keys only:
+- "name": unique 2-4 word title for the effect.
+- "description": original single sentence describing how it feels in the user's hand.
+- "category": one category word such as Mechanical, Alert, Organic, Rhythm, Impact, or Confirmation.
+- "designRationale": clear explanation of why these specific pulse lengths, pause gaps, and rhythmic shifts evoke the sensation.
+- "pattern": alternating integer millisecond array with at least 5 segments for multi-beat, alarm, mechanical, or progressive sensations.
+- "totalDuration": integer sum of pattern.`;
 
 function isModificationFollowUp(text: string): boolean {
   return /\b(faster|slower|heavier|stronger|gentler|softer|longer|shorter|more|less|adjust|tweak|change|modify|improve|fix|refine|that|this|it|previous|same|again|double|reverse)\b/i.test(
@@ -457,7 +464,7 @@ export async function streamLocalChat(
       if (useJsonMode) {
         requestParams.response_format = {
           type: "json_object",
-          schema: HAPTIC_JSON_SCHEMA,
+          schema: buildHapticJsonSchema(lastUserContent, true),
         };
       }
 
@@ -466,9 +473,18 @@ export async function streamLocalChat(
         chunks = await engine.chat.completions.create(requestParams);
       } catch (err) {
         if (useJsonMode) {
-          console.warn("JSON schema constraint failed, retrying unconstrained:", err);
-          delete requestParams.response_format;
-          chunks = await engine.chat.completions.create(requestParams);
+          console.warn("Strict JSON schema rejected by grammar compiler, falling back to base JSON schema:", err);
+          try {
+            requestParams.response_format = {
+              type: "json_object",
+              schema: buildHapticJsonSchema(lastUserContent, false),
+            };
+            chunks = await engine.chat.completions.create(requestParams);
+          } catch (err2) {
+            console.warn("Base JSON schema failed, retrying unconstrained:", err2);
+            delete requestParams.response_format;
+            chunks = await engine.chat.completions.create(requestParams);
+          }
         } else {
           throw err;
         }
