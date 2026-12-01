@@ -38,7 +38,8 @@ describe("AIBuilder Component", () => {
     await waitFor(() => {
       expect(screen.getByText("Play")).toBeInTheDocument();
       expect(screen.getByText("Loop")).toBeInTheDocument();
-      expect(screen.getByText("Playground")).toBeInTheDocument();
+      expect(screen.getByText("Edit")).toBeInTheDocument();
+      expect(screen.queryByText("Playground")).not.toBeInTheDocument();
     }, { timeout: 5000 });
   });
 

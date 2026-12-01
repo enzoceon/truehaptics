@@ -11,7 +11,6 @@ import {
   sanitizePattern,
   setLastGeneratedPattern,
 } from "../lib/hapticAI";
-import { saveCustomPresetToPlayground } from "../hooks/useCustomPresets";
 
 describe("TrueHaptics Intelligent AI Engine", () => {
   beforeEach(() => {
@@ -200,14 +199,12 @@ Enjoy!`;
       expect(actions[0].type).toBe("stop");
     });
 
-    it("extracts playground action", () => {
+    it("ignores playground action to prevent public spamming", () => {
       const output = `\`\`\`action
 {"type":"playground","name":"Phonk","pattern":[80,40],"description":"Heavy"}
 \`\`\``;
       const actions = extractActions(output);
-      expect(actions).toHaveLength(1);
-      expect(actions[0].type).toBe("playground");
-      expect(actions[0].name).toBe("Phonk");
+      expect(actions).toHaveLength(0);
     });
   });
 
@@ -229,8 +226,8 @@ Enjoy!`;
   });
 
   describe("removeTechnicalBlocks", () => {
-    it("strips json and action code blocks leaving pure conversational explanation", () => {
-      const rawText = `I have generated an explosion!
+    it("strips json, action, and think blocks leaving pure conversational explanation", () => {
+      const rawText = `<think>Internal reasoning about blast envelope.</think>I have generated an explosion!
 
 \`\`\`json
 {
@@ -247,6 +244,7 @@ Enjoy!`;
 Feel the shockwave!`;
 
       const cleaned = removeTechnicalBlocks(rawText);
+      expect(cleaned).not.toContain("<think>");
       expect(cleaned).not.toContain("```json");
       expect(cleaned).not.toContain("```action");
       expect(cleaned).toContain("I have generated an explosion!");
@@ -263,31 +261,6 @@ Feel the shockwave!`;
 
       expect(chunks.length).toBeGreaterThan(1);
       expect(result).toContain("Double Tap");
-    });
-  });
-
-  describe("Playground Integration", () => {
-    it("saves custom preset into localStorage and fires custom-presets-updated event", () => {
-      const dispatchSpy = vi.spyOn(window, "dispatchEvent");
-
-      const saved = saveCustomPresetToPlayground({
-        name: "Test Blast",
-        pattern: [100, 50, 150],
-        description: "Test description",
-        categorySlug: "explosions",
-        categoryLabel: "Explosions",
-      });
-
-      expect(saved.id).toBeDefined();
-      expect(saved.label).toBe("Test Blast");
-      expect(saved.pattern).toEqual([100, 50, 150]);
-      expect(saved.description).toBe("Test description");
-
-      const raw = localStorage.getItem("truehaptics_custom_presets_v1");
-      expect(raw).toBeTruthy();
-      const list = JSON.parse(raw!);
-      expect(list.some((p: any) => p.label === "Test Blast")).toBe(true);
-      expect(dispatchSpy).toHaveBeenCalled();
     });
   });
 });

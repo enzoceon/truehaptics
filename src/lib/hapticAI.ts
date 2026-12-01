@@ -16,7 +16,7 @@ export interface PatternResult {
 }
 
 export interface ActionCommand {
-  type: "play" | "stop" | "repeat" | "editor" | "playground" | "export";
+  type: "play" | "stop" | "repeat" | "editor" | "export";
   pattern?: number[];
   name?: string;
   description?: string;
@@ -168,7 +168,7 @@ export function extractActions(text: string, patternsFallback?: PatternResult[])
   while ((match = actionRegex.exec(text)) !== null) {
     try {
       const parsed = JSON.parse(match[1]);
-      if (parsed.type) {
+      if (parsed.type && parsed.type !== "playground") {
         actions.push({
           type: parsed.type,
           pattern: parsed.pattern ? sanitizePattern(parsed.pattern) : undefined,
@@ -198,6 +198,7 @@ export function extractActions(text: string, patternsFallback?: PatternResult[])
 export function removeTechnicalBlocks(text: string = ""): string {
   if (!text || typeof text !== "string") return "";
   return text
+    .replace(/<think>[\s\S]*?(?:<\/think>|$)/gi, "")
     .replace(/```action[\s\S]*?(?:```|$)/gi, "")
     .replace(/```(?:slots|choices)[\s\S]*?(?:```|$)/gi, "")
     .replace(/```(?:json)?\s*\{[\s\S]*?"pattern"[\s\S]*?\}(?:\s*```|$)/gi, "")
@@ -247,7 +248,7 @@ export function generateHapticResponse(
       explanation: "TrueHaptics AI capabilities overview.",
       rawText: `Yes, I can design and synthesize custom haptic patterns directly for your device.
 
-When you describe a physical action, sound, mechanical movement, or interface interaction (such as a revving sports car, a subtle confirmation click, a 140 BPM rhythm, or a seismic blast), I calculate the exact millisecond vibration-and-pause sequences calibrated for mobile vibration motors (LRA and ERM). You can play and feel the pattern directly on your device, adjust its speed or intensity through follow-up prompts, save it to your playground, or export integration code for React, Flutter, Swift, or Android.
+When you describe a physical action, sound, mechanical movement, or interface interaction (such as a revving sports car, a subtle confirmation click, a 140 BPM rhythm, or a seismic blast), I calculate the exact millisecond vibration-and-pause sequences calibrated for mobile vibration motors (LRA and ERM). You can play and feel the pattern directly on your device, adjust its speed or intensity through follow-up prompts, load it into the visual editor, or export integration code for React, Flutter, Swift, or Android.
 
 Tell me what kind of tactile sensation or interaction you'd like to build, and I will generate it for you.`,
     };
@@ -504,26 +505,12 @@ export function useHapticFeedback() {
   const isModifyEcho = /(add an? echo|echo decay|add reverb|echo it)/i.test(lower);
   const isModifyDouble = /(double it|repeat twice|loop twice|^double it$)/i.test(lower);
   const isRepeatCommand = /^(repeat it|loop it|keep playing|repeat pattern|loop pattern)\b/i.test(lower);
-  const isPlaygroundCommand = /(playground|save to playground|add to playground|export to playground)/i.test(lower);
 
   if (isRepeatCommand && previousPattern) {
     return {
       explanation: `Looping ${previousPattern.name} continuously.`,
       actionCommand: { type: "repeat", pattern: previousPattern.pattern },
       rawText: `Looping **${previousPattern.name}** in a continuous cycle with automated cadence spacing.\n\n\`\`\`action\n{"type":"repeat","pattern":${JSON.stringify(previousPattern.pattern)}}\n\`\`\``,
-    };
-  }
-
-  if (isPlaygroundCommand && previousPattern) {
-    return {
-      explanation: `Added ${previousPattern.name} directly to your Haptic Playground.`,
-      actionCommand: {
-        type: "playground",
-        name: previousPattern.name,
-        pattern: previousPattern.pattern,
-        description: previousPattern.description,
-      },
-      rawText: `Saved **${previousPattern.name}** to your Haptic Playground library for testing, tuning, and persistent access.\n\n\`\`\`action\n{"type":"playground","name":${JSON.stringify(previousPattern.name)},"pattern":${JSON.stringify(previousPattern.pattern)},"description":${JSON.stringify(previousPattern.description)}}\n\`\`\``,
     };
   }
 
@@ -585,7 +572,7 @@ export function useHapticFeedback() {
       { label: "Even Faster", actionPrompt: "make it 30% faster", icon: "zap" },
       { label: "Heavier Punch", actionPrompt: "make it heavier", icon: "flame" },
       { label: "Loop Pattern", actionPrompt: "repeat it", icon: "repeat" },
-      { label: "Add to Playground", actionPrompt: "save to playground", icon: "plus" },
+      { label: "Flutter Dart", actionPrompt: "show me Flutter code for this", icon: "code" },
       { label: "React Code", actionPrompt: "show me React code for this", icon: "code" },
     ];
 
@@ -652,7 +639,7 @@ export function useHapticFeedback() {
     customSlots = [
       { label: "Faster Rev", actionPrompt: "make it 30% faster", icon: "zap" },
       { label: "Heavy Turbo", actionPrompt: "make it heavier", icon: "flame" },
-      { label: "Add to Playground", actionPrompt: "save to playground", icon: "plus" },
+      { label: "Flutter Dart", actionPrompt: "show me Flutter code for this", icon: "code" },
     ];
 
   // B. Biometrics & Heartbeats
@@ -667,7 +654,7 @@ export function useHapticFeedback() {
       { label: "Calming Breath", actionPrompt: "Create a calming deep breathing haptic wave", icon: "heart" },
       { label: "Even Faster", actionPrompt: "make it faster", icon: "zap" },
       { label: "Loop Beat", actionPrompt: "repeat it", icon: "repeat" },
-      { label: "Add to Playground", actionPrompt: "save to playground", icon: "plus" },
+      { label: "Flutter Dart", actionPrompt: "show me Flutter code for this", icon: "code" },
     ];
   } else if (/(heartbeat|pulse|heart beat|resting heart)/i.test(lower)) {
     generated = {
@@ -691,7 +678,7 @@ export function useHapticFeedback() {
     customSlots = [
       { label: "Slower Wave", actionPrompt: "make it slower", icon: "heart" },
       { label: "Loop Meditation", actionPrompt: "repeat it", icon: "repeat" },
-      { label: "Add to Playground", actionPrompt: "save to playground", icon: "plus" },
+      { label: "Flutter Dart", actionPrompt: "show me Flutter code for this", icon: "code" },
     ];
 
   // C. Music, Rhythm & BPM
@@ -706,7 +693,7 @@ export function useHapticFeedback() {
       { label: "Faster BPM", actionPrompt: "make it 30% faster", icon: "zap" },
       { label: "Heavier Sub", actionPrompt: "make it heavier", icon: "flame" },
       { label: "Loop Groove", actionPrompt: "repeat it", icon: "repeat" },
-      { label: "Add to Playground", actionPrompt: "save to playground", icon: "plus" },
+      { label: "Flutter Dart", actionPrompt: "show me Flutter code for this", icon: "code" },
     ];
   } else if (/(\d{2,3})\s*bpm/i.test(lower)) {
     const bpmMatch = lower.match(/(\d{2,3})\s*bpm/i);
@@ -750,7 +737,7 @@ export function useHapticFeedback() {
       { label: "Double Blast", actionPrompt: "double it", icon: "flame" },
       { label: "Add Echo Decay", actionPrompt: "add an echo", icon: "repeat" },
       { label: "More Violent", actionPrompt: "make it heavier", icon: "flame" },
-      { label: "Add to Playground", actionPrompt: "save to playground", icon: "plus" },
+      { label: "Flutter Dart", actionPrompt: "show me Flutter code for this", icon: "code" },
     ];
   } else if (/(earthquake|seismic|tremor|ground shake)/i.test(lower)) {
     generated = {
@@ -762,7 +749,7 @@ export function useHapticFeedback() {
     customSlots = [
       { label: "Longer Tremor", actionPrompt: "double it", icon: "repeat" },
       { label: "8.0 Magnitude", actionPrompt: "make it heavier", icon: "flame" },
-      { label: "Add to Playground", actionPrompt: "save to playground", icon: "plus" },
+      { label: "Flutter Dart", actionPrompt: "show me Flutter code for this", icon: "code" },
     ];
   } else if (/(thunder|lightning|storm)/i.test(lower)) {
     generated = {
@@ -824,7 +811,7 @@ export function useHapticFeedback() {
     customSlots = [
       { label: "Faster Fanfare", actionPrompt: "make it 30% faster", icon: "zap" },
       { label: "Heavier Punch", actionPrompt: "make it heavier", icon: "flame" },
-      { label: "Add to Playground", actionPrompt: "save to playground", icon: "plus" },
+      { label: "Flutter Dart", actionPrompt: "show me Flutter code for this", icon: "code" },
     ];
   } else if (/(error|failure|reject|warning|alert)/i.test(lower)) {
     generated = {
@@ -850,7 +837,7 @@ export function useHapticFeedback() {
     customSlots = [
       { label: "Saber Clash", actionPrompt: "make a sword clash", icon: "zap" },
       { label: "Continuous Hum", actionPrompt: "repeat it", icon: "repeat" },
-      { label: "Add to Playground", actionPrompt: "save to playground", icon: "plus" },
+      { label: "Flutter Dart", actionPrompt: "show me Flutter code for this", icon: "code" },
     ];
   } else if (/(keyboard|mechanical|blue switch|cherry mx|typing)/i.test(lower)) {
     generated = {
@@ -908,7 +895,7 @@ export function useHapticFeedback() {
       { label: "Heavier", actionPrompt: "make it heavier", icon: "flame" },
       { label: "Loop It", actionPrompt: "repeat it", icon: "repeat" },
       { label: "React Code", actionPrompt: "show me React code for this", icon: "code" },
-      { label: "Add to Playground", actionPrompt: "save to playground", icon: "plus" },
+      { label: "Flutter Dart", actionPrompt: "show me Flutter code for this", icon: "code" },
     ];
   }
 
