@@ -246,6 +246,7 @@ const ThinkingPanel = memo(function ThinkingPanel({
 });
 
 let msgId = 0;
+const nextMsgId = () => `msg-${Date.now()}-${++msgId}`;
 
 export default function AIBuilder(_props: AIBuilderProps = {}) {
   const { trigger } = useHaptics();
@@ -506,8 +507,8 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
       shouldAutoScrollRef.current = true;
       trigger("click" as any);
 
-      const userMsg: Message = { id: `msg-${++msgId}`, role: "user", content: text };
-      const assistantMsgId = `msg-${++msgId}`;
+      const userMsg: Message = { id: nextMsgId(), role: "user", content: text };
+      const assistantMsgId = nextMsgId();
       const placeholderAssistant: Message = {
         id: assistantMsgId,
         role: "assistant",
@@ -532,10 +533,21 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
       const controller = new AbortController();
       abortRef.current = controller;
 
-      const conversationHistory = [
-        ...messages.filter((m) => !m.isStreaming && m.content).map((m) => ({ role: m.role, content: m.content })),
-        { role: "user", content: text },
-      ];
+      // Build clean alternating conversation history (skip empty or error turns)
+      const cleanedTurns: { role: string; content: string }[] = [];
+      for (const m of messages) {
+        if (m.isStreaming || !m.content || m.content.startsWith("Unable to generate response:")) continue;
+        const lastTurn = cleanedTurns[cleanedTurns.length - 1];
+        if (lastTurn && lastTurn.role === m.role) {
+          lastTurn.content = m.content;
+        } else {
+          cleanedTurns.push({ role: m.role, content: m.content });
+        }
+      }
+      if (cleanedTurns[cleanedTurns.length - 1]?.role === "user") {
+        cleanedTurns.pop();
+      }
+      const conversationHistory = [...cleanedTurns, { role: "user", content: text }];
 
       // Batch UI updates via a ~60ms throttle to eliminate frame drops and DOM jitter
       let latestFullText = "";
@@ -570,6 +582,15 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
       try {
         const finalContent = await streamLocalChat(conversationHistory, {
           signal: controller.signal,
+          onProgress: (p) => {
+            if (!latestFullText && p.text) {
+              setMessages((prev) =>
+                prev.map((m) =>
+                  m.id === assistantMsgId && m.isStreaming ? { ...m, promptHint: p.text } : m
+                )
+              );
+            }
+          },
           onChunk: (_delta, fullText) => {
             latestFullText = fullText;
             if (!flushTimer) {
@@ -618,13 +639,15 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
           clearTimeout(flushTimer);
           flushTimer = null;
         }
-        if (e.name === "AbortError") return;
+        if (e?.name === "AbortError") return;
+        const errMessage =
+          typeof e === "string" ? e : e?.message || String(e || "Unknown error occurred.");
         setMessages((prev) => {
           const next = prev.map((m) =>
             m.id === assistantMsgId
               ? {
                   ...m,
-                  content: `Unable to generate response: ${e.message || "Unknown error occurred."}`,
+                  content: `Unable to generate response: ${errMessage}`,
                   isThinking: false,
                   isStreaming: false,
                 }

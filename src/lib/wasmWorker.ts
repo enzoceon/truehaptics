@@ -15,9 +15,15 @@ async function getGenerator(requestId?: string) {
   if (!generatorPromise) {
     env.allowLocalModels = false;
     env.useBrowserCache = true;
+    // Run single-threaded SIMD WASM inside this Worker so COOP/COEP headers are never required
+    if (env.backends?.onnx?.wasm) {
+      env.backends.onnx.wasm.numThreads = 1;
+      env.backends.onnx.wasm.proxy = false;
+    }
 
     generatorPromise = pipeline("text-generation", WASM_MODEL_ID, {
       dtype: "q4",
+      device: "wasm",
       progress_callback: (report: any) => {
         if (report?.status === "progress" && typeof report.progress === "number") {
           self.postMessage({
@@ -80,7 +86,7 @@ self.onmessage = async (event: MessageEvent) => {
       });
 
       await generator(messages, {
-        max_new_tokens: maxTokens || 640,
+        max_new_tokens: maxTokens || 420,
         do_sample: true,
         temperature: 0.72,
         top_p: 0.9,

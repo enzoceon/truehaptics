@@ -18,9 +18,9 @@ describe("TrueHaptics Neural AI Parser & Runtime", () => {
   });
 
   describe("Model Registry Configuration", () => {
-    it("configures official WebLLM Qwen3-0.6B and WASM SmolLM2 model identifiers", () => {
-      expect(PRIMARY_MODEL_ID).toBe("Qwen3-0.6B-q4f16_1-MLC");
-      expect(FALLBACK_MODEL_ID).toBe("Qwen3-0.6B-q4f32_1-MLC");
+    it("configures WebLLM Qwen2.5-0.5B and WASM SmolLM2 model identifiers", () => {
+      expect(PRIMARY_MODEL_ID).toBe("Qwen2.5-0.5B-Instruct-q4f16_1-MLC");
+      expect(FALLBACK_MODEL_ID).toBe("Qwen2.5-0.5B-Instruct-q4f32_1-MLC");
       expect(WASM_MODEL_ID).toBe("onnx-community/SmolLM2-135M-Instruct-ONNX");
     });
 
@@ -182,6 +182,31 @@ Feel the shockwave!`;
       expect(cleaned).not.toContain("```slots");
       expect(cleaned).toContain("I have generated an explosion!");
       expect(cleaned).toContain("Feel the shockwave!");
+    });
+
+    it("extracts pattern, slots, and message cleanly from JSON-mode responses", () => {
+      const jsonModeReply = JSON.stringify({
+        message: "Cranking starter motor pulses ramping into steady idle.",
+        name: "V8 Engine Startup",
+        description: "Starter crank to idle",
+        pattern: [65, 40, 80, 35, 110, 25, 150],
+        slots: [{ label: "Faster", actionPrompt: "Make it faster", icon: "zap" }],
+      });
+
+      expect(removeTechnicalBlocks(jsonModeReply)).toBe(
+        "Cranking starter motor pulses ramping into steady idle."
+      );
+      const patterns = extractPatterns(jsonModeReply);
+      expect(patterns).toHaveLength(1);
+      expect(patterns[0].name).toBe("V8 Engine Startup");
+      expect(patterns[0].pattern).toEqual([65, 40, 80, 35, 110, 25, 150]);
+
+      const slots = extractChoiceSlots(jsonModeReply);
+      expect(slots).toHaveLength(1);
+      expect(slots[0].label).toBe("Faster");
+
+      // Also verifies progressive streaming JSON never leaks raw braces
+      expect(removeTechnicalBlocks('{"message": "Cranking starter')).toBe("Cranking starter");
     });
   });
 });

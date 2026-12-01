@@ -34,7 +34,7 @@ export function sanitizePattern(pattern: number[]): number[] {
 }
 
 /**
- * Extracts live <think>...</think> reasoning emitted by thinking models such as Qwen3.
+ * Extracts live <think>...</think> reasoning emitted by thinking models.
  */
 export function extractThinking(text: string = ""): {
   thinking: string;
@@ -58,31 +58,55 @@ export function extractThinking(text: string = ""): {
   };
 }
 
+function tryParseJsonObject(raw: string): any | null {
+  try {
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      return parsed;
+    }
+  } catch {}
+  return null;
+}
+
 /**
  * Multi-tier extraction of pattern objects from model output.
  */
 export function extractPatterns(text: string): PatternResult[] {
   if (!text || typeof text !== "string") return [];
-  const cleanedText = text.replace(/<think>[\s\S]*?(?:<\/think>|$)/gi, "");
+  const cleanedText = text.replace(/<think>[\s\S]*?(?:<\/think>|$)/gi, "").trim();
   const patterns: PatternResult[] = [];
+
+  // Tier 0: Direct JSON-mode top-level object { name, description, pattern, ... }
+  if (cleanedText.startsWith("{")) {
+    const parsed = tryParseJsonObject(cleanedText);
+    if (parsed?.pattern && Array.isArray(parsed.pattern)) {
+      const clean = sanitizePattern(parsed.pattern);
+      if (clean.length > 0) {
+        patterns.push({
+          name: parsed.name || "AI Pattern",
+          description: parsed.description || parsed.message || "Generated vibration sequence",
+          pattern: clean,
+        });
+        return patterns;
+      }
+    }
+  }
 
   // Tier 1: ```json { "name": ..., "pattern": [...] } ``` blocks
   const jsonBlockRegex = /```(?:json)?\s*\n?\s*(\{[\s\S]*?\})\s*\n?\s*```/g;
   let match: RegExpExecArray | null;
   while ((match = jsonBlockRegex.exec(cleanedText)) !== null) {
-    try {
-      const parsed = JSON.parse(match[1]);
-      if (parsed.pattern && Array.isArray(parsed.pattern)) {
-        const clean = sanitizePattern(parsed.pattern);
-        if (clean.length > 0) {
-          patterns.push({
-            name: parsed.name || "AI Pattern",
-            description: parsed.description || "Generated vibration sequence",
-            pattern: clean,
-          });
-        }
+    const parsed = tryParseJsonObject(match[1]);
+    if (parsed?.pattern && Array.isArray(parsed.pattern)) {
+      const clean = sanitizePattern(parsed.pattern);
+      if (clean.length > 0) {
+        patterns.push({
+          name: parsed.name || "AI Pattern",
+          description: parsed.description || "Generated vibration sequence",
+          pattern: clean,
+        });
       }
-    } catch {}
+    }
   }
 
   if (patterns.length > 0) return patterns;
@@ -137,8 +161,25 @@ export function extractPatterns(text: string): PatternResult[] {
  */
 export function extractChoiceSlots(text: string): ChoiceSlot[] {
   if (!text || typeof text !== "string") return [];
-  const cleanedText = text.replace(/<think>[\s\S]*?(?:<\/think>|$)/gi, "");
+  const cleanedText = text.replace(/<think>[\s\S]*?(?:<\/think>|$)/gi, "").trim();
   const slots: ChoiceSlot[] = [];
+
+  if (cleanedText.startsWith("{")) {
+    const parsed = tryParseJsonObject(cleanedText);
+    if (Array.isArray(parsed?.slots)) {
+      for (const item of parsed.slots) {
+        if (item?.label && item?.actionPrompt) {
+          slots.push({
+            label: item.label,
+            actionPrompt: item.actionPrompt,
+            icon: item.icon,
+          });
+        }
+      }
+      if (slots.length > 0) return slots;
+    }
+  }
+
   const slotBlockRegex = /```(?:slots|choices)?\s*\n?\s*(\[[\s\S]*?\])\s*\n?\s*```/g;
   let match: RegExpExecArray | null;
   while ((match = slotBlockRegex.exec(cleanedText)) !== null) {
@@ -202,8 +243,25 @@ export function extractActions(text: string, patternsFallback?: PatternResult[])
  */
 export function removeTechnicalBlocks(text: string = ""): string {
   if (!text || typeof text !== "string") return "";
-  return text
-    .replace(/<think>[\s\S]*?(?:<\/think>|$)/gi, "")
+  const withoutThink = text.replace(/<think>[\s\S]*?(?:<\/think>|$)/gi, "").trimStart();
+
+  // If JSON-mode output is streaming or complete, extract only its human message field
+  if (withoutThink.startsWith("{")) {
+    const parsed = tryParseJsonObject(withoutThink);
+    if (parsed && typeof parsed.message === "string") {
+      return parsed.message.trim();
+    }
+    const streamingMsgMatch = /"message"\s*:\s*"((?:\\.|[^"\\])*)/.exec(withoutThink);
+    if (streamingMsgMatch) {
+      return streamingMsgMatch[1]
+        .replace(/\\n/g, "\n")
+        .replace(/\\"/g, '"')
+        .replace(/\\\\/g, "\\");
+    }
+    return "";
+  }
+
+  return withoutThink
     .replace(/```action[\s\S]*?(?:```|$)/gi, "")
     .replace(/```(?:slots|choices)[\s\S]*?(?:```|$)/gi, "")
     .replace(/```(?:json)?\s*\{[\s\S]*?"pattern"[\s\S]*?\}(?:\s*```|$)/gi, "")
