@@ -27,9 +27,14 @@ export interface ChoiceSlot {
 }
 
 const EMOJI_STRIP_REGEX = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu;
+const CJK_ARTIFACT_REGEX = /[\u3000-\u303F\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]+/g;
 
 function stripEmojis(str: string): string {
-  return str.replace(EMOJI_STRIP_REGEX, "").trim();
+  return str
+    .replace(EMOJI_STRIP_REGEX, "")
+    .replace(CJK_ARTIFACT_REGEX, "")
+    .replace(/[,\s]+$/g, (m) => (m.includes(",") ? "" : m))
+    .trim();
 }
 
 /**

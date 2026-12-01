@@ -1259,15 +1259,23 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
 
                 {/* Message Body */}
                 {msg.role === "assistant" ? (
-                  <div className="mt-2 text-[13px] sm:text-sm leading-relaxed text-foreground prose prose-sm prose-neutral dark:prose-invert max-w-none [&_p]:my-1.5 [&_ul]:my-1.5 [&_ol]:my-1.5 [&_li]:my-0.5 [&_pre]:my-0 [&_pre]:bg-transparent [&_pre]:p-0 [&_code]:font-mono">
-                    <ReactMarkdown components={renderMarkdownCode(msg.id)}>
-                      {visibleProse}
-                    </ReactMarkdown>
+                  !(
+                    msg.patterns &&
+                    msg.patterns.length > 0 &&
+                    visibleProse &&
+                    visibleProse.trim() === msg.patterns[0].description.trim()
+                  ) &&
+                  (visibleProse || (msg.isStreaming && !msg.isThinking)) ? (
+                    <div className="mt-2 text-[13px] sm:text-sm leading-relaxed text-foreground prose prose-sm prose-neutral dark:prose-invert max-w-none [&_p]:my-1.5 [&_ul]:my-1.5 [&_ol]:my-1.5 [&_li]:my-0.5 [&_pre]:my-0 [&_pre]:bg-transparent [&_pre]:p-0 [&_code]:font-mono">
+                      <ReactMarkdown components={renderMarkdownCode(msg.id)}>
+                        {visibleProse}
+                      </ReactMarkdown>
 
-                    {msg.isStreaming && !msg.isThinking && visibleProse && (
-                      <span className="inline-block w-1.5 h-3.5 bg-primary ml-1 rounded-sm animate-pulse align-middle" />
-                    )}
-                  </div>
+                      {msg.isStreaming && !msg.isThinking && visibleProse && (
+                        <span className="inline-block w-1.5 h-3.5 bg-primary ml-1 rounded-sm animate-pulse align-middle" />
+                      )}
+                    </div>
+                  ) : null
                 ) : (
                   <p className="text-[13px] sm:text-sm leading-relaxed whitespace-pre-wrap">{msg.content || ""}</p>
                 )}

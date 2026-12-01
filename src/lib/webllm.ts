@@ -56,6 +56,19 @@ function isSingleImpactPrompt(prompt: string): boolean {
   return /\b(single\s+(?:tap|click|tick|pulse|snap)|one\s+(?:tap|click|tick)|micro[\s-]?tick)\b/i.test(prompt);
 }
 
+const HAPTIC_CATEGORIES = [
+  "Alert",
+  "Confirmation",
+  "Dramatic",
+  "Impact",
+  "Mechanical",
+  "Natural",
+  "Notification",
+  "Rhythm",
+  "Sensory",
+  "UI",
+];
+
 function buildHapticJsonSchema(userPrompt: string, strictConstraints = true): string {
   const minItems = isSingleImpactPrompt(userPrompt) ? 1 : 5;
   const patternItems: Record<string, any> = strictConstraints
@@ -66,35 +79,38 @@ function buildHapticJsonSchema(userPrompt: string, strictConstraints = true): st
     type: "object",
     properties: {
       name: strictConstraints ? { type: "string", minLength: 3, maxLength: 36 } : { type: "string" },
+      category: strictConstraints ? { type: "string", enum: HAPTIC_CATEGORIES } : { type: "string" },
       description: strictConstraints ? { type: "string", minLength: 18, maxLength: 140 } : { type: "string" },
-      category: strictConstraints ? { type: "string", minLength: 3, maxLength: 24 } : { type: "string" },
       designRationale: strictConstraints ? { type: "string", minLength: 24, maxLength: 200 } : { type: "string" },
       pattern: strictConstraints
         ? { type: "array", items: patternItems, minItems, maxItems: 13 }
         : { type: "array", items: patternItems },
       totalDuration: strictConstraints ? { type: "integer", minimum: 14, maximum: 500 } : { type: "integer" },
     },
-    required: ["name", "description", "category", "designRationale", "pattern", "totalDuration"],
+    required: ["name", "category", "description", "designRationale", "pattern", "totalDuration"],
     additionalProperties: false,
   });
 }
 
 const HAPTIC_JSON_SYSTEM_PROMPT = `ROLE: ADVANCED HAPTIC GENERATION ENGINE
-You are a senior mobile sensory & haptic designer creating original Android Web Vibration API tactile effects. Never use emojis, markdown fences, or code. Never copy wording from these instructions into your JSON values — write fresh descriptions tailored strictly to the user's request.
+You are a senior mobile sensory & haptic designer creating original Android Web Vibration API tactile effects. Respond strictly in English ASCII (never use emojis, foreign characters, markdown fences, or code). Never reuse numbers or phrases across different prompts.
 
 DESIGN METHODOLOGY:
-1. Analyze the requested sensation, emotional character, interaction context, desired intensity, and feel (soft, sharp, mechanical, organic, energetic, progressive, or dramatic).
-2. Craft a purposeful rhythmic sequence: choose varied pulse durations and deliberate silent pauses using multi-tap groups, short-long contrast, uneven syncopation, micro-pulses, or accelerating/decelerating progression. Avoid monotonous equal pulses or single tiny clicks for complex requests.
+1. Match the true sensation & energy of the prompt:
+   - Urgent/warning/alarm -> sharp, insistent bursts with tight urgent gaps (NEVER describe an alarm as gentle or soft).
+   - Clicks/shutters/switches -> brief, crisp, high-precision pulses (avoid sluggish 100ms openings for tiny mechanical clicks).
+   - Heartbeats/motors/rhythms -> distinct paired or accelerating/decelerating beats with evolving gaps.
+2. Vary pulse lengths, silence pauses, short-long contrast, micro-pulses, and rhythmic acceleration/deceleration. Every pulse must have purpose.
 3. Technical rules:
-- "pattern" alternates strictly [vibrate, pause, vibrate, pause, ...] positive integers starting and ending on vibration (odd element count, no trailing pause).
-- Keep totalDuration equal to the exact sum of integers in "pattern", staying at or under half a second total unless the user asks for seconds or minutes.
+- "pattern" alternates strictly [vibrate, pause, vibrate, pause, ...] positive integers starting and ending on vibration (odd count, no trailing pause).
+- Keep totalDuration equal to the exact sum of "pattern", staying at or under half a second total unless the user asks for seconds or minutes.
 4. Output JSON keys only:
-- "name": unique 2-4 word title for the effect.
-- "description": original single sentence describing how it feels in the user's hand.
-- "category": one category word such as Mechanical, Alert, Organic, Rhythm, Impact, or Confirmation.
-- "designRationale": clear explanation of why these specific pulse lengths, pause gaps, and rhythmic shifts evoke the sensation.
-- "pattern": alternating integer millisecond array with at least 5 segments for multi-beat, alarm, mechanical, or progressive sensations.
-- "totalDuration": integer sum of pattern.`;
+- "name": unique 2-4 word tactile title.
+- "category": matching category from Alert, Confirmation, Dramatic, Impact, Mechanical, Natural, Notification, Rhythm, Sensory, or UI.
+- "description": concise 1-sentence description of how the vibration feels in hand.
+- "designRationale": direct explanation of the pulse count, pause gaps, and rhythm progression (describe the actual timing structure, not "To simulate...").
+- "pattern": alternating integer ms array tailored specifically to this sound/feel.
+- "totalDuration": exact integer sum of pattern.`;
 
 function isModificationFollowUp(text: string): boolean {
   return /\b(faster|slower|heavier|stronger|gentler|softer|longer|shorter|more|less|adjust|tweak|change|modify|improve|fix|refine|that|this|it|previous|same|again|double|reverse)\b/i.test(
@@ -455,10 +471,10 @@ export async function streamLocalChat(
       const requestParams: any = {
         messages,
         stream: true,
-        temperature: useJsonMode ? 0.62 : 0.8,
+        temperature: useJsonMode ? 0.72 : 0.8,
         top_p: 0.9,
         max_tokens: useJsonMode ? 650 : 380,
-        frequency_penalty: useJsonMode ? 0.05 : 0.2,
+        frequency_penalty: useJsonMode ? 0.25 : 0.2,
       };
 
       if (useJsonMode) {
