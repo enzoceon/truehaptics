@@ -1460,7 +1460,7 @@ const categoryColors: Record<HapticCategory, string> = {
 type DurationFilter = "all" | "micro" | "short" | "medium" | "long" | "epic" | "cinematic";
 type ComplexityFilter = "all" | "simple" | "moderate" | "complex" | "ultra" | "extreme";
 type SortOption = "default" | "name" | "duration-asc" | "duration-desc" | "segments";
-type GridMode = 2 | 3 | 1;
+type GridMode = 2 | 1;
 
 function seededRandom(seed: number) {
   let value = seed % 2147483647;
@@ -1861,7 +1861,7 @@ export default function HapticPlayground() {
 
       return (
         <div key={rowIdx}>
-          <div className={`grid gap-3 ${columnsPerRow === 3 ? "grid-cols-3" : columnsPerRow === 1 ? "grid-cols-1" : "grid-cols-2"}`}>
+          <div className={`grid gap-3 ${columnsPerRow === 1 ? "grid-cols-1" : "grid-cols-2"}`}>
             {row.map((preset) => {
               const patArr = preset.patternArray;
               const isActive = activePattern === preset.type;
@@ -1905,18 +1905,14 @@ export default function HapticPlayground() {
                       Code
                       <ChevronDown className={`w-3 h-3 transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`} />
                     </button>
-                    {columnsPerRow !== 3 &&
-                    <>
-                        <div className="w-px h-4 bg-border/30" />
-                        <button
-                        onClick={() => handleCopy(preset.type)}
-                        className="flex-1 flex items-center justify-center gap-1 py-2 text-[10px] text-muted-foreground hover:text-foreground transition-colors font-heading">
-                        
-                          {copiedType === preset.type ? <Check className="w-3 h-3 text-success" /> : <Copy className="w-3 h-3" />}
-                          {copiedType === preset.type ? "Copied" : "Copy"}
-                        </button>
-                      </>
-                    }
+                    <div className="w-px h-4 bg-border/30" />
+                    <button
+                      onClick={() => handleCopy(preset.type)}
+                      className="flex-1 flex items-center justify-center gap-1 py-2 text-[10px] text-muted-foreground hover:text-foreground transition-colors font-heading">
+                      
+                        {copiedType === preset.type ? <Check className="w-3 h-3 text-success" /> : <Copy className="w-3 h-3" />}
+                        {copiedType === preset.type ? "Copied" : "Copy"}
+                    </button>
                   </div>
 
                   {isActive &&
@@ -2332,16 +2328,17 @@ export default function HapticPlayground() {
 
           <button
             onClick={() => {
-              setGridMode((prev) => prev === 2 ? 3 : prev === 3 ? 1 : 2);
+              setGridMode((prev) => (prev === 2 ? 1 : 2));
               trigger("click" as any);
             }}
+            title={gridMode === 2 ? "Switch to 1 column" : "Switch to 2 columns"}
             className={`flex items-center justify-center w-8 h-8 rounded-lg transition-all ${
             gridMode !== 2 ?
             "gradient-primary text-primary-foreground shadow-sm" :
             "bg-secondary text-muted-foreground hover:text-foreground"}`
             }>
             
-            {gridMode === 2 ? <Grid2X2 className="w-4 h-4" /> : gridMode === 3 ? <Grid3X3 className="w-4 h-4" /> : <LayoutList className="w-4 h-4" />}
+            {gridMode === 2 ? <Grid2X2 className="w-4 h-4" /> : <LayoutList className="w-4 h-4" />}
           </button>
 
           {activePattern && repeatMode &&
