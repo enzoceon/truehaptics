@@ -56,7 +56,21 @@ const HAPTIC_JSON_SCHEMA = JSON.stringify({
   type: "object",
   properties: {
     name: { type: "string" },
+    acousticAnalysis: { type: "string" },
     description: { type: "string" },
+    phases: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          stage: { type: "string" },
+          vibrateMs: { type: "integer" },
+          pauseMs: { type: "integer" },
+          repeats: { type: "integer" },
+        },
+        required: ["stage", "vibrateMs", "pauseMs", "repeats"],
+      },
+    },
     pattern: {
       type: "array",
       items: { type: "integer" },
@@ -75,15 +89,25 @@ const HAPTIC_JSON_SCHEMA = JSON.stringify({
       },
     },
   },
-  required: ["name", "description", "pattern", "message", "slots"],
+  required: ["name", "acousticAnalysis", "description", "phases", "pattern", "message", "slots"],
 });
 
-const HAPTIC_JSON_SYSTEM_PROMPT = `Return ONLY a valid JSON object designing an original phone vibration pattern tailored specifically to the user's request (no markdown, no emojis):
+const HAPTIC_JSON_SYSTEM_PROMPT = `You are an expert acoustic-to-haptic sound designer. Convert the user's sound, song, or physical effect into a realistic multi-stage phone vibration sequence. Return ONLY a valid JSON object (no markdown, no emojis):
+How vibration motors translate sound:
+- 15-45 ms: crisp tick, hi-hat, raindrop, mechanical click
+- 60-140 ms: drum hit, heartbeat thump, rail chug, knock
+- 180-450 ms: heavy bass drop, vocal swell, engine rev
+- 500-1400 ms: sustained horn, train whistle blast, thunder roll, siren hold
+- pauseMs 25-80 ms = tight flutter; 100-250 ms = rhythmic beat gap; 300-900 ms = dramatic silence between blasts/phrases
+
+Fields:
 - "name": 2-4 word title for the effect
-- "description": one concise sentence describing the feel
-- "pattern": array of positive integer milliseconds [vibrate, pause, vibrate, pause, ...] between 15 and 600 ms. Use 12-28 varied values for detailed, rhythmic, musical, or long requests; 2-6 values for quick taps.
-- "targetDurationMs": optional total target duration in milliseconds (e.g. 60000 for 1 minute, 120000 for 2 minutes, 30000 for 30 seconds) when the user asks for a long or timed experience; omit or 0 for short patterns.
-- "message": 1 short natural sentence explaining the timing
+- "acousticAnalysis": 1-2 sentences analyzing the real sound's tempo, attack, sustain, pauses, and dynamic progression
+- "description": 1 concise sentence describing the physical feel
+- "phases": 3 to 6 distinct acoustic stages (use 1-2 only for simple taps) as {"stage": "...", "vibrateMs": int, "pauseMs": int, "repeats": int}. Vary vibrateMs, pauseMs, and repeats realistically across intro, body, peak, and fade.
+- "pattern": flattened integer ms array [vibrate, pause, ...] matching the phases
+- "targetDurationMs": total target duration in ms when the user asks for a timed/long piece (e.g. 60000 for 1 min, 120000 for 2 min); omit or 0 otherwise
+- "message": 1-2 natural sentences explaining how the phases match the sound
 - "slots": 2 short follow-up modification buttons as {"label": "...", "actionPrompt": "..."}`;
 
 function shouldUseHapticJsonMode(conversation: { role: string; content: string }[]): boolean {
@@ -97,15 +121,15 @@ function shouldUseHapticJsonMode(conversation: { role: string; content: string }
 
   const isPureQuestion =
     (/^(what|why|how|who|when|where|can you|are you|is this|do you|could you)\b/i.test(lower) || lower.endsWith("?")) &&
-    !/^(can you )?(create|make|generate|design|build|synthesize)\s+(a|an|me|some|the)\b/i.test(lower);
+    !/^(can you )?(create|make|generate|design|build|synthesize|turn|convert)\s+(a|an|me|some|the|this)\b/i.test(lower);
   if (isPureQuestion) return false;
 
   const isGreeting = /^(hi|hello|hey|good (morning|afternoon|evening)|howdy|sup|yo)\b/i.test(lower) && lower.split(/\s+/).length <= 4;
   if (isGreeting) return false;
 
-  return /(create|make|generate|design|build|synthesize|haptic|vibration|vibrate|pattern|heartbeat|engine|horn|phonk|explosion|thunder|rain|tap|click|faster|slower|heavier|stronger|gentler|softer|reverse|echo|double|bpm|song|beat|music|rumble|pulse|extend)/i.test(
+  return /(create|make|generate|design|build|synthesize|convert|haptic|vibration|vibrate|pattern|heartbeat|engine|horn|whistle|train|siren|alarm|bell|phonk|explosion|thunder|rain|tap|click|faster|slower|heavier|stronger|gentler|softer|reverse|echo|double|bpm|song|beat|music|melody|track|sound|audio|rumble|pulse|extend|minute|second|detailed|bass|drop|ocean|storm)/i.test(
     lower
-  );
+  ) || lower.split(/\s+/).length >= 2;
 }
 
 const READY_STATUS_PHRASES = [
@@ -437,7 +461,7 @@ export async function streamLocalChat(
         stream: true,
         temperature: useJsonMode ? 0.88 : 0.85,
         top_p: 0.92,
-        max_tokens: useJsonMode ? 640 : 380,
+        max_tokens: useJsonMode ? 850 : 380,
         frequency_penalty: useJsonMode ? 0.15 : 0.25,
       };
 

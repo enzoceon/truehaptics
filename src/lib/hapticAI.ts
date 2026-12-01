@@ -113,8 +113,39 @@ export function expandPatternToDuration(motif: number[], targetDurationMs?: numb
   return expanded;
 }
 
+export interface HapticPhase {
+  stage?: string;
+  vibrateMs: number;
+  pauseMs: number;
+  repeats?: number;
+}
+
 /**
- * Extracts live <think>...</think> reasoning emitted by thinking models.
+ * Compiles structured neural acoustic phases into a flat [vibrate, pause, ...] ms array.
+ */
+export function compilePhasesToPattern(phases: unknown): number[] {
+  if (!Array.isArray(phases) || phases.length === 0) return [];
+  const result: number[] = [];
+
+  for (const raw of phases) {
+    if (!raw || typeof raw !== "object") continue;
+    const p = raw as Partial<HapticPhase>;
+    const vib = Math.max(10, Math.min(2500, Math.round(Number(p.vibrateMs))));
+    const pause = Math.max(10, Math.min(2500, Math.round(Number(p.pauseMs))));
+    const repeats = Math.max(1, Math.min(24, Math.round(Number(p.repeats ?? 1))));
+    if (isNaN(vib) || isNaN(pause) || isNaN(repeats)) continue;
+
+    for (let r = 0; r < repeats; r++) {
+      result.push(vib, pause);
+    }
+  }
+
+  return sanitizePattern(result);
+}
+
+/**
+ * Extracts live <think>...</think> reasoning emitted by thinking models,
+ * or structured JSON "acousticAnalysis" when in JSON-mode.
  */
 export function extractThinking(text: string = ""): {
   thinking: string;
@@ -125,6 +156,26 @@ export function extractThinking(text: string = ""): {
   }
   const openMatch = /<think>/i.exec(text);
   if (!openMatch) {
+    const trimmed = text.trimStart();
+    if (trimmed.startsWith("{")) {
+      const parsed = tryParseJsonObject(trimmed);
+      if (parsed && typeof parsed.acousticAnalysis === "string" && parsed.acousticAnalysis.trim()) {
+        return { thinking: stripEmojis(parsed.acousticAnalysis), isThinking: false };
+      }
+      const partialAnalysis = /"acousticAnalysis"\s*:\s*"((?:\\.|[^"\\])*)/.exec(trimmed);
+      if (partialAnalysis) {
+        const isClosed = /"acousticAnalysis"\s*:\s*"(?:\\.|[^"\\])*"/.test(trimmed);
+        return {
+          thinking: stripEmojis(
+            partialAnalysis[1]
+              .replace(/\\n/g, "\n")
+              .replace(/\\"/g, '"')
+              .replace(/\\\\/g, "\\")
+          ),
+          isThinking: !isClosed,
+        };
+      }
+    }
     return { thinking: "", isThinking: false };
   }
   const afterOpen = text.slice(openMatch.index + openMatch[0].length);
@@ -156,12 +207,20 @@ export function extractPatterns(text: string, requestedDurationMs?: number): Pat
   const cleanedText = text.replace(/<think>[\s\S]*?(?:<\/think>|$)/gi, "").trim();
   const patterns: PatternResult[] = [];
 
-  // Tier 0: Direct JSON-mode top-level object { name, description, pattern, ... }
+  // Tier 0: Direct JSON-mode top-level object { name, acousticAnalysis, description, phases, pattern, ... }
   if (cleanedText.startsWith("{")) {
     const parsed = tryParseJsonObject(cleanedText);
-    if (parsed?.pattern && Array.isArray(parsed.pattern)) {
-      const clean = sanitizePattern(parsed.pattern);
-      if (clean.length > 0) {
+    if (parsed) {
+      const fromPhases = compilePhasesToPattern(parsed.phases);
+      const fromArray = Array.isArray(parsed.pattern) ? sanitizePattern(parsed.pattern) : [];
+      const phasesDuration = fromPhases.reduce((s, v) => s + v, 0);
+      const arrayDuration = fromArray.reduce((s, v) => s + v, 0);
+      const basePattern =
+        fromPhases.length > 0 && (fromArray.length === 0 || phasesDuration >= arrayDuration)
+          ? fromPhases
+          : fromArray;
+
+      if (basePattern.length > 0) {
         const modelTarget =
           typeof parsed.targetDurationMs === "number" && parsed.targetDurationMs > 0
             ? parsed.targetDurationMs
@@ -170,7 +229,7 @@ export function extractPatterns(text: string, requestedDurationMs?: number): Pat
         patterns.push({
           name: stripEmojis(String(parsed.name || "AI Pattern")) || "AI Pattern",
           description: stripEmojis(String(parsed.description || parsed.message || "Generated vibration sequence")),
-          pattern: expandPatternToDuration(clean, targetMs),
+          pattern: expandPatternToDuration(basePattern, targetMs),
         });
         return patterns;
       }

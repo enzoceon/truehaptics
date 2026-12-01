@@ -231,5 +231,26 @@ Feel the shockwave!`;
       expect(totalDuration).toBeGreaterThanOrEqual(58000);
       expect(patterns[0].pattern.length).toBeGreaterThan(20);
     });
+
+    it("compiles structured neural acoustic phases and extracts acousticAnalysis", () => {
+      const phasedReply = JSON.stringify({
+        name: "Steam Train Whistle",
+        acousticAnalysis: "Two sustained brass whistle blasts separated by a breath gap, then rhythmic rail chugs.",
+        description: "Dual horn sustain into rhythmic chug",
+        phases: [
+          { stage: "First Blast", vibrateMs: 650, pauseMs: 180, repeats: 1 },
+          { stage: "Second Blast", vibrateMs: 900, pauseMs: 320, repeats: 1 },
+          { stage: "Rail Chugs", vibrateMs: 65, pauseMs: 95, repeats: 4 },
+        ],
+        pattern: [100, 50],
+        message: "Two long horn blasts followed by four rail chugs.",
+        slots: [{ label: "Louder blasts", actionPrompt: "Make the blasts longer" }],
+      });
+
+      expect(extractThinking(phasedReply).thinking).toContain("Two sustained brass whistle blasts");
+      const patterns = extractPatterns(phasedReply);
+      expect(patterns).toHaveLength(1);
+      expect(patterns[0].pattern).toEqual([650, 180, 900, 320, 65, 95, 65, 95, 65, 95, 65, 95]);
+    });
   });
 });
