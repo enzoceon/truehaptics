@@ -252,5 +252,26 @@ Feel the shockwave!`;
       expect(patterns).toHaveLength(1);
       expect(patterns[0].pattern).toEqual([650, 180, 900, 320, 65, 95, 65, 95, 65, 95, 65]);
     });
+
+    it("extracts designRationale, description, and trims trailing pauses from Advanced Engine schema", () => {
+      const engineReply = JSON.stringify({
+        name: "Crisp Mechanical Latch",
+        description: "Sharp double-click snap with a deliberate settle pause.",
+        category: "Mechanical",
+        pattern: [18, 45, 28, 30],
+        totalDuration: 121,
+        designRationale: "Short initial pre-click followed by a slightly heavier latch engagement.",
+      });
+
+      expect(extractThinking(engineReply).thinking).toBe(
+        "Short initial pre-click followed by a slightly heavier latch engagement."
+      );
+      expect(removeTechnicalBlocks(engineReply)).toBe(
+        "Sharp double-click snap with a deliberate settle pause."
+      );
+      const patterns = extractPatterns(engineReply);
+      expect(patterns).toHaveLength(1);
+      expect(patterns[0].pattern).toEqual([18, 45, 28]);
+    });
   });
 });

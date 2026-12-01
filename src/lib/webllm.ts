@@ -56,27 +56,14 @@ const HAPTIC_JSON_SCHEMA = JSON.stringify({
   type: "object",
   properties: {
     name: { type: "string" },
-    acousticAnalysis: { type: "string" },
     description: { type: "string" },
-    phases: {
-      type: "array",
-      items: {
-        type: "object",
-        properties: {
-          stage: { type: "string" },
-          vibrateMs: { type: "integer" },
-          pauseMs: { type: "integer" },
-          repeats: { type: "integer" },
-        },
-        required: ["stage", "vibrateMs", "pauseMs", "repeats"],
-      },
-    },
+    category: { type: "string" },
     pattern: {
       type: "array",
       items: { type: "integer" },
     },
-    targetDurationMs: { type: "integer" },
-    message: { type: "string" },
+    totalDuration: { type: "integer" },
+    designRationale: { type: "string" },
     slots: {
       type: "array",
       items: {
@@ -89,23 +76,22 @@ const HAPTIC_JSON_SCHEMA = JSON.stringify({
       },
     },
   },
-  required: ["name", "acousticAnalysis", "description", "phases", "pattern", "message", "slots"],
+  required: ["name", "description", "category", "pattern", "totalDuration", "designRationale"],
 });
 
-const HAPTIC_JSON_SYSTEM_PROMPT = `You are an expert acoustic-to-haptic sound designer. Convert the user's sound, song, or physical effect into a realistic multi-stage phone vibration sequence. Return ONLY a valid JSON object (no markdown, no emojis):
-Fields:
-- "name": 2-4 word title for the effect
-- "acousticAnalysis": 1-2 plain English sentences (NO numbers, NO brackets) analyzing the real sound's buildup, peak impact, sustain, and fade
-- "description": 1 concise sentence describing the physical feel
-- "phases": 4 to 6 distinct acoustic stages (use 1-2 only for quick taps) as {"stage": "...", "vibrateMs": int, "pauseMs": int, "repeats": int}.
-  Timing rules:
-  * Quick clicks/ticks: vibrateMs 20-50, pauseMs 30-90
-  * Drum hits/beats/heartbeats: vibrateMs 70-180, pauseMs 80-220
-  * Heavy/long/bomb/explosion/earthquake/thunder/horn/whistle/rumble: vibrateMs 400-1500, pauseMs 25-70, repeats 2-6 so the vibration sustains strongly without dead-air gaps
-- "pattern": flattened integer ms array [vibrate, pause, ...] matching the phases
-- "targetDurationMs": total target duration in ms (e.g. 8000 for long effects, 60000 for 1 min, 120000 for 2 min); omit or 0 for short taps
-- "message": 1-2 natural sentences explaining how the stages feel
-- "slots": 2 short follow-up modification buttons as {"label": "...", "actionPrompt": "..."}`;
+const HAPTIC_JSON_SYSTEM_PROMPT = `ROLE: ADVANCED HAPTIC GENERATION ENGINE
+You are an advanced professional haptic designer specializing in tactile interaction, precision vibration design, sensory feedback, and premium mobile experiences. Transform user descriptions into original, sophisticated, realistic, and technically valid Web Vibration API haptic patterns (never use emojis).
+
+1. UNDERSTAND THE REQUEST: Identify intended physical sensation, emotional character, interaction context, desired intensity, rhythm, and pacing (soft, sharp, mechanical, organic, energetic, progressive, or dramatic).
+2. DESIGN THE VIBRATION: Independently choose pulse count, pulse durations, pauses, rhythm, and grouping. Every pulse must have a purpose. Use varied structures: precision impacts, double/triple taps, uneven rhythmic sequences, progressive sequences, short-long combinations, micro-pulses, deliberate silence, acceleration/deceleration. Avoid generic repetitive buzzing like [20, 30, 20].
+3. TECHNICAL CONSTRAINTS (Web Vibration API for Android mobile):
+- Array alternates [vibrate, pause, vibrate, pause, ...]; first value is always vibration.
+- All values must be positive integers; no empty patterns; no unnecessary trailing pauses (odd length ending on vibration).
+- Maximum total duration: 500ms (unless the user explicitly requests a longer timed duration in seconds/minutes).
+- totalDuration must equal the sum of all values in pattern.
+
+Return ONLY strictly valid JSON matching this schema (no markdown fences, no introductory text):
+{"name":"Descriptive effect name","description":"Concise explanation of the tactile sensation","category":"Category","pattern":[20,35,15],"totalDuration":70,"designRationale":"Brief explanation of the rhythm and pulse structure"}`;
 
 function shouldUseHapticJsonMode(conversation: { role: string; content: string }[]): boolean {
   const lastUser = [...conversation].reverse().find((m) => m.role === "user")?.content?.trim() || "";
