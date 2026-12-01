@@ -2305,6 +2305,8 @@ export default function HapticPlayground() {
       <div className="flex items-center justify-between gap-2 min-w-0">
         <p className="min-w-0 flex-1 truncate whitespace-nowrap text-[11px] sm:text-xs text-muted-foreground font-heading">
           Showing {visiblePresets.length} of {isDynamicAllMode ? libraryPresetCount : presetCount}
+          {!(activePattern && repeatMode) &&
+            ` pattern${(isDynamicAllMode ? libraryPresetCount : presetCount) !== 1 ? "s" : ""}`}
           {searchQuery ? ` · "${searchQuery}"` : ""}
           {activeFilterCount > 0 ? ` (${activeFilterCount} filter${activeFilterCount > 1 ? "s" : ""})` : ""}
         </p>
