@@ -93,21 +93,18 @@ const HAPTIC_JSON_SCHEMA = JSON.stringify({
 });
 
 const HAPTIC_JSON_SYSTEM_PROMPT = `You are an expert acoustic-to-haptic sound designer. Convert the user's sound, song, or physical effect into a realistic multi-stage phone vibration sequence. Return ONLY a valid JSON object (no markdown, no emojis):
-How vibration motors translate sound:
-- 15-45 ms: crisp tick, hi-hat, raindrop, mechanical click
-- 60-140 ms: drum hit, heartbeat thump, rail chug, knock
-- 180-450 ms: heavy bass drop, vocal swell, engine rev
-- 500-1800 ms: sustained horn, train whistle blast, thunder roll, nuclear blast shockwave, long rumble
-- pauseMs 20-70 ms = tight continuous rumble/flutter (use this for long vibrations, explosions, bombs, engines, sirens so vibration feels continuous!); 100-220 ms = rhythmic beat gap; 300-600 ms = brief breath between blasts (NEVER use 800-1000ms pauses during a heavy/long/bomb vibration!)
-
 Fields:
 - "name": 2-4 word title for the effect
-- "acousticAnalysis": 1-2 sentences analyzing the real sound's tempo, attack, sustain, pauses, and dynamic progression
+- "acousticAnalysis": 1-2 plain English sentences (NO numbers, NO brackets) analyzing the real sound's buildup, peak impact, sustain, and fade
 - "description": 1 concise sentence describing the physical feel
-- "phases": 4 to 6 distinct acoustic stages (use 1-2 only for quick taps) as {"stage": "...", "vibrateMs": int, "pauseMs": int, "repeats": int}. For long/heavy/bomb/explosion/storm requests, make vibrateMs much longer than pauseMs (e.g. 500-1600ms vibrateMs with 25-60ms pauseMs) and use repeats 2-6 so the vibration actually sustains for 5-12+ seconds instead of a brief blip.
+- "phases": 4 to 6 distinct acoustic stages (use 1-2 only for quick taps) as {"stage": "...", "vibrateMs": int, "pauseMs": int, "repeats": int}.
+  Timing rules:
+  * Quick clicks/ticks: vibrateMs 20-50, pauseMs 30-90
+  * Drum hits/beats/heartbeats: vibrateMs 70-180, pauseMs 80-220
+  * Heavy/long/bomb/explosion/earthquake/thunder/horn/whistle/rumble: vibrateMs 400-1500, pauseMs 25-70, repeats 2-6 so the vibration sustains strongly without dead-air gaps
 - "pattern": flattened integer ms array [vibrate, pause, ...] matching the phases
-- "targetDurationMs": total target duration in ms when the user asks for a timed/long piece (e.g. 60000 for 1 min, 120000 for 2 min, 15000 for long blast); omit or 0 otherwise
-- "message": 1-2 natural sentences explaining how the phases match the sound
+- "targetDurationMs": total target duration in ms (e.g. 8000 for long effects, 60000 for 1 min, 120000 for 2 min); omit or 0 for short taps
+- "message": 1-2 natural sentences explaining how the stages feel
 - "slots": 2 short follow-up modification buttons as {"label": "...", "actionPrompt": "..."}`;
 
 function shouldUseHapticJsonMode(conversation: { role: string; content: string }[]): boolean {

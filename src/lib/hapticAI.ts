@@ -64,6 +64,14 @@ export function parseRequestedDurationMs(prompt: string = ""): number | undefine
     if (ms >= 3000) return Math.min(ms, MAX_EXPANDED_DURATION_MS);
   }
 
+  // Qualitative long-duration / heavy-sustained prompts (when no explicit number was given)
+  if (/\b(very\s+long|super\s+long|extra\s+long|extended)\b/.test(lower)) {
+    return 15000;
+  }
+  if (/\b(long|sustained|continuous|nuclear|bomb|earthquake|thunderstorm|storm|song|music|track|detailed)\b/.test(lower)) {
+    return 8000;
+  }
+
   return undefined;
 }
 
@@ -220,10 +228,18 @@ export function extractPatterns(text: string, requestedDurationMs?: number): Pat
       const fromArray = Array.isArray(parsed.pattern) ? sanitizePattern(parsed.pattern) : [];
       const phasesDuration = fromPhases.reduce((s, v) => s + v, 0);
       const arrayDuration = fromArray.reduce((s, v) => s + v, 0);
-      const basePattern =
+      const rawBase =
         fromPhases.length > 0 && (fromArray.length === 0 || phasesDuration >= arrayDuration)
           ? fromPhases
           : fromArray;
+
+      // Prevent dead-air silence when a long/sustained duration is requested (e.g. 150ms ON / 1000ms OFF)
+      const basePattern =
+        requestedDurationMs && requestedDurationMs >= 8000
+          ? rawBase.map((val, idx) =>
+              idx % 2 === 1 && val > 220 ? Math.max(35, Math.min(120, Math.round(val * 0.12))) : val
+            )
+          : rawBase;
 
       if (basePattern.length > 0) {
         const modelTarget =
