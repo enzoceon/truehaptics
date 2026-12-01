@@ -949,6 +949,11 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
               <span className="truncate">{p.name}</span>
             </span>
             <div className="flex items-center gap-1 flex-shrink-0">
+              {p.category && (
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-secondary/80 font-heading text-foreground/80 font-medium capitalize">
+                  {p.category}
+                </span>
+              )}
               <span className="text-[10px] px-2 py-0.5 rounded-full bg-secondary font-mono text-muted-foreground font-medium">
                 {duration}ms
               </span>

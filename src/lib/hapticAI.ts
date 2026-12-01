@@ -8,6 +8,8 @@
 export interface PatternResult {
   name: string;
   description: string;
+  category?: string;
+  totalDuration?: number;
   pattern: number[];
 }
 
@@ -209,6 +211,45 @@ function tryParseJsonObject(raw: string): any | null {
 }
 
 /**
+ * Enforces mobile Android Web Vibration constraints (odd length ending on active pulse,
+ * positive integers, total duration <= maxMs when bounded).
+ */
+export function enforceMaxDuration(pattern: number[], maxMs = 500): number[] {
+  const clean = [...pattern];
+  if (clean.length > 2 && clean.length % 2 === 0) {
+    clean.pop();
+  }
+  const sum = clean.reduce((a, b) => a + b, 0);
+  if (sum <= maxMs || sum === 0) return clean;
+
+  const scale = maxMs / sum;
+  const scaled = clean.map((v) => Math.max(8, Math.round(v * scale)));
+
+  let overflow = scaled.reduce((a, b) => a + b, 0) - maxMs;
+  if (overflow > 0 && scaled.length > 0) {
+    // Shave tiny rounding overshoot from the longest pulses/pauses before dropping any segment
+    for (let pass = 0; pass < scaled.length * 2 && overflow > 0; pass++) {
+      let maxIdx = 0;
+      for (let i = 1; i < scaled.length; i++) {
+        if (scaled[i] > scaled[maxIdx]) maxIdx = i;
+      }
+      const reducible = Math.max(0, scaled[maxIdx] - 8);
+      if (reducible === 0) break;
+      const take = Math.min(overflow, reducible);
+      scaled[maxIdx] -= take;
+      overflow -= take;
+    }
+  }
+
+  // Fallback: if too many segments to fit at >= 8ms each, trim trailing pairs
+  while (scaled.length > 2 && scaled.reduce((a, b) => a + b, 0) > maxMs) {
+    scaled.pop();
+    if (scaled.length % 2 === 0 && scaled.length > 1) scaled.pop();
+  }
+  return scaled;
+}
+
+/**
  * Multi-tier extraction of pattern objects from model output.
  */
 export function extractPatterns(text: string, requestedDurationMs?: number): PatternResult[] {
@@ -216,7 +257,7 @@ export function extractPatterns(text: string, requestedDurationMs?: number): Pat
   const cleanedText = text.replace(/<think>[\s\S]*?(?:<\/think>|$)/gi, "").trim();
   const patterns: PatternResult[] = [];
 
-  // Tier 0: Direct JSON-mode top-level object { name, acousticAnalysis, description, phases, pattern, ... }
+  // Tier 0: Direct JSON-mode top-level object { name, description, category, pattern, totalDuration, designRationale, ... }
   if (cleanedText.startsWith("{")) {
     const parsed = tryParseJsonObject(cleanedText);
     if (parsed) {
@@ -240,10 +281,19 @@ export function extractPatterns(text: string, requestedDurationMs?: number): Pat
             ? parsed.targetDurationMs
             : undefined;
         const targetMs = requestedDurationMs ?? modelTarget;
+        const finalPattern = targetMs
+          ? expandPatternToDuration(basePattern, targetMs)
+          : enforceMaxDuration(basePattern, 500);
+        const category =
+          typeof parsed.category === "string" && parsed.category.trim()
+            ? stripEmojis(parsed.category)
+            : undefined;
         patterns.push({
           name: stripEmojis(String(parsed.name || "AI Pattern")) || "AI Pattern",
           description: stripEmojis(String(parsed.description || parsed.message || "Generated vibration sequence")),
-          pattern: expandPatternToDuration(basePattern, targetMs),
+          ...(category ? { category } : {}),
+          totalDuration: finalPattern.reduce((s, v) => s + v, 0),
+          pattern: finalPattern,
         });
         return patterns;
       }
@@ -258,10 +308,16 @@ export function extractPatterns(text: string, requestedDurationMs?: number): Pat
       if (nums.length > 0) {
         const nameMatch = /"name"\s*:\s*"((?:\\.|[^"\\])*)"/.exec(cleanedText);
         const descMatch = /"description"\s*:\s*"((?:\\.|[^"\\])*)"/.exec(cleanedText);
+        const catMatch = /"category"\s*:\s*"((?:\\.|[^"\\])*)"/.exec(cleanedText);
+        const finalPattern = requestedDurationMs
+          ? expandPatternToDuration(nums, requestedDurationMs)
+          : enforceMaxDuration(nums, 500);
         patterns.push({
           name: stripEmojis(nameMatch?.[1] || "AI Pattern") || "AI Pattern",
           description: stripEmojis(descMatch?.[1] || "Generated vibration sequence"),
-          pattern: expandPatternToDuration(nums, requestedDurationMs),
+          ...(catMatch?.[1] ? { category: stripEmojis(catMatch[1]) } : {}),
+          totalDuration: finalPattern.reduce((s, v) => s + v, 0),
+          pattern: finalPattern,
         });
         return patterns;
       }

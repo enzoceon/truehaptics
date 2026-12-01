@@ -190,7 +190,7 @@ Feel the shockwave!`;
         message: "Cranking starter motor pulses ramping into steady idle.",
         name: "V8 Engine Startup",
         description: "Starter crank to idle",
-        pattern: [65, 40, 80, 35, 110, 25, 150],
+        pattern: [65, 40, 80, 35, 105, 25, 140],
         slots: [{ label: "Faster", actionPrompt: "Make it faster", icon: "zap" }],
       });
 
@@ -200,7 +200,7 @@ Feel the shockwave!`;
       const patterns = extractPatterns(jsonModeReply);
       expect(patterns).toHaveLength(1);
       expect(patterns[0].name).toBe("V8 Engine Startup");
-      expect(patterns[0].pattern).toEqual([65, 40, 80, 35, 110, 25, 150]);
+      expect(patterns[0].pattern).toEqual([65, 40, 80, 35, 105, 25, 140]);
 
       const slots = extractChoiceSlots(jsonModeReply);
       expect(slots).toHaveLength(1);
@@ -248,12 +248,16 @@ Feel the shockwave!`;
       });
 
       expect(extractThinking(phasedReply).thinking).toContain("Two sustained brass whistle blasts");
-      const patterns = extractPatterns(phasedReply);
-      expect(patterns).toHaveLength(1);
-      expect(patterns[0].pattern).toEqual([650, 180, 900, 320, 65, 95, 65, 95, 65, 95, 65]);
+      const bounded = extractPatterns(phasedReply);
+      expect(bounded).toHaveLength(1);
+      expect(bounded[0].pattern.reduce((s, v) => s + v, 0)).toBeLessThanOrEqual(500);
+      expect(bounded[0].pattern.length % 2).toBe(1);
+
+      const timed = extractPatterns(phasedReply, 2600);
+      expect(timed[0].pattern).toEqual([650, 180, 900, 320, 65, 95, 65, 95, 65, 95, 65]);
     });
 
-    it("extracts designRationale, description, and trims trailing pauses from Advanced Engine schema", () => {
+    it("extracts designRationale, description, category, exact totalDuration, and enforces 500ms ceiling", () => {
       const engineReply = JSON.stringify({
         name: "Crisp Mechanical Latch",
         description: "Sharp double-click snap with a deliberate settle pause.",
@@ -271,7 +275,23 @@ Feel the shockwave!`;
       );
       const patterns = extractPatterns(engineReply);
       expect(patterns).toHaveLength(1);
+      expect(patterns[0].category).toBe("Mechanical");
       expect(patterns[0].pattern).toEqual([18, 45, 28]);
+      expect(patterns[0].totalDuration).toBe(91);
+
+      const oversized = JSON.stringify({
+        name: "Oversized Pulse",
+        description: "Test ceiling.",
+        category: "Alert",
+        pattern: [200, 100, 250, 100, 200],
+        totalDuration: 850,
+        designRationale: "Must stay under 500ms for default Android feedback.",
+      });
+      const clamped = extractPatterns(oversized);
+      const clampedSum = clamped[0].pattern.reduce((s, v) => s + v, 0);
+      expect(clampedSum).toBeLessThanOrEqual(500);
+      expect(clamped[0].totalDuration).toBe(clampedSum);
+      expect(clamped[0].pattern.length % 2).toBe(1);
     });
   });
 });
