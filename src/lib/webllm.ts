@@ -49,7 +49,7 @@ export interface EngineProgress {
   error?: string;
 }
 
-const CHAT_SYSTEM_PROMPT = `You are a tactile engineering and software assistant running locally inside the user's browser. Talk naturally like a real human engineer: vary your greetings, stay concise and helpful, never echo stock phrases like "How can I assist you today?", and never use emojis.`;
+const CHAT_SYSTEM_PROMPT = `You are a concise, natural AI assistant running locally in the browser. Reply conversationally and directly to greetings or questions. Never use emojis.`;
 
 const HAPTIC_JSON_SCHEMA = JSON.stringify({
   type: "object",
@@ -76,17 +76,12 @@ const HAPTIC_JSON_SCHEMA = JSON.stringify({
   required: ["name", "description", "pattern", "message", "slots"],
 });
 
-const HAPTIC_JSON_SYSTEM_PROMPT = `You are a haptic choreography engineer designing vibration sequences for smartphone LRA/ERM motors.
-Output ONLY a single valid JSON object (no markdown fences, no emojis) with keys in this order:
-- "name": concise 2-4 word title for the effect itself (e.g. "V8 Crank Ignition" or "Lovely String Swell", never "TrueHaptics AI").
-- "description": concise one-line tactile summary.
-- "pattern": array of positive integer millisecond durations [vibrate_ms, pause_ms, vibrate_ms, pause_ms, ...]:
-  * UI click / tap / double-tap: 1 to 5 short values (15 to 70 ms).
-  * Engines / mechanical / explosions / thunder: 10 to 18 values with heavy bursts (70 to 300 ms) and pauses (25 to 120 ms), totaling 1000 to 3500 ms.
-  * Songs / music (e.g. Billie Eilish Lovely, Phonk, beats): 14 to 24 values with expressive swells (90 to 340 ms) and musical rests (70 to 280 ms), totaling 2000 to 5000 ms.
-  * CRITICAL: Never output tiny sequential numbers like [10, 5, 3, 2, 4, 6, 7, 8, 9, 10] or version tags like V1/V2.
-- "message": 1-2 natural sentences explaining the physical timing and feel of the pattern you created (never write "V1" or "V2").
-- "slots": 2 short follow-up refinement options with "label" and "actionPrompt" (plain words, no emojis, never mention playground).`;
+const HAPTIC_JSON_SYSTEM_PROMPT = `Return ONLY a valid JSON object designing a phone vibration pattern for the user's request (no markdown, no emojis):
+- "name": 2-4 word title for the effect
+- "description": one concise sentence describing the feel
+- "pattern": array of positive integer milliseconds [vibrate, pause, vibrate, pause, ...] between 20 and 350 ms (8-18 items for engines, storms, or songs; 1-4 items for quick taps)
+- "message": 1 short natural sentence explaining the timing
+- "slots": 2 short follow-up modification buttons as {"label": "...", "actionPrompt": "..."}`;
 
 function shouldUseHapticJsonMode(conversation: { role: string; content: string }[]): boolean {
   const lastUser = [...conversation].reverse().find((m) => m.role === "user")?.content?.trim() || "";
@@ -398,7 +393,7 @@ export async function streamLocalChat(
         stream: true,
         temperature: useJsonMode ? 0.72 : 0.85,
         top_p: 0.92,
-        max_tokens: useJsonMode ? 400 : 380,
+        max_tokens: useJsonMode ? 480 : 380,
       };
       if (!useJsonMode) {
         requestParams.frequency_penalty = 0.25;

@@ -96,6 +96,24 @@ export function extractPatterns(text: string): PatternResult[] {
         return patterns;
       }
     }
+    // Partial/truncated JSON-mode recovery if stream ended before closing brace
+    const partialPatMatch = /"pattern"\s*:\s*\[([\d\s,]+)/.exec(cleanedText);
+    if (partialPatMatch) {
+      const nums = partialPatMatch[1]
+        .split(",")
+        .map((s) => parseInt(s.trim(), 10))
+        .filter((n) => !isNaN(n) && n > 0 && n <= 10000);
+      if (nums.length > 0) {
+        const nameMatch = /"name"\s*:\s*"((?:\\.|[^"\\])*)"/.exec(cleanedText);
+        const descMatch = /"description"\s*:\s*"((?:\\.|[^"\\])*)"/.exec(cleanedText);
+        patterns.push({
+          name: stripEmojis(nameMatch?.[1] || "AI Pattern") || "AI Pattern",
+          description: stripEmojis(descMatch?.[1] || "Generated vibration sequence"),
+          pattern: nums,
+        });
+        return patterns;
+      }
+    }
   }
 
   // Tier 1: ```json { "name": ..., "pattern": [...] } ``` blocks
