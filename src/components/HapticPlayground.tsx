@@ -2302,13 +2302,13 @@ export default function HapticPlayground() {
       </div>
 
       {/* Controls bar */}
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-xs text-muted-foreground font-heading">
-          Showing {visiblePresets.length} of {isDynamicAllMode ? libraryPresetCount : presetCount} pattern{(isDynamicAllMode ? libraryPresetCount : presetCount) !== 1 ? "s" : ""}
-          {searchQuery ? ` matching "${searchQuery}"` : ""}
+      <div className="flex items-center justify-between gap-2 min-w-0">
+        <p className="min-w-0 flex-1 truncate whitespace-nowrap text-[11px] sm:text-xs text-muted-foreground font-heading">
+          Showing {visiblePresets.length} of {isDynamicAllMode ? libraryPresetCount : presetCount}
+          {searchQuery ? ` · "${searchQuery}"` : ""}
           {activeFilterCount > 0 ? ` (${activeFilterCount} filter${activeFilterCount > 1 ? "s" : ""})` : ""}
         </p>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 shrink-0">
           <button
             onClick={() => {
               const next = !repeatMode;
@@ -2316,13 +2316,13 @@ export default function HapticPlayground() {
               if (!next) stopRepeat();
               trigger("toggle-on" as any);
             }}
-            className={`flex items-center gap-1.5 h-8 px-3 rounded-lg text-[10px] font-heading font-semibold transition-all ${
+            className={`flex items-center gap-1 h-8 px-2.5 rounded-lg text-[10px] font-heading font-semibold whitespace-nowrap shrink-0 transition-all ${
             repeatMode ?
             "gradient-primary text-primary-foreground shadow-sm" :
             "bg-secondary text-muted-foreground hover:text-foreground"}`
             }>
             
-            <Repeat className="w-3.5 h-3.5" />
+            <Repeat className="w-3.5 h-3.5 shrink-0" />
             {repeatMode ? "Repeat ON" : "Repeat"}
           </button>
 
@@ -2332,7 +2332,7 @@ export default function HapticPlayground() {
               trigger("click" as any);
             }}
             title={gridMode === 2 ? "Switch to 1 column" : "Switch to 2 columns"}
-            className={`flex items-center justify-center w-8 h-8 rounded-lg transition-all ${
+            className={`flex items-center justify-center w-8 h-8 shrink-0 rounded-lg transition-all ${
             gridMode !== 2 ?
             "gradient-primary text-primary-foreground shadow-sm" :
             "bg-secondary text-muted-foreground hover:text-foreground"}`
@@ -2344,9 +2344,9 @@ export default function HapticPlayground() {
           {activePattern && repeatMode &&
           <button
             onClick={stopRepeat}
-            className="flex items-center gap-1.5 h-8 px-3 rounded-lg bg-destructive text-destructive-foreground text-[10px] font-heading font-semibold section-fade-up active:scale-[0.96] transition-transform">
+            className="flex items-center gap-1 h-8 px-2.5 rounded-lg bg-destructive text-destructive-foreground text-[10px] font-heading font-semibold whitespace-nowrap shrink-0 section-fade-up active:scale-[0.96] transition-transform">
             
-              <Square className="w-3 h-3" />
+              <Square className="w-3 h-3 shrink-0" />
               Stop
             </button>
           }
