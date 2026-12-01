@@ -105,6 +105,41 @@ function formatPromptHint(text: string): string {
   return `Processing "${clipped}"`;
 }
 
+const READY_BADGE_LABELS = [
+  "AI ready",
+  "Neural online",
+  "Engine primed",
+  "AI getting ready",
+  "Tuned",
+  "Synced",
+  "Crafted",
+  "Active",
+  "Live",
+  "Calibrated",
+  "Standing by",
+  "Core awake",
+  "Sharp",
+  "Delivered",
+  "Prepared",
+  "Built",
+  "Signal locked",
+  "Complete",
+  "Ready",
+  "Weights warm",
+  "Circuit live",
+  "On device",
+  "Verified",
+  "Generated",
+];
+
+function getReadyBadgeLabel(id: string): string {
+  let hash = 0;
+  for (let i = 0; i < id.length; i++) {
+    hash = (hash * 31 + id.charCodeAt(i)) >>> 0;
+  }
+  return READY_BADGE_LABELS[hash % READY_BADGE_LABELS.length];
+}
+
 const CODE_TOKEN_REGEX =
   /(\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b(?:import|from|export|default|const|let|var|function|return|async|await|if|else|for|while|class|final|private|static|void|fun|val|true|false|null|undefined|new|typeof|in|try|catch)\b|\b(?:Navigator|VibrationEffect|Vibrator|VibratorManager|Context|HapticFeedback|UIImpactFeedbackGenerator|CoreHaptics|React|useCallback|useEffect|useState|List|Int|Long|Build|navigator|window|document)\b|\b\d+(?:\.\d+)?\b)/g;
 
@@ -1199,7 +1234,7 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
                       ) : (
                         <span className="text-[10px] font-mono text-muted-foreground flex items-center gap-1 flex-shrink-0">
                           <Cpu className="w-3 h-3 text-primary" />
-                          Ready
+                          {getReadyBadgeLabel(msg.id)}
                         </span>
                       )}
                     </div>

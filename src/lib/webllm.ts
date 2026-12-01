@@ -108,6 +108,47 @@ function shouldUseHapticJsonMode(conversation: { role: string; content: string }
   );
 }
 
+const READY_STATUS_PHRASES = [
+  "AI ready",
+  "AI getting ready",
+  "Neural core online",
+  "Engine primed",
+  "Model awake",
+  "Tactile mind live",
+  "Ready to craft",
+  "Synapses synced",
+  "Standing by",
+  "Locked and loaded",
+  "Weights warmed",
+  "Pulse engine live",
+  "Neural path clear",
+  "All systems go",
+  "Brainwave ready",
+  "Core calibrated",
+  "Ready for input",
+  "Tuning complete",
+  "Online and sharp",
+  "Circuit live",
+  "Signal locked",
+  "Ready to build",
+  "Tactile brain up",
+  "Warm and ready",
+  "Active on device",
+  "Spark initialized",
+  "Ready to respond",
+];
+
+let lastReadyPhraseIndex = -1;
+
+export function pickReadyStatusText(): string {
+  let idx = Math.floor(Math.random() * READY_STATUS_PHRASES.length);
+  if (idx === lastReadyPhraseIndex && READY_STATUS_PHRASES.length > 1) {
+    idx = (idx + 1 + Math.floor(Math.random() * (READY_STATUS_PHRASES.length - 1))) % READY_STATUS_PHRASES.length;
+  }
+  lastReadyPhraseIndex = idx;
+  return READY_STATUS_PHRASES[idx];
+}
+
 const progressListeners = new Set<(p: EngineProgress) => void>();
 let lastProgress: EngineProgress = {
   status: "uninitialized",
@@ -233,7 +274,7 @@ function getOrCreateWasmWorker(): Promise<Worker> {
           status: "ready",
           progress: 1,
           percentage: 100,
-          text: "AI ready",
+          text: pickReadyStatusText(),
         });
         resolve(worker);
       } else if (data.type === "error" && data.requestId === initId) {
@@ -273,7 +314,7 @@ export async function initializeLocalEngine(
 
   try {
     if (activeWebGPUEngine) {
-      emitProgress({ status: "ready", progress: 1, percentage: 100, text: "AI ready" });
+      emitProgress({ status: "ready", progress: 1, percentage: 100, text: pickReadyStatusText() });
       return activeWebGPUEngine;
     }
 
@@ -302,7 +343,7 @@ export async function initializeLocalEngine(
                 friendlyText = `Warming up (${pct}%)`;
               } else if (rawText.includes("Finish")) {
                 status = "ready";
-                friendlyText = "AI ready";
+                friendlyText = pickReadyStatusText();
               }
 
               emitProgress({
@@ -342,7 +383,7 @@ export async function initializeLocalEngine(
               status: "ready",
               progress: 1,
               percentage: 100,
-              text: "AI ready",
+              text: pickReadyStatusText(),
             });
 
             return activeWebGPUEngine;
