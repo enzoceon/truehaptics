@@ -140,6 +140,11 @@ export function compilePhasesToPattern(phases: unknown): number[] {
     }
   }
 
+  // Trim trailing OFF pause so the sequence ends cleanly on an active pulse
+  if (result.length > 2 && result.length % 2 === 0) {
+    result.pop();
+  }
+
   return sanitizePattern(result);
 }
 

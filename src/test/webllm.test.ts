@@ -250,7 +250,7 @@ Feel the shockwave!`;
       expect(extractThinking(phasedReply).thinking).toContain("Two sustained brass whistle blasts");
       const patterns = extractPatterns(phasedReply);
       expect(patterns).toHaveLength(1);
-      expect(patterns[0].pattern).toEqual([650, 180, 900, 320, 65, 95, 65, 95, 65, 95, 65, 95]);
+      expect(patterns[0].pattern).toEqual([650, 180, 900, 320, 65, 95, 65, 95, 65, 95, 65]);
     });
   });
 });

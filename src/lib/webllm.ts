@@ -97,16 +97,16 @@ How vibration motors translate sound:
 - 15-45 ms: crisp tick, hi-hat, raindrop, mechanical click
 - 60-140 ms: drum hit, heartbeat thump, rail chug, knock
 - 180-450 ms: heavy bass drop, vocal swell, engine rev
-- 500-1400 ms: sustained horn, train whistle blast, thunder roll, siren hold
-- pauseMs 25-80 ms = tight flutter; 100-250 ms = rhythmic beat gap; 300-900 ms = dramatic silence between blasts/phrases
+- 500-1800 ms: sustained horn, train whistle blast, thunder roll, nuclear blast shockwave, long rumble
+- pauseMs 20-70 ms = tight continuous rumble/flutter (use this for long vibrations, explosions, bombs, engines, sirens so vibration feels continuous!); 100-220 ms = rhythmic beat gap; 300-600 ms = brief breath between blasts (NEVER use 800-1000ms pauses during a heavy/long/bomb vibration!)
 
 Fields:
 - "name": 2-4 word title for the effect
 - "acousticAnalysis": 1-2 sentences analyzing the real sound's tempo, attack, sustain, pauses, and dynamic progression
 - "description": 1 concise sentence describing the physical feel
-- "phases": 3 to 6 distinct acoustic stages (use 1-2 only for simple taps) as {"stage": "...", "vibrateMs": int, "pauseMs": int, "repeats": int}. Vary vibrateMs, pauseMs, and repeats realistically across intro, body, peak, and fade.
+- "phases": 4 to 6 distinct acoustic stages (use 1-2 only for quick taps) as {"stage": "...", "vibrateMs": int, "pauseMs": int, "repeats": int}. For long/heavy/bomb/explosion/storm requests, make vibrateMs much longer than pauseMs (e.g. 500-1600ms vibrateMs with 25-60ms pauseMs) and use repeats 2-6 so the vibration actually sustains for 5-12+ seconds instead of a brief blip.
 - "pattern": flattened integer ms array [vibrate, pause, ...] matching the phases
-- "targetDurationMs": total target duration in ms when the user asks for a timed/long piece (e.g. 60000 for 1 min, 120000 for 2 min); omit or 0 otherwise
+- "targetDurationMs": total target duration in ms when the user asks for a timed/long piece (e.g. 60000 for 1 min, 120000 for 2 min, 15000 for long blast); omit or 0 otherwise
 - "message": 1-2 natural sentences explaining how the phases match the sound
 - "slots": 2 short follow-up modification buttons as {"label": "...", "actionPrompt": "..."}`;
 

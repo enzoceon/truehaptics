@@ -244,13 +244,11 @@ const ThinkingPanel = memo(function ThinkingPanel({
   thinking: string;
   isThinking: boolean;
 }) {
-  const [expanded, setExpanded] = useState(isThinking);
+  const [expanded, setExpanded] = useState(true);
 
   useEffect(() => {
     if (isThinking) {
       setExpanded(true);
-    } else {
-      setExpanded(false);
     }
   }, [isThinking]);
 
