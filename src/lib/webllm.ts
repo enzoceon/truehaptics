@@ -18,6 +18,7 @@ export {
   extractChoiceSlots,
   removeTechnicalBlocks,
   sanitizePattern,
+  parseRequestedDurationMs,
 } from "./hapticAI";
 
 export const PRIMARY_MODEL_ID = "Qwen2.5-0.5B-Instruct-q4f16_1-MLC";
@@ -60,6 +61,7 @@ const HAPTIC_JSON_SCHEMA = JSON.stringify({
       type: "array",
       items: { type: "integer" },
     },
+    targetDurationMs: { type: "integer" },
     message: { type: "string" },
     slots: {
       type: "array",
@@ -76,10 +78,11 @@ const HAPTIC_JSON_SCHEMA = JSON.stringify({
   required: ["name", "description", "pattern", "message", "slots"],
 });
 
-const HAPTIC_JSON_SYSTEM_PROMPT = `Return ONLY a valid JSON object designing a phone vibration pattern for the user's request (no markdown, no emojis):
+const HAPTIC_JSON_SYSTEM_PROMPT = `Return ONLY a valid JSON object designing an original phone vibration pattern tailored specifically to the user's request (no markdown, no emojis):
 - "name": 2-4 word title for the effect
 - "description": one concise sentence describing the feel
-- "pattern": array of positive integer milliseconds [vibrate, pause, vibrate, pause, ...] between 20 and 350 ms (8-18 items for engines, storms, or songs; 1-4 items for quick taps)
+- "pattern": array of positive integer milliseconds [vibrate, pause, vibrate, pause, ...] between 15 and 600 ms. Use 12-28 varied values for detailed, rhythmic, musical, or long requests; 2-6 values for quick taps.
+- "targetDurationMs": optional total target duration in milliseconds (e.g. 60000 for 1 minute, 120000 for 2 minutes, 30000 for 30 seconds) when the user asks for a long or timed experience; omit or 0 for short patterns.
 - "message": 1 short natural sentence explaining the timing
 - "slots": 2 short follow-up modification buttons as {"label": "...", "actionPrompt": "..."}`;
 
@@ -391,13 +394,11 @@ export async function streamLocalChat(
       const requestParams: any = {
         messages,
         stream: true,
-        temperature: useJsonMode ? 0.72 : 0.85,
+        temperature: useJsonMode ? 0.88 : 0.85,
         top_p: 0.92,
-        max_tokens: useJsonMode ? 480 : 380,
+        max_tokens: useJsonMode ? 640 : 380,
+        frequency_penalty: useJsonMode ? 0.15 : 0.25,
       };
-      if (!useJsonMode) {
-        requestParams.frequency_penalty = 0.25;
-      }
 
       if (useJsonMode) {
         requestParams.response_format = {

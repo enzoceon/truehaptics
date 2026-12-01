@@ -6,6 +6,7 @@ import {
   extractChoiceSlots,
   removeTechnicalBlocks,
   sanitizePattern,
+  parseRequestedDurationMs,
   PRIMARY_MODEL_ID,
   FALLBACK_MODEL_ID,
   WASM_MODEL_ID,
@@ -207,6 +208,28 @@ Feel the shockwave!`;
 
       // Also verifies progressive streaming JSON never leaks raw braces
       expect(removeTechnicalBlocks('{"message": "Cranking starter')).toBe("Cranking starter");
+    });
+
+    it("parses requested durations and expands neural motifs for 1-2 minute detailed haptics", () => {
+      expect(parseRequestedDurationMs("create a 1 minute detailed rainstorm")).toBe(60000);
+      expect(parseRequestedDurationMs("make a 2 minutes long song haptic")).toBe(120000);
+      expect(parseRequestedDurationMs("30 seconds heartbeat")).toBe(30000);
+      expect(parseRequestedDurationMs("quick double tap")).toBeUndefined();
+
+      const jsonReply = JSON.stringify({
+        message: "Expanding rainstorm motif across a full minute.",
+        name: "Rainstorm Evolution",
+        description: "Rolling thunder and steady rain",
+        pattern: [120, 80, 180, 100, 240, 140],
+        targetDurationMs: 60000,
+        slots: [],
+      });
+
+      const patterns = extractPatterns(jsonReply, 60000);
+      expect(patterns).toHaveLength(1);
+      const totalDuration = patterns[0].pattern.reduce((sum, v) => sum + v, 0);
+      expect(totalDuration).toBeGreaterThanOrEqual(58000);
+      expect(patterns[0].pattern.length).toBeGreaterThan(20);
     });
   });
 });

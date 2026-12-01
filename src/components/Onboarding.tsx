@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Activity, Smartphone, Layers, Zap, ChevronRight, ChevronLeft, Sun, Moon } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Activity, Smartphone, Layers, Zap, ChevronRight, ChevronLeft, Sun, Moon, Loader2 } from "lucide-react";
 import { useHaptics } from "@/hooks/useHaptics";
 import { useTheme } from "@/hooks/useTheme";
 import { LIBRARY_PRESET_COUNT } from "@/lib/haptics";
@@ -37,25 +37,46 @@ interface OnboardingProps {
 
 export default function Onboarding({ onComplete }: OnboardingProps) {
   const [current, setCurrent] = useState(0);
+  const [isCompleting, setIsCompleting] = useState(false);
+  const [isExiting, setIsExiting] = useState(false);
+  const completeTimersRef = useRef<number[]>([]);
   const { trigger } = useHaptics();
   const { theme, toggle: toggleTheme } = useTheme();
   const isLast = current === slides.length - 1;
 
+  useEffect(() => {
+    return () => {
+      completeTimersRef.current.forEach((id) => window.clearTimeout(id));
+      completeTimersRef.current = [];
+    };
+  }, []);
+
   const next = () => {
+    if (isCompleting || isExiting) return;
     trigger("light" as any);
     if (isLast) {
-      onComplete();
+      setIsCompleting(true);
+      const t1 = window.setTimeout(() => {
+        setIsExiting(true);
+        const t2 = window.setTimeout(() => {
+          onComplete();
+        }, 320);
+        completeTimersRef.current.push(t2);
+      }, 1000);
+      completeTimersRef.current.push(t1);
     } else {
       setCurrent((p) => p + 1);
     }
   };
 
   const back = () => {
+    if (isCompleting || isExiting) return;
     trigger("click" as any);
     if (current > 0) setCurrent((p) => p - 1);
   };
 
   const skip = () => {
+    if (isCompleting || isExiting) return;
     trigger("selection" as any);
     onComplete();
   };
@@ -63,7 +84,12 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
   const slide = slides[current];
 
   return (
-    <div className="fixed inset-0 z-50 bg-background flex flex-col" style={{ height: "100dvh" }}>
+    <div
+      className={`fixed inset-0 z-50 bg-background flex flex-col transition-all duration-300 ease-out ${
+        isExiting ? "opacity-0 scale-105 pointer-events-none" : "opacity-100 scale-100"
+      }`}
+      style={{ height: "100dvh" }}
+    >
       {/* Top bar with logo and skip */}
       <div className="flex items-center justify-between px-5 pt-5">
         <div className="flex items-center gap-2">
@@ -133,10 +159,15 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
 
         <button
           onClick={next}
-          className="h-12 px-8 rounded-xl gradient-primary text-primary-foreground font-heading font-semibold text-sm shadow-lg shadow-primary/20 flex items-center gap-2 active:scale-[0.98] transition-transform"
+          disabled={isCompleting || isExiting}
+          className="h-12 px-8 rounded-xl gradient-primary text-primary-foreground font-heading font-semibold text-sm shadow-lg shadow-primary/20 flex items-center gap-2 active:scale-[0.98] transition-transform disabled:opacity-90"
         >
           {isLast ? "Get Started" : "Next"}
-          <ChevronRight className="w-4 h-4" />
+          {isLast && isCompleting ? (
+            <Loader2 className="w-4 h-4 animate-spin" />
+          ) : (
+            <ChevronRight className="w-4 h-4" />
+          )}
         </button>
       </div>
     </div>

@@ -126,13 +126,14 @@ describe("AIBuilder Component", () => {
       vi.advanceTimersByTime(200);
     });
     expect(instances).toHaveLength(2);
-    expect(screen.getByText(/Listening continuously/i)).toBeInTheDocument();
+    expect(screen.getByText("Listening. Tap stop when finished.")).toBeInTheDocument();
+    expect(screen.queryByTitle("Clear chat")).not.toBeInTheDocument();
 
     // User clicks Stop Mic explicitly
     act(() => {
       fireEvent.click(screen.getByText("Stop Mic"));
     });
-    expect(screen.queryByText(/Listening continuously/i)).not.toBeInTheDocument();
+    expect(screen.queryByText("Listening. Tap stop when finished.")).not.toBeInTheDocument();
     vi.useRealTimers();
   });
 });

@@ -1472,19 +1472,11 @@ function seededRandom(seed: number) {
   };
 }
 
-function buildPresetWindow<T extends { type: string }>(items: T[], count: number, seed: number, lockedType?: string | null) {
+function buildPresetWindow<T extends { type: string }>(items: T[], count: number, seed: number) {
   if (items.length <= count) return items;
 
   const selected: T[] = [];
   const used = new Set<number>();
-
-  if (lockedType) {
-    const lockedIndex = items.findIndex((item) => item.type === lockedType);
-    if (lockedIndex >= 0) {
-      selected.push(items[lockedIndex]);
-      used.add(lockedIndex);
-    }
-  }
 
   const random = seededRandom(seed);
   while (selected.length < count && used.size < items.length) {
@@ -1714,8 +1706,9 @@ export default function HapticPlayground() {
     setVisibleCount(60);
   }, [deferredSelectedCategory, deferredSearchQuery, deferredDurationFilter, deferredComplexityFilter, deferredSortOption]);
 
-  const pauseAllRotation = useCallback((durationMs = 9000) => {
-    setAllRotationPauseUntil(Date.now() + durationMs);
+  const pauseAllRotation = useCallback((durationMs = 12000) => {
+    const nextUntil = Date.now() + durationMs;
+    setAllRotationPauseUntil((prev) => Math.max(prev, nextUntil));
   }, []);
 
   useEffect(() => {
@@ -1779,15 +1772,15 @@ export default function HapticPlayground() {
 
   const visiblePresets = useMemo(() => {
     if (!isDynamicAllMode) return filteredPresets.slice(0, visibleCount);
-    return buildPresetWindow(filteredPresets, visibleCount, allRotationSeed, activePattern);
-  }, [filteredPresets, visibleCount, isDynamicAllMode, allRotationSeed, activePattern]);
+    return buildPresetWindow(filteredPresets, visibleCount, allRotationSeed);
+  }, [filteredPresets, visibleCount, isDynamicAllMode, allRotationSeed]);
   const columnsPerRow = gridMode;
 
   const handleTrigger = useCallback((type: string) => {
     if (activePattern === type) {
       clearPlayback();
       setActivePattern(null);
-      if (isDynamicAllMode) pauseAllRotation(6000);
+      if (isDynamicAllMode) pauseAllRotation(12000);
       trigger("click" as any);
       return;
     }
@@ -1797,7 +1790,7 @@ export default function HapticPlayground() {
     setActivePattern(type);
 
     const duration = getPatternDuration(type);
-    if (isDynamicAllMode) pauseAllRotation(duration + 9000);
+    if (isDynamicAllMode) pauseAllRotation(duration + 12000);
     if (repeatMode) {
       const interval = Math.max(duration + 180, 320);
       repeatRef.current = setInterval(() => {
@@ -1806,7 +1799,10 @@ export default function HapticPlayground() {
       return;
     }
 
-    timeoutRef.current = setTimeout(() => setActivePattern(null), Math.max(duration + 240, 520));
+    timeoutRef.current = setTimeout(() => {
+      setActivePattern(null);
+      if (isDynamicAllMode) pauseAllRotation(12000);
+    }, Math.max(duration + 240, 520));
   }, [trigger, repeatMode, activePattern, clearPlayback, isDynamicAllMode, pauseAllRotation]);
 
   const stopRepeat = useCallback(() => {
@@ -2361,7 +2357,15 @@ export default function HapticPlayground() {
       </div>
 
       {/* Grid */}
-      <div className="space-y-3">
+      <div
+        className="space-y-3"
+        onPointerDownCapture={() => {
+          if (isDynamicAllMode) pauseAllRotation(12000);
+        }}
+        onTouchStartCapture={() => {
+          if (isDynamicAllMode) pauseAllRotation(12000);
+        }}
+      >
         {renderedPresetRows}
       </div>
 

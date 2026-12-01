@@ -39,6 +39,80 @@ export function sanitizePattern(pattern: number[]): number[] {
     .filter((n) => !isNaN(n));
 }
 
+const MAX_EXPANDED_DURATION_MS = 300000; // 5 minutes safety cap
+const MAX_EXPANDED_ELEMENTS = 1800;
+
+/**
+ * Parses an explicit duration request (e.g. "1 minute", "2 mins", "45 seconds", "1.5 min") into ms.
+ */
+export function parseRequestedDurationMs(prompt: string = ""): number | undefined {
+  const lower = prompt.toLowerCase();
+  if (!lower) return undefined;
+
+  if (/\bhalf\s+(a\s+)?minute\b/.test(lower)) return 30000;
+  if (/\ba\s+minute\b/.test(lower)) return 60000;
+
+  const minMatch = /(\d+(?:\.\d+)?)\s*(?:minutes?|mins?|m\b)/.exec(lower);
+  if (minMatch) {
+    const ms = Math.round(parseFloat(minMatch[1]) * 60000);
+    if (ms >= 5000) return Math.min(ms, MAX_EXPANDED_DURATION_MS);
+  }
+
+  const secMatch = /(\d+(?:\.\d+)?)\s*(?:seconds?|secs?|s\b)/.exec(lower);
+  if (secMatch) {
+    const ms = Math.round(parseFloat(secMatch[1]) * 1000);
+    if (ms >= 3000) return Math.min(ms, MAX_EXPANDED_DURATION_MS);
+  }
+
+  return undefined;
+}
+
+/**
+ * Expands a neural-generated haptic motif to reach a target duration while
+ * preserving vibrate/pause alternation and adding subtle organic phrase dynamics.
+ */
+export function expandPatternToDuration(motif: number[], targetDurationMs?: number): number[] {
+  if (!targetDurationMs || targetDurationMs <= 0 || motif.length === 0) {
+    return motif;
+  }
+
+  const clampedTarget = Math.min(targetDurationMs, MAX_EXPANDED_DURATION_MS);
+  const baseTotal = motif.reduce((sum, v) => sum + v, 0);
+  if (baseTotal >= clampedTarget || baseTotal <= 0) {
+    return motif;
+  }
+
+  // Ensure an even number of elements [vibrate, pause, ...] before looping
+  const cycle = [...motif];
+  if (cycle.length % 2 === 1) {
+    const lastPulse = cycle[cycle.length - 1];
+    cycle.push(Math.max(40, Math.min(400, Math.round(lastPulse * 0.75))));
+  }
+
+  const expanded: number[] = [];
+  let totalMs = 0;
+  let phraseIdx = 0;
+
+  while (totalMs < clampedTarget && expanded.length < MAX_EXPANDED_ELEMENTS) {
+    // Gentle dynamic swell across phrases (0.88 -> 1.12 -> 0.88) so long patterns evolve organically
+    const wave = 1 + 0.12 * Math.sin(phraseIdx * 0.85);
+    for (let i = 0; i < cycle.length; i++) {
+      if (totalMs >= clampedTarget || expanded.length >= MAX_EXPANDED_ELEMENTS) break;
+      const scaled = Math.max(15, Math.min(2000, Math.round(cycle[i] * wave)));
+      expanded.push(scaled);
+      totalMs += scaled;
+    }
+    phraseIdx++;
+  }
+
+  // Trim trailing pause so vibration ends cleanly on a pulse if possible
+  if (expanded.length > 2 && expanded.length % 2 === 0) {
+    expanded.pop();
+  }
+
+  return expanded;
+}
+
 /**
  * Extracts live <think>...</think> reasoning emitted by thinking models.
  */
@@ -77,7 +151,7 @@ function tryParseJsonObject(raw: string): any | null {
 /**
  * Multi-tier extraction of pattern objects from model output.
  */
-export function extractPatterns(text: string): PatternResult[] {
+export function extractPatterns(text: string, requestedDurationMs?: number): PatternResult[] {
   if (!text || typeof text !== "string") return [];
   const cleanedText = text.replace(/<think>[\s\S]*?(?:<\/think>|$)/gi, "").trim();
   const patterns: PatternResult[] = [];
@@ -88,10 +162,15 @@ export function extractPatterns(text: string): PatternResult[] {
     if (parsed?.pattern && Array.isArray(parsed.pattern)) {
       const clean = sanitizePattern(parsed.pattern);
       if (clean.length > 0) {
+        const modelTarget =
+          typeof parsed.targetDurationMs === "number" && parsed.targetDurationMs > 0
+            ? parsed.targetDurationMs
+            : undefined;
+        const targetMs = requestedDurationMs ?? modelTarget;
         patterns.push({
           name: stripEmojis(String(parsed.name || "AI Pattern")) || "AI Pattern",
           description: stripEmojis(String(parsed.description || parsed.message || "Generated vibration sequence")),
-          pattern: clean,
+          pattern: expandPatternToDuration(clean, targetMs),
         });
         return patterns;
       }
@@ -109,7 +188,7 @@ export function extractPatterns(text: string): PatternResult[] {
         patterns.push({
           name: stripEmojis(nameMatch?.[1] || "AI Pattern") || "AI Pattern",
           description: stripEmojis(descMatch?.[1] || "Generated vibration sequence"),
-          pattern: nums,
+          pattern: expandPatternToDuration(nums, requestedDurationMs),
         });
         return patterns;
       }

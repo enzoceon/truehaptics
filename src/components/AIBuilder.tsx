@@ -27,7 +27,6 @@ import {
   ChevronDown,
   ChevronUp,
   Music,
-  Trash2,
 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { useHaptics } from "@/hooks/useHaptics";
@@ -41,6 +40,7 @@ import {
   extractActions,
   extractChoiceSlots,
   removeTechnicalBlocks,
+  parseRequestedDurationMs,
   type PatternResult,
   type ActionCommand,
   type ChoiceSlot,
@@ -246,6 +246,9 @@ const ThinkingPanel = memo(function ThinkingPanel({
   );
 });
 
+const VOICE_BAR_COUNT = 16;
+const IDLE_VOICE_LEVELS = Array.from({ length: VOICE_BAR_COUNT }, () => 0.08);
+
 let msgId = 0;
 const nextMsgId = () => `msg-${Date.now()}-${++msgId}`;
 
@@ -260,6 +263,7 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
   const [repeatPattern, setRepeatPattern] = useState<number[] | null>(null);
   const [isListening, setIsListening] = useState(false);
   const [voiceError, setVoiceError] = useState<string | null>(null);
+  const [voiceLevels, setVoiceLevels] = useState<number[]>(() => IDLE_VOICE_LEVELS);
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const shouldAutoScrollRef = useRef(true);
@@ -270,6 +274,9 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
   const wantListeningRef = useRef(false);
   const committedTranscriptRef = useRef("");
   const restartTimerRef = useRef<ReturnType<typeof setTimeout>>();
+  const audioStreamRef = useRef<MediaStream | null>(null);
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const audioRafRef = useRef<number | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   // Instant, jitter-free auto-scroll only when anchored near bottom
@@ -292,6 +299,106 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
     void initializeLocalEngine().catch(() => undefined);
   }, []);
 
+  const stopVoiceMeter = useCallback(() => {
+    if (audioRafRef.current !== null) {
+      cancelAnimationFrame(audioRafRef.current);
+      audioRafRef.current = null;
+    }
+    if (audioStreamRef.current) {
+      audioStreamRef.current.getTracks().forEach((track) => {
+        try {
+          track.stop();
+        } catch {}
+      });
+      audioStreamRef.current = null;
+    }
+    if (audioContextRef.current) {
+      try {
+        void audioContextRef.current.close();
+      } catch {}
+      audioContextRef.current = null;
+    }
+    setVoiceLevels(IDLE_VOICE_LEVELS);
+  }, []);
+
+  const startVoiceMeter = useCallback(async () => {
+    if (audioStreamRef.current || !navigator.mediaDevices?.getUserMedia) return;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+        },
+      });
+      if (!wantListeningRef.current) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
+
+      const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
+      if (!AudioCtx) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
+
+      const ctx = new AudioCtx();
+      const source = ctx.createMediaStreamSource(stream);
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 128;
+      analyser.smoothingTimeConstant = 0.65;
+      source.connect(analyser);
+
+      audioStreamRef.current = stream;
+      audioContextRef.current = ctx;
+
+      const freqData = new Uint8Array(analyser.frequencyBinCount);
+      const timeData = new Uint8Array(analyser.fftSize);
+      let lastUpdate = 0;
+
+      const tick = (now: number) => {
+        if (!wantListeningRef.current || !audioContextRef.current) return;
+        audioRafRef.current = requestAnimationFrame(tick);
+
+        if (now - lastUpdate < 32) return;
+        lastUpdate = now;
+
+        analyser.getByteTimeDomainData(timeData);
+        let sumSq = 0;
+        for (let i = 0; i < timeData.length; i++) {
+          const centered = (timeData[i] - 128) / 128;
+          sumSq += centered * centered;
+        }
+        const rms = Math.sqrt(sumSq / timeData.length);
+
+        if (rms < 0.018) {
+          setVoiceLevels((prev) => (prev.every((v) => v === 0.08) ? prev : IDLE_VOICE_LEVELS));
+          return;
+        }
+
+        analyser.getByteFrequencyData(freqData);
+        const usableBins = Math.min(40, freqData.length);
+        const levels: number[] = [];
+        for (let b = 0; b < VOICE_BAR_COUNT; b++) {
+          const startBin = Math.floor((b * usableBins) / VOICE_BAR_COUNT);
+          const endBin = Math.max(startBin + 1, Math.floor(((b + 1) * usableBins) / VOICE_BAR_COUNT));
+          let peak = 0;
+          for (let k = startBin; k < endBin; k++) {
+            if (freqData[k] > peak) peak = freqData[k];
+          }
+          const normalized = Math.min(1, Math.max(0.08, (peak / 255) * 1.15));
+          levels.push(Number(normalized.toFixed(3)));
+        }
+        setVoiceLevels(levels);
+      };
+
+      audioRafRef.current = requestAnimationFrame(tick);
+    } catch {
+      // Keep bars flat if mic analyser stream cannot be opened alongside SpeechRecognition
+      setVoiceLevels(IDLE_VOICE_LEVELS);
+    }
+  }, []);
+
   useEffect(() => {
     return () => {
       if (playTimeoutRef.current) clearTimeout(playTimeoutRef.current);
@@ -300,13 +407,14 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
       stopVibration();
       abortRef.current?.abort();
       wantListeningRef.current = false;
+      stopVoiceMeter();
       if (recognitionRef.current) {
         try {
           recognitionRef.current.abort();
         } catch {}
       }
     };
-  }, []);
+  }, [stopVoiceMeter]);
 
   const executeAction = useCallback(
     (action: ActionCommand) => {
@@ -368,13 +476,14 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
       clearTimeout(restartTimerRef.current);
       restartTimerRef.current = undefined;
     }
+    stopVoiceMeter();
     if (recognitionRef.current) {
       try {
         recognitionRef.current.stop();
       } catch {}
     }
     setIsListening(false);
-  }, []);
+  }, [stopVoiceMeter]);
 
   // Continuous voice-to-text: stays active across pauses until the user explicitly stops or sends
   const toggleVoiceInput = useCallback(() => {
@@ -476,8 +585,9 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
 
     setIsListening(true);
     startRecognition();
+    void startVoiceMeter();
     trigger("click" as any);
-  }, [isListening, input, stopVoiceInput, trigger]);
+  }, [isListening, input, stopVoiceInput, startVoiceMeter, trigger]);
 
   // Auto-resize textarea
   const resizeTextarea = useCallback(() => {
@@ -548,6 +658,7 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
       if (cleanedTurns[cleanedTurns.length - 1]?.role === "user") {
         cleanedTurns.pop();
       }
+      const requestedDurationMs = parseRequestedDurationMs(text);
       const conversationHistory = [...cleanedTurns, { role: "user", content: text }];
 
       // Batch UI updates via a ~60ms throttle to eliminate frame drops and DOM jitter
@@ -559,7 +670,7 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
         const snapshot = latestFullText;
         if (!snapshot) return;
         const { thinking, isThinking } = extractThinking(snapshot);
-        const streamingPatterns = extractPatterns(snapshot);
+        const streamingPatterns = extractPatterns(snapshot, requestedDurationMs);
         const streamingChoices = extractChoiceSlots(snapshot);
 
         setMessages((prev) =>
@@ -606,7 +717,7 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
         }
 
         const { thinking } = extractThinking(finalContent);
-        const patterns = extractPatterns(finalContent);
+        const patterns = extractPatterns(finalContent, requestedDurationMs);
         const actions = extractActions(finalContent, patterns);
         const choiceSlots = extractChoiceSlots(finalContent);
 
@@ -1225,19 +1336,19 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
-                <Mic className="h-3.5 w-3.5 text-primary animate-pulse" />
-                <span className="text-[11px] font-heading font-semibold text-primary">
-                  Listening continuously... tap Stop when finished
+                <Mic className="h-3.5 w-3.5 text-primary animate-pulse shrink-0" />
+                <span className="text-[11px] font-heading font-semibold text-primary truncate">
+                  Listening. Tap stop when finished.
                 </span>
               </div>
-              <p className="mt-1 text-[11px] text-muted-foreground line-clamp-2">
+              <p className="mt-1 text-[11px] text-muted-foreground truncate">
                 {input.trim() || "Speak naturally — recording stays active until you stop it."}
               </p>
             </div>
 
             <button
               onClick={stopVoiceInput}
-              className="rounded-lg border border-destructive/40 bg-destructive/10 px-2.5 py-1 text-[10px] font-heading font-semibold text-destructive transition-colors hover:bg-destructive/20 active:scale-95"
+              className="shrink-0 rounded-lg border border-destructive/40 bg-destructive/10 px-2.5 py-1 text-[10px] font-heading font-semibold text-destructive transition-colors hover:bg-destructive/20 active:scale-95"
             >
               <span className="inline-flex items-center gap-1">
                 <MicOff className="h-3 w-3" />
@@ -1247,13 +1358,12 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
           </div>
 
           <div className="mt-2.5 flex h-7 items-center gap-1 rounded-xl border border-border/50 bg-background/70 px-2 py-1">
-            {[40, 70, 95, 60, 35, 80, 100, 75, 45, 90, 65, 30, 85, 95, 55, 35].map((h, index) => (
+            {voiceLevels.map((level, index) => (
               <div
                 key={index}
-                className="flex-1 h-full rounded-full bg-primary/80 origin-center will-change-transform"
+                className="flex-1 h-full rounded-full bg-primary/80 origin-center transition-transform duration-75 will-change-transform"
                 style={{
-                  transform: `scaleY(${h / 100})`,
-                  animation: `voiceBarPulse 0.55s ease-in-out ${(index * 0.05).toFixed(2)}s infinite alternate`,
+                  transform: `scaleY(${level})`,
                 }}
               />
             ))}
@@ -1280,21 +1390,6 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
       {/* Input Tray */}
       <div className="border-t border-border/50 p-3 glass flex-shrink-0">
         <div className="flex items-end gap-2">
-          {messages.length > 0 && !isLoading && (
-            <button
-              type="button"
-              onClick={() => {
-                stopVibration();
-                stopRepeat();
-                setMessages([]);
-                saveStoredMessages([]);
-              }}
-              title="Clear chat"
-              className="h-10 w-10 rounded-xl border border-border bg-card text-muted-foreground hover:text-destructive hover:border-destructive/40 flex items-center justify-center flex-shrink-0 active:scale-90 transition-colors"
-            >
-              <Trash2 className="w-4 h-4" />
-            </button>
-          )}
           <div className="flex-1 flex items-end rounded-xl border border-border bg-card overflow-hidden focus-within:border-primary/50 transition-colors">
             <textarea
               ref={textareaRef}
