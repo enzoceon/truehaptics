@@ -1,9 +1,10 @@
 /**
  * TrueHaptics Real Neural AI Engine
  *
- * Executes 100% real, on-device neural transformer inference directly inside the user's browser:
- *  - WebGPU path: @mlc-ai/web-llm with Qwen3-0.6B quantized model
- *  - Universal WASM path (non-WebGPU browsers): @huggingface/transformers with SmolLM2-135M-Instruct-ONNX (q4)
+ * Executes 100% real, on-device neural transformer inference inside background Web Workers
+ * so the UI thread stays smooth, lag-free, and responsive on mobile & desktop:
+ *  - WebGPU Worker: @mlc-ai/web-llm (CreateWebWorkerMLCEngine) with Qwen3-0.6B quantized model
+ *  - Universal WASM Worker: @huggingface/transformers with SmolLM2-135M-Instruct-ONNX (q4)
  *
  * Zero cloud APIs, zero API keys, zero hardcoded/copy-paste responses.
  */
@@ -12,6 +13,7 @@ export {
   type PatternResult,
   type ActionCommand,
   type ChoiceSlot,
+  extractThinking,
   extractPatterns,
   extractActions,
   extractChoiceSlots,
@@ -48,32 +50,38 @@ export interface EngineProgress {
   error?: string;
 }
 
-const SYSTEM_PROMPT = `You are the TrueHaptics AI Assistant running locally on the user's device.
+const SYSTEM_PROMPT = `You are TrueHaptics AI, an expert tactile engineer, sound-to-vibration choreographer, and software developer running locally on the user's device.
 
-Guidelines:
-1. For greetings, casual chat, or questions (e.g. "hi", "can you make haptics?", "what is ERM vs LRA?"), reply naturally, accurately, and concisely in plain conversation. Do NOT invent or emit a vibration pattern unless the user asks to create, generate, modify, or play one.
-2. When the user asks you to create, design, generate, or modify a haptic vibration pattern (or asks for integration code):
-   - Briefly explain the tactile feel and timing design.
-   - Include a valid JSON block containing positive integer durations in milliseconds [vibrate, pause, vibrate, ...]:
+You are capable of handling any topic naturally: casual chat, engineering questions, music/song-to-haptic choreography, mechanical/vehicle physics, gaming/combat SFX, nature/weather dynamics, biometric rhythms, UI micro-interactions, and production code (React/TypeScript, Flutter/Dart, Swift/CoreHaptics, Kotlin/Android).
+
+Strict Guidelines:
+1. Conversation & Questions:
+   - If the user greets you or asks a question (without asking to build or modify a vibration), respond naturally, thoughtfully, and directly in conversation. Do NOT generate unsolicited haptic JSON blocks.
+2. Designing Haptic Patterns:
+   - First explain the physical, rhythmic, or musical feel you are designing.
+   - Calibrate the length and complexity to match the request:
+     * Simple UI clicks/taps/alerts: concise 1 to 5 millisecond values (e.g. [15] or [18, 60, 22]).
+     * Songs, melodies, music tracks (e.g. Billie Eilish, Phonk, EDM), cinematic scenes, storms, vehicles, or multi-stage experiences: compose a FULL, expressive multi-phrase sequence with 16 to 48+ millisecond intervals spanning 3 to 10+ seconds (alternating vibrate_ms, pause_ms, vibrate_ms, pause_ms...) capturing intro swells, tempo/BPM beats, pauses, dynamic drops, and crescendos. Never emit just 3 numbers for a song or expressive scene!
+   - Emit the pattern inside a \`\`\`json code block:
 \`\`\`json
 {
-  "name": "Short Pattern Name",
-  "description": "One-sentence tactile description",
-  "pattern": [30, 50, 40]
+  "name": "Descriptive Name",
+  "description": "What this sensation feels like physically or musically",
+  "pattern": [40, 120, 65, 110, 90, 80, ...]
 }
 \`\`\`
-   - Include an action block to play it:
+   - Emit an \`\`\`action block to trigger playback:
 \`\`\`action
-{"type":"play","pattern":[30, 50, 40]}
+{"type":"play","pattern":[40, 120, 65, 110, 90, 80, ...]}
 \`\`\`
-   - Optionally include 2-4 follow-up refinement suggestions in a slots block (using only plain labels, no emojis, never mention playground):
+   - Optionally emit 2 to 4 relevant follow-up refinement suggestions in a \`\`\`slots block (plain labels, zero emojis, never mention playground):
 \`\`\`slots
 [
-  {"label": "Faster", "actionPrompt": "Make the previous pattern faster", "icon": "zap"},
-  {"label": "Heavier", "actionPrompt": "Make the previous pattern stronger and longer", "icon": "flame"}
+  {"label": "Extend Longer", "actionPrompt": "Extend the sequence with a second verse and deeper bass drops", "icon": "sparkles"},
+  {"label": "Stronger Punch", "actionPrompt": "Increase pulse durations for heavier impact", "icon": "flame"}
 ]
 \`\`\`
-3. Keep all pattern durations as positive integers between 5 and 2000 ms. Never use emojis.`;
+3. All pattern numbers MUST be positive integers between 5 and 2500 ms. Never use emojis anywhere.`;
 
 /**
  * Detects browser WebGPU support and shader-f16 capability.
@@ -135,60 +143,68 @@ export async function isLocalModelCached(modelId: string = PRIMARY_MODEL_ID): Pr
 let activeWebGPUEngine: any = null;
 let webgpuInitPromise: Promise<any> | null = null;
 
-let activeWasmGenerator: any = null;
-let wasmInitPromise: Promise<any> | null = null;
+let activeWasmWorker: Worker | null = null;
+let wasmWorkerReadyPromise: Promise<Worker> | null = null;
+let wasmReqCounter = 0;
 
 export function getActiveEngine(): any {
-  return activeWebGPUEngine || activeWasmGenerator;
+  return activeWebGPUEngine || activeWasmWorker;
 }
 
-async function initializeWasmEngine(onProgress?: (progress: EngineProgress) => void): Promise<any> {
-  if (activeWasmGenerator) return activeWasmGenerator;
-  if (wasmInitPromise) return wasmInitPromise;
+function getOrCreateWasmWorker(onProgress?: (progress: EngineProgress) => void): Promise<Worker> {
+  if (activeWasmWorker && wasmWorkerReadyPromise) {
+    return wasmWorkerReadyPromise;
+  }
 
-  wasmInitPromise = (async () => {
-    try {
-      const { pipeline, env } = await import("@huggingface/transformers");
-      if (typeof window !== "undefined") {
-        env.allowLocalModels = false;
-        env.useBrowserCache = true;
+  if (typeof Worker === "undefined") {
+    return Promise.reject(new Error("Web Workers are not supported in this environment."));
+  }
+
+  const worker = new Worker(new URL("./wasmWorker.ts", import.meta.url), { type: "module" });
+  activeWasmWorker = worker;
+
+  wasmWorkerReadyPromise = new Promise<Worker>((resolve, reject) => {
+    const initId = `init-${++wasmReqCounter}`;
+
+    const handleMsg = (event: MessageEvent) => {
+      const data = event.data;
+      if (!data) return;
+
+      if (data.type === "progress" && typeof data.progress === "number") {
+        const pct = Math.round(data.progress);
+        onProgress?.({
+          status: "downloading",
+          progress: data.progress / 100,
+          percentage: pct,
+          text: `Preparing neural weights (${pct}%)...`,
+        });
+      } else if (data.type === "ready" && data.requestId === initId) {
+        worker.removeEventListener("message", handleMsg);
+        onProgress?.({
+          status: "ready",
+          progress: 1,
+          percentage: 100,
+          text: "AI ready",
+        });
+        resolve(worker);
+      } else if (data.type === "error" && data.requestId === initId) {
+        worker.removeEventListener("message", handleMsg);
+        activeWasmWorker = null;
+        wasmWorkerReadyPromise = null;
+        reject(new Error(data.error || "Failed to initialize local neural worker."));
       }
+    };
 
-      const generator = await pipeline("text-generation", WASM_MODEL_ID, {
-        dtype: "q4",
-        progress_callback: (report: any) => {
-          if (report?.status === "progress" && typeof report.progress === "number") {
-            const pct = Math.round(report.progress);
-            onProgress?.({
-              status: "downloading",
-              progress: report.progress / 100,
-              percentage: pct,
-              text: `Loading local neural model (${pct}%)...`,
-            });
-          }
-        },
-      });
+    worker.addEventListener("message", handleMsg);
+    worker.postMessage({ type: "init", requestId: initId });
+  });
 
-      activeWasmGenerator = generator;
-      onProgress?.({
-        status: "ready",
-        progress: 1,
-        percentage: 100,
-        text: "AI ready",
-      });
-      return generator;
-    } catch (err) {
-      wasmInitPromise = null;
-      throw err;
-    }
-  })();
-
-  return wasmInitPromise;
+  return wasmWorkerReadyPromise;
 }
 
 /**
- * Initializes the local neural AI engine (WebGPU Qwen3-0.6B when available,
- * otherwise universal WASM SmolLM2-135M-Instruct-ONNX).
+ * Initializes the local neural AI engine inside a background Web Worker.
+ * Runs WebGPU Qwen3-0.6B when supported, otherwise WASM SmolLM2-135M-Instruct-ONNX.
  */
 export async function initializeLocalEngine(
   onProgress?: (progress: EngineProgress) => void
@@ -199,7 +215,7 @@ export async function initializeLocalEngine(
     status: "checking_webgpu",
     progress: 0.05,
     percentage: 5,
-    text: "Initializing local AI runtime...",
+    text: "Initializing local neural engine...",
   });
 
   const compat = await checkWebGPUSupport();
@@ -209,26 +225,35 @@ export async function initializeLocalEngine(
 
     webgpuInitPromise = (async () => {
       try {
-        const { CreateMLCEngine } = await import("@mlc-ai/web-llm");
+        const { CreateWebWorkerMLCEngine, CreateMLCEngine } = await import("@mlc-ai/web-llm");
 
-        activeWebGPUEngine = await CreateMLCEngine(compat.selectedModel, {
-          initProgressCallback: (report) => {
-            const text = report.text || "Loading neural model...";
-            let status: EngineStatus = "downloading";
-            if (text.includes("Loading model") || text.includes("params") || text.includes("VRAM")) {
-              status = "loading_vram";
-            } else if (text.includes("Finish")) {
-              status = "ready";
-            }
+        const progressCb = (report: any) => {
+          const text = report.text || "Loading neural model...";
+          let status: EngineStatus = "downloading";
+          if (text.includes("Loading model") || text.includes("params") || text.includes("VRAM")) {
+            status = "loading_vram";
+          } else if (text.includes("Finish")) {
+            status = "ready";
+          }
 
-            onProgress?.({
-              status,
-              progress: report.progress,
-              percentage: Math.round(report.progress * 100),
-              text,
-            });
-          },
-        });
+          onProgress?.({
+            status,
+            progress: report.progress,
+            percentage: Math.round(report.progress * 100),
+            text,
+          });
+        };
+
+        if (typeof Worker !== "undefined") {
+          const worker = new Worker(new URL("./aiWorker.ts", import.meta.url), { type: "module" });
+          activeWebGPUEngine = await CreateWebWorkerMLCEngine(worker, compat.selectedModel, {
+            initProgressCallback: progressCb,
+          });
+        } else {
+          activeWebGPUEngine = await CreateMLCEngine(compat.selectedModel, {
+            initProgressCallback: progressCb,
+          });
+        }
 
         onProgress?.({
           status: "ready",
@@ -240,19 +265,19 @@ export async function initializeLocalEngine(
         return activeWebGPUEngine;
       } catch (err) {
         webgpuInitPromise = null;
-        console.warn("WebGPU model init failed, switching to local WASM neural model:", err);
-        return initializeWasmEngine(onProgress);
+        console.warn("WebGPU Worker init failed, switching to local WASM neural worker:", err);
+        return getOrCreateWasmWorker(onProgress);
       }
     })();
 
     return webgpuInitPromise;
   }
 
-  return initializeWasmEngine(onProgress);
+  return getOrCreateWasmWorker(onProgress);
 }
 
 /**
- * Streams chat responses directly from the on-device neural transformer.
+ * Streams chat responses directly from the background Web Worker neural transformer.
  */
 export async function streamLocalChat(
   conversation: { role: string; content: string }[],
@@ -271,16 +296,13 @@ export async function streamLocalChat(
     ...conversation.slice(-10),
   ];
 
-  // Path 1: WebLLM WebGPU Qwen3-0.6B
+  // Path 1: WebLLM WebGPU Worker (Qwen3-0.6B with live <think> reasoning)
   if (engine && typeof engine === "object" && engine.chat?.completions) {
     const chunks = await engine.chat.completions.create({
       messages,
       stream: true,
-      temperature: 0.7,
-      max_tokens: 512,
-      extra_body: {
-        enable_thinking: false,
-      },
+      temperature: 0.72,
+      max_tokens: 1536,
     });
 
     let accumulated = "";
@@ -298,51 +320,45 @@ export async function streamLocalChat(
     return accumulated.trim();
   }
 
-  // Path 2: Transformers.js WASM Neural Model (SmolLM2-135M-Instruct-ONNX)
-  if (typeof engine === "function" && engine.tokenizer) {
-    const { TextStreamer, InterruptableStoppingCriteria, StoppingCriteriaList } = await import(
-      "@huggingface/transformers"
-    );
+  // Path 2: Universal WASM Worker (SmolLM2-135M-Instruct-ONNX)
+  if (engine && typeof (engine as Worker).postMessage === "function") {
+    const worker = engine as Worker;
+    const requestId = `gen-${++wasmReqCounter}`;
 
-    const stoppingCriteria = new InterruptableStoppingCriteria();
-    const criteriaList = new StoppingCriteriaList();
-    criteriaList.push(stoppingCriteria);
+    return new Promise<string>((resolve, reject) => {
+      let accumulated = "";
 
-    const onAbort = () => {
-      stoppingCriteria.interrupt();
-    };
-    options?.signal?.addEventListener("abort", onAbort, { once: true });
+      const onAbort = () => {
+        worker.postMessage({ type: "abort", requestId });
+        cleanup();
+        reject(new DOMException("Inference aborted by user", "AbortError"));
+      };
 
-    let accumulated = "";
-    const streamer = new TextStreamer(engine.tokenizer, {
-      skip_prompt: true,
-      skip_special_tokens: true,
-      callback_function: (delta: string) => {
-        if (options?.signal?.aborted) return;
-        accumulated += delta;
-        options?.onChunk?.(delta, accumulated);
-      },
+      const onMessage = (event: MessageEvent) => {
+        const data = event.data;
+        if (!data || data.requestId !== requestId) return;
+
+        if (data.type === "chunk" && typeof data.delta === "string") {
+          accumulated += data.delta;
+          options?.onChunk?.(data.delta, accumulated);
+        } else if (data.type === "done") {
+          cleanup();
+          resolve((data.text || accumulated).trim());
+        } else if (data.type === "error") {
+          cleanup();
+          reject(new Error(data.error || "Local neural inference error."));
+        }
+      };
+
+      const cleanup = () => {
+        worker.removeEventListener("message", onMessage);
+        options?.signal?.removeEventListener("abort", onAbort);
+      };
+
+      options?.signal?.addEventListener("abort", onAbort, { once: true });
+      worker.addEventListener("message", onMessage);
+      worker.postMessage({ type: "generate", requestId, messages, maxTokens: 640 });
     });
-
-    try {
-      await engine(messages, {
-        max_new_tokens: 384,
-        do_sample: true,
-        temperature: 0.7,
-        top_p: 0.9,
-        repetition_penalty: 1.15,
-        streamer,
-        stopping_criteria: criteriaList,
-      });
-    } finally {
-      options?.signal?.removeEventListener("abort", onAbort);
-    }
-
-    if (options?.signal?.aborted) {
-      throw new DOMException("Inference aborted by user", "AbortError");
-    }
-
-    return accumulated.trim();
   }
 
   throw new Error("Local neural AI engine could not be initialized on this device.");

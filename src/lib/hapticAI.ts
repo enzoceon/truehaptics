@@ -2,7 +2,7 @@
  * TrueHaptics Output Parser & Validator
  *
  * Extracts, validates, and sanitizes structured haptic patterns, action commands,
- * and interactive follow-up slots emitted by the local neural model.
+ * live model reasoning (<think> blocks), and interactive follow-up slots.
  */
 
 export interface PatternResult {
@@ -34,16 +34,42 @@ export function sanitizePattern(pattern: number[]): number[] {
 }
 
 /**
+ * Extracts live <think>...</think> reasoning emitted by thinking models such as Qwen3.
+ */
+export function extractThinking(text: string = ""): {
+  thinking: string;
+  isThinking: boolean;
+} {
+  if (!text || typeof text !== "string") {
+    return { thinking: "", isThinking: false };
+  }
+  const openMatch = /<think>/i.exec(text);
+  if (!openMatch) {
+    return { thinking: "", isThinking: false };
+  }
+  const afterOpen = text.slice(openMatch.index + openMatch[0].length);
+  const closeMatch = /<\/think>/i.exec(afterOpen);
+  if (!closeMatch) {
+    return { thinking: afterOpen.trimStart(), isThinking: true };
+  }
+  return {
+    thinking: afterOpen.slice(0, closeMatch.index).trim(),
+    isThinking: false,
+  };
+}
+
+/**
  * Multi-tier extraction of pattern objects from model output.
  */
 export function extractPatterns(text: string): PatternResult[] {
   if (!text || typeof text !== "string") return [];
+  const cleanedText = text.replace(/<think>[\s\S]*?(?:<\/think>|$)/gi, "");
   const patterns: PatternResult[] = [];
 
   // Tier 1: ```json { "name": ..., "pattern": [...] } ``` blocks
   const jsonBlockRegex = /```(?:json)?\s*\n?\s*(\{[\s\S]*?\})\s*\n?\s*```/g;
   let match: RegExpExecArray | null;
-  while ((match = jsonBlockRegex.exec(text)) !== null) {
+  while ((match = jsonBlockRegex.exec(cleanedText)) !== null) {
     try {
       const parsed = JSON.parse(match[1]);
       if (parsed.pattern && Array.isArray(parsed.pattern)) {
@@ -64,7 +90,7 @@ export function extractPatterns(text: string): PatternResult[] {
   // Tier 2: Raw JSON object without code fences
   const rawJsonRegex =
     /\{\s*"name"\s*:\s*"([^"]+)"\s*,\s*"description"\s*:\s*"([^"]+)"\s*,\s*"pattern"\s*:\s*\[([\d\s,]+)\]\s*\}/g;
-  while ((match = rawJsonRegex.exec(text)) !== null) {
+  while ((match = rawJsonRegex.exec(cleanedText)) !== null) {
     try {
       const name = match[1];
       const desc = match[2];
@@ -86,8 +112,8 @@ export function extractPatterns(text: string): PatternResult[] {
   if (patterns.length > 0) return patterns;
 
   // Tier 3: Isolated pattern array [num, num, num]
-  const arrayRegex = /\[\s*(\d{1,5}(?:\s*,\s*\d{1,5}){1,40})\s*\]/g;
-  while ((match = arrayRegex.exec(text)) !== null) {
+  const arrayRegex = /\[\s*(\d{1,5}(?:\s*,\s*\d{1,5}){1,80})\s*\]/g;
+  while ((match = arrayRegex.exec(cleanedText)) !== null) {
     const numbers = match[1]
       .split(",")
       .map((s) => parseInt(s.trim(), 10))
@@ -111,10 +137,11 @@ export function extractPatterns(text: string): PatternResult[] {
  */
 export function extractChoiceSlots(text: string): ChoiceSlot[] {
   if (!text || typeof text !== "string") return [];
+  const cleanedText = text.replace(/<think>[\s\S]*?(?:<\/think>|$)/gi, "");
   const slots: ChoiceSlot[] = [];
   const slotBlockRegex = /```(?:slots|choices)?\s*\n?\s*(\[[\s\S]*?\])\s*\n?\s*```/g;
   let match: RegExpExecArray | null;
-  while ((match = slotBlockRegex.exec(text)) !== null) {
+  while ((match = slotBlockRegex.exec(cleanedText)) !== null) {
     try {
       const parsed = JSON.parse(match[1]);
       if (Array.isArray(parsed)) {
@@ -138,11 +165,12 @@ export function extractChoiceSlots(text: string): ChoiceSlot[] {
  */
 export function extractActions(text: string, patternsFallback?: PatternResult[]): ActionCommand[] {
   if (!text || typeof text !== "string") return [];
+  const cleanedText = text.replace(/<think>[\s\S]*?(?:<\/think>|$)/gi, "");
   const actions: ActionCommand[] = [];
 
   const actionRegex = /```action\s*\n?\s*(\{[\s\S]*?\})\s*\n?\s*```/g;
   let match: RegExpExecArray | null;
-  while ((match = actionRegex.exec(text)) !== null) {
+  while ((match = actionRegex.exec(cleanedText)) !== null) {
     try {
       const parsed = JSON.parse(match[1]);
       if (parsed.type && parsed.type !== "playground") {

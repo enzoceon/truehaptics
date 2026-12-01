@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import {
+  extractThinking,
   extractPatterns,
   extractActions,
   extractChoiceSlots,
@@ -132,6 +133,23 @@ Enjoy!`;
       expect(slots[0].label).toBe("Faster Tempo");
       expect(slots[0].actionPrompt).toBe("make it 30% faster");
       expect(slots[1].label).toBe("Heavier Punch");
+    });
+  });
+
+  describe("extractThinking", () => {
+    it("streams open thinking blocks live and marks completion once closed", () => {
+      const streaming = extractThinking("<think>Analyzing Billie Eilish Lovely tempo");
+      expect(streaming.isThinking).toBe(true);
+      expect(streaming.thinking).toBe("Analyzing Billie Eilish Lovely tempo");
+
+      const done = extractThinking("<think>Analyzed tempo and bass</think>Here is your pattern:");
+      expect(done.isThinking).toBe(false);
+      expect(done.thinking).toBe("Analyzed tempo and bass");
+    });
+
+    it("ignores pattern arrays inside an active thinking block so cards wait for final answer", () => {
+      const raw = "<think>Maybe [10, 20, 30]?</think>Final response";
+      expect(extractPatterns(raw)).toEqual([]);
     });
   });
 
