@@ -49,20 +49,21 @@ export interface EngineProgress {
   error?: string;
 }
 
-const CHAT_SYSTEM_PROMPT = `You are TrueHaptics AI, an on-device tactile engineer and coding assistant. Be concise, direct, and helpful. Never use emojis.`;
+const CHAT_SYSTEM_PROMPT = `You are a tactile engineering and software assistant running locally inside the user's browser. Talk naturally like a real human engineer: vary your greetings, stay concise and helpful, never echo stock phrases like "How can I assist you today?", and never use emojis.`;
 
 const HAPTIC_JSON_SCHEMA = JSON.stringify({
   type: "object",
   properties: {
-    message: { type: "string" },
     name: { type: "string" },
     description: { type: "string" },
     pattern: {
       type: "array",
       items: { type: "integer" },
     },
+    message: { type: "string" },
     slots: {
       type: "array",
+      minItems: 2,
       items: {
         type: "object",
         properties: {
@@ -73,18 +74,20 @@ const HAPTIC_JSON_SCHEMA = JSON.stringify({
       },
     },
   },
-  required: ["message", "name", "description", "pattern", "slots"],
+  required: ["name", "description", "pattern", "message", "slots"],
 });
 
-const HAPTIC_JSON_SYSTEM_PROMPT = `You are a tactile haptic pattern designer.
-Respond ONLY with a single valid JSON object (no markdown fences, no emojis):
-- "message": 1-2 short sentences describing the physical or musical tactile feel you designed.
-- "name": concise 2-4 word title describing the effect itself (never use "TrueHaptics AI" as the pattern name).
+const HAPTIC_JSON_SYSTEM_PROMPT = `You are a haptic choreography engineer designing vibration sequences for smartphone LRA/ERM motors.
+Output ONLY a single valid JSON object (no markdown fences, no emojis) with keys in this order:
+- "name": concise 2-4 word title for the effect itself (e.g. "V8 Crank Ignition" or "Lovely String Swell", never "TrueHaptics AI").
 - "description": concise one-line tactile summary.
-- "pattern": array of positive integers in milliseconds [vibrate_ms, pause_ms, vibrate_ms, pause_ms, ...]:
-  * For simple UI clicks/taps/notifications: 1 to 6 numbers (10-80 ms each).
-  * For songs (like Billie Eilish Lovely), beats, engines, storms, or cinematic scenes: 14 to 24 expressive numbers (each pulse 35-320 ms, pauses 30-220 ms, totaling 1500-5000 ms) representing the rhythm, swells, pauses, and drops.
-- "slots": 2 short follow-up refinement options with "label" and "actionPrompt" (no emojis, never mention playground).`;
+- "pattern": array of positive integer millisecond durations [vibrate_ms, pause_ms, vibrate_ms, pause_ms, ...]:
+  * UI click / tap / double-tap: 1 to 5 short values (15 to 70 ms).
+  * Engines / mechanical / explosions / thunder: 10 to 18 values with heavy bursts (70 to 300 ms) and pauses (25 to 120 ms), totaling 1000 to 3500 ms.
+  * Songs / music (e.g. Billie Eilish Lovely, Phonk, beats): 14 to 24 values with expressive swells (90 to 340 ms) and musical rests (70 to 280 ms), totaling 2000 to 5000 ms.
+  * CRITICAL: Never output tiny sequential numbers like [10, 5, 3, 2, 4, 6, 7, 8, 9, 10] or version tags like V1/V2.
+- "message": 1-2 natural sentences explaining the physical timing and feel of the pattern you created (never write "V1" or "V2").
+- "slots": 2 short follow-up refinement options with "label" and "actionPrompt" (plain words, no emojis, never mention playground).`;
 
 function shouldUseHapticJsonMode(conversation: { role: string; content: string }[]): boolean {
   const lastUser = [...conversation].reverse().find((m) => m.role === "user")?.content?.trim() || "";
@@ -393,11 +396,13 @@ export async function streamLocalChat(
     const requestParams: any = {
       messages,
       stream: true,
-      temperature: useJsonMode ? 0.6 : 0.7,
-      top_p: 0.9,
-      frequency_penalty: 0.3,
-      max_tokens: useJsonMode ? 360 : 380,
+      temperature: useJsonMode ? 0.72 : 0.85,
+      top_p: 0.92,
+      max_tokens: useJsonMode ? 400 : 380,
     };
+    if (!useJsonMode) {
+      requestParams.frequency_penalty = 0.25;
+    }
 
     if (useJsonMode) {
       requestParams.response_format = {

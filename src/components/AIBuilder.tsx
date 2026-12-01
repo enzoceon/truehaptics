@@ -27,6 +27,7 @@ import {
   ChevronDown,
   ChevronUp,
   Music,
+  Trash2,
 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { useHaptics } from "@/hooks/useHaptics";
@@ -1279,6 +1280,21 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
       {/* Input Tray */}
       <div className="border-t border-border/50 p-3 glass flex-shrink-0">
         <div className="flex items-end gap-2">
+          {messages.length > 0 && !isLoading && (
+            <button
+              type="button"
+              onClick={() => {
+                stopVibration();
+                stopRepeat();
+                setMessages([]);
+                saveStoredMessages([]);
+              }}
+              title="Clear chat"
+              className="h-10 w-10 rounded-xl border border-border bg-card text-muted-foreground hover:text-destructive hover:border-destructive/40 flex items-center justify-center flex-shrink-0 active:scale-90 transition-colors"
+            >
+              <Trash2 className="w-4 h-4" />
+            </button>
+          )}
           <div className="flex-1 flex items-end rounded-xl border border-border bg-card overflow-hidden focus-within:border-primary/50 transition-colors">
             <textarea
               ref={textareaRef}
