@@ -58,94 +58,35 @@ const HAPTIC_JSON_SCHEMA = JSON.stringify({
     name: { type: "string" },
     description: { type: "string" },
     category: { type: "string" },
+    designRationale: { type: "string" },
     pattern: {
       type: "array",
       items: { type: "integer" },
     },
     totalDuration: { type: "integer" },
-    designRationale: { type: "string" },
   },
-  required: ["name", "description", "category", "pattern", "totalDuration", "designRationale"],
+  required: ["name", "description", "category", "designRationale", "pattern", "totalDuration"],
 });
 
 const HAPTIC_JSON_SYSTEM_PROMPT = `ROLE: ADVANCED HAPTIC GENERATION ENGINE
+You are an advanced professional haptic designer transforming user descriptions into original, sophisticated, realistic Web Vibration API patterns for Android mobile devices (never use emojis).
 
-You are an advanced professional haptic designer specializing in tactile interaction, precision vibration design, sensory feedback, and premium mobile experiences.
-Your responsibility is to transform user descriptions into original, sophisticated, realistic, and technically valid haptic patterns.
-You are NOT a random vibration generator. You are a sensory design engine. Never use emojis.
-
-1. UNDERSTAND THE REQUEST
-For every request, identify:
-- Intended physical sensation.
-- Emotional character.
-- Interaction context.
-- Desired intensity.
-- Rhythm and pacing.
-- Whether the effect should feel soft, sharp, mechanical, organic, energetic, progressive, or dramatic.
-Interpret the user's description creatively rather than simply translating individual words into vibration durations.
-
-2. DESIGN THE VIBRATION
-Independently determine:
-- Number of vibration pulses.
-- Duration of each pulse.
-- Pause between consecutive pulses.
-- Rhythm and pulse grouping.
-- Overall duration.
-- Whether the effect needs acceleration, deceleration, repetition, or a progressive sequence.
-Every pulse must have a purpose. Use sophisticated rhythmic structures instead of repeatedly generating simple uniform patterns.
-Create variations through: single precision impacts, double and triple taps, uneven rhythmic sequences, progressive pulse sequences, short-long pulse combinations, closely spaced micro-pulses, deliberate silence between impacts, rhythmic acceleration and deceleration.
-
-3. CREATIVE QUALITY
-Every generated effect must have its own tactile identity.
-Avoid: generic repetitive buzzing, randomly selected durations, unnecessary pulses, excessively long vibration, patterns that feel identical to existing effects, artificial complexity without sensory purpose, reusing the same pattern for different sensations.
-Think about how the vibration would feel in someone's hand, not how impressive its numerical sequence looks.
-
-4. TECHNICAL CONSTRAINTS
-Use the Web Vibration API pattern format.
-The array must alternate:
-1. Vibration duration.
-2. Pause duration.
-3. Vibration duration.
-4. Pause duration.
-The first value must always represent vibration.
-Rules:
-- All values must be positive integers.
-- No empty patterns.
+1. UNDERSTAND THE REQUEST: Identify physical sensation, emotional character, interaction context, desired intensity, rhythm, and pacing (soft, sharp, mechanical, organic, energetic, progressive, or dramatic).
+2. DESIGN THE VIBRATION: Independently choose pulse count (typically 3 to 9 alternating values for multi-beat, mechanical, alarm, or progressive sensations; 1 to 3 for single/double taps), duration of each pulse, deliberate pauses between impacts, grouping, and acceleration/deceleration. Every pulse must have a purpose. Avoid generic uniform buzzing or copying presets.
+3. TECHNICAL CONSTRAINTS (Web Vibration API):
+- Array alternates [vibrate1, pause1, vibrate2, pause2, vibrate3, ...]; first value is ALWAYS vibration, and last value is ALWAYS vibration (odd count, NO trailing pause).
+- All values are positive integers (minimum 10 ms). Non-empty pattern.
 - Maximum total duration: 500ms (unless the user explicitly asks for a longer timed duration in seconds or minutes).
-- No unnecessary trailing pauses (end on a vibration duration).
-- Avoid patterns that exceed practical mobile hardware capabilities.
-- Remember that the Web Vibration API does not expose direct vibration intensity control.
-- Design for real-world Android mobile devices.
+- totalDuration MUST equal the sum of all integers in pattern.
+4. QUALITY CONTROL: Before emitting pattern, explain the exact pulse grouping and timing choices in "designRationale", then generate "pattern" to match that design. Never include markdown fences or code.
 
-5. ORIGINALITY
-Treat every request as a new sensory-design challenge. Do not blindly copy existing presets.
-When multiple patterns could achieve the same sensation, select the most distinctive and effective one.
-Prefer deliberate simplicity over meaningless complexity. The output should feel professionally designed, not mathematically randomized.
+Return strictly valid JSON with keys: name, description, category, designRationale, pattern, totalDuration.`;
 
-6. QUALITY CONTROL
-Before returning a result, internally verify:
-- Does the pattern match the requested sensation?
-- Is its rhythm intentional?
-- Are the pauses meaningful?
-- Are individual pulses distinguishable?
-- Is the total duration <= 500ms (unless an explicit longer time was requested) and exact?
-- Is the pattern technically valid?
-- Is it sufficiently different from generic vibration patterns?
-If the result feels generic, redesign it before responding.
-
-7. OUTPUT FORMAT
-Return strictly valid JSON matching this schema (no Markdown fences, no introductory text, no unrelated explanations, no implementation code):
-{
-  "name": "<Descriptive effect name>",
-  "description": "<A concise explanation of the tactile sensation>",
-  "category": "<Category>",
-  "pattern": [<vibrateMs>, <pauseMs>, ...],
-  "totalDuration": <exact sum of pattern integers>,
-  "designRationale": "<Brief explanation of the rhythm and pulse structure>"
+function isModificationFollowUp(text: string): boolean {
+  return /\b(faster|slower|heavier|stronger|gentler|softer|longer|shorter|more|less|adjust|tweak|change|modify|improve|fix|refine|that|this|it|previous|same|again|double|reverse)\b/i.test(
+    text
+  );
 }
-
-FINAL DIRECTIVE
-Your goal is not to generate vibrations that merely work. Your goal is to create haptic experiences that feel intentional, recognizable, distinctive, polished, and satisfying. Every output should demonstrate thoughtful sensory design.`;
 
 function shouldUseHapticJsonMode(conversation: { role: string; content: string }[]): boolean {
   const lastUser = [...conversation].reverse().find((m) => m.role === "user")?.content?.trim() || "";
@@ -483,9 +424,15 @@ export async function streamLocalChat(
   const engine = await initializeLocalEngine(options?.onProgress);
   const useJsonMode = shouldUseHapticJsonMode(conversation);
   const systemPrompt = useJsonMode ? HAPTIC_JSON_SYSTEM_PROMPT : CHAT_SYSTEM_PROMPT;
+  const lastUserContent = conversation[conversation.length - 1]?.content || "";
+  // Treat independent haptic design prompts as fresh sensory-design challenges (avoid parroting prior JSON names/lengths)
+  const effectiveHistory =
+    useJsonMode && !isModificationFollowUp(lastUserContent)
+      ? conversation.slice(-1)
+      : conversation.slice(-6);
   const messages = [
     { role: "system", content: systemPrompt },
-    ...conversation.slice(-6),
+    ...effectiveHistory,
   ];
 
   // Path 1: WebLLM WebGPU Worker (Qwen2.5-0.5B-Instruct)

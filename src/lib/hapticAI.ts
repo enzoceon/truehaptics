@@ -216,7 +216,7 @@ function tryParseJsonObject(raw: string): any | null {
  */
 export function enforceMaxDuration(pattern: number[], maxMs = 500): number[] {
   const clean = [...pattern];
-  if (clean.length > 2 && clean.length % 2 === 0) {
+  if (clean.length >= 2 && clean.length % 2 === 0) {
     clean.pop();
   }
   const sum = clean.reduce((a, b) => a + b, 0);
@@ -271,7 +271,7 @@ export function extractPatterns(text: string, requestedDurationMs?: number): Pat
           : fromArray;
 
       // Trim unnecessary trailing OFF pause so pattern ends on an active vibration pulse
-      if (basePattern.length > 2 && basePattern.length % 2 === 0) {
+      if (basePattern.length >= 2 && basePattern.length % 2 === 0) {
         basePattern.pop();
       }
 
