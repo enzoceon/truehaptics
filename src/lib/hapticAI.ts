@@ -24,6 +24,12 @@ export interface ChoiceSlot {
   icon?: string;
 }
 
+const EMOJI_STRIP_REGEX = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu;
+
+function stripEmojis(str: string): string {
+  return str.replace(EMOJI_STRIP_REGEX, "").trim();
+}
+
 /**
  * Normalizes pattern values into valid positive millisecond integers [1..10000].
  */
@@ -83,8 +89,8 @@ export function extractPatterns(text: string): PatternResult[] {
       const clean = sanitizePattern(parsed.pattern);
       if (clean.length > 0) {
         patterns.push({
-          name: parsed.name || "AI Pattern",
-          description: parsed.description || parsed.message || "Generated vibration sequence",
+          name: stripEmojis(String(parsed.name || "AI Pattern")) || "AI Pattern",
+          description: stripEmojis(String(parsed.description || parsed.message || "Generated vibration sequence")),
           pattern: clean,
         });
         return patterns;
@@ -170,8 +176,8 @@ export function extractChoiceSlots(text: string): ChoiceSlot[] {
       for (const item of parsed.slots) {
         if (item?.label && item?.actionPrompt) {
           slots.push({
-            label: item.label,
-            actionPrompt: item.actionPrompt,
+            label: stripEmojis(String(item.label)),
+            actionPrompt: stripEmojis(String(item.actionPrompt)),
             icon: item.icon,
           });
         }
@@ -249,21 +255,25 @@ export function removeTechnicalBlocks(text: string = ""): string {
   if (withoutThink.startsWith("{")) {
     const parsed = tryParseJsonObject(withoutThink);
     if (parsed && typeof parsed.message === "string") {
-      return parsed.message.trim();
+      return stripEmojis(parsed.message);
     }
     const streamingMsgMatch = /"message"\s*:\s*"((?:\\.|[^"\\])*)/.exec(withoutThink);
     if (streamingMsgMatch) {
-      return streamingMsgMatch[1]
-        .replace(/\\n/g, "\n")
-        .replace(/\\"/g, '"')
-        .replace(/\\\\/g, "\\");
+      return stripEmojis(
+        streamingMsgMatch[1]
+          .replace(/\\n/g, "\n")
+          .replace(/\\"/g, '"')
+          .replace(/\\\\/g, "\\")
+      );
     }
     return "";
   }
 
-  return withoutThink
-    .replace(/```action[\s\S]*?(?:```|$)/gi, "")
-    .replace(/```(?:slots|choices)[\s\S]*?(?:```|$)/gi, "")
-    .replace(/```(?:json)?\s*\{[\s\S]*?"pattern"[\s\S]*?\}(?:\s*```|$)/gi, "")
-    .trim();
+  return stripEmojis(
+    withoutThink
+      .replace(/```action[\s\S]*?(?:```|$)/gi, "")
+      .replace(/```(?:slots|choices)[\s\S]*?(?:```|$)/gi, "")
+      .replace(/```(?:json)?\s*\{[\s\S]*?"pattern"[\s\S]*?\}(?:\s*```|$)/gi, "")
+      .trim()
+  );
 }

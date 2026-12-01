@@ -63,7 +63,6 @@ const HAPTIC_JSON_SCHEMA = JSON.stringify({
     message: { type: "string" },
     slots: {
       type: "array",
-      minItems: 2,
       items: {
         type: "object",
         properties: {
@@ -393,55 +392,68 @@ export async function streamLocalChat(
 
   // Path 1: WebLLM WebGPU Worker (Qwen2.5-0.5B-Instruct)
   if (engine && typeof engine === "object" && engine.chat?.completions) {
-    const requestParams: any = {
-      messages,
-      stream: true,
-      temperature: useJsonMode ? 0.72 : 0.85,
-      top_p: 0.92,
-      max_tokens: useJsonMode ? 400 : 380,
-    };
-    if (!useJsonMode) {
-      requestParams.frequency_penalty = 0.25;
-    }
-
-    if (useJsonMode) {
-      requestParams.response_format = {
-        type: "json_object",
-        schema: HAPTIC_JSON_SCHEMA,
-      };
-    }
-
-    let chunks: AsyncIterable<any>;
     try {
-      chunks = await engine.chat.completions.create(requestParams);
-    } catch (err) {
+      const requestParams: any = {
+        messages,
+        stream: true,
+        temperature: useJsonMode ? 0.72 : 0.85,
+        top_p: 0.92,
+        max_tokens: useJsonMode ? 400 : 380,
+      };
+      if (!useJsonMode) {
+        requestParams.frequency_penalty = 0.25;
+      }
+
       if (useJsonMode) {
-        console.warn("JSON schema constraint failed, retrying unconstrained:", err);
-        delete requestParams.response_format;
+        requestParams.response_format = {
+          type: "json_object",
+          schema: HAPTIC_JSON_SCHEMA,
+        };
+      }
+
+      let chunks: AsyncIterable<any>;
+      try {
         chunks = await engine.chat.completions.create(requestParams);
-      } else {
-        throw err;
+      } catch (err) {
+        if (useJsonMode) {
+          console.warn("JSON schema constraint failed, retrying unconstrained:", err);
+          delete requestParams.response_format;
+          chunks = await engine.chat.completions.create(requestParams);
+        } else {
+          throw err;
+        }
       }
-    }
 
-    let accumulated = "";
-    for await (const chunk of chunks) {
-      if (options?.signal?.aborted) {
-        throw new DOMException("Inference aborted by user", "AbortError");
+      let accumulated = "";
+      for await (const chunk of chunks) {
+        if (options?.signal?.aborted) {
+          throw new DOMException("Inference aborted by user", "AbortError");
+        }
+        const delta = chunk.choices[0]?.delta?.content || "";
+        if (delta) {
+          accumulated += delta;
+          options?.onChunk?.(delta, accumulated);
+        }
       }
-      const delta = chunk.choices[0]?.delta?.content || "";
-      if (delta) {
-        accumulated += delta;
-        options?.onChunk?.(delta, accumulated);
-      }
-    }
 
-    return accumulated.trim();
+      return accumulated.trim();
+    } catch (err: any) {
+      if (err?.name === "AbortError") throw err;
+      console.warn("WebGPU inference error, recovering via local WASM neural worker:", err);
+      activeWebGPUEngine = null;
+      webgpuInitPromise = null;
+      // Fall through to Path 2 (WASM Worker) automatically
+    }
   }
 
+  const wasmWorker =
+    typeof (engine as any)?.postMessage === "function"
+      ? (engine as Worker)
+      : await getOrCreateWasmWorker();
+
   // Path 2: Universal WASM Worker (SmolLM2-135M-Instruct-ONNX)
-  if (engine && typeof (engine as Worker).postMessage === "function") {
-    const worker = engine as Worker;
+  if (wasmWorker && typeof wasmWorker.postMessage === "function") {
+    const worker = wasmWorker;
     const requestId = `gen-${++wasmReqCounter}`;
 
     return new Promise<string>((resolve, reject) => {
