@@ -4,143 +4,29 @@ import {
   extractActions,
   extractChoiceSlots,
   removeTechnicalBlocks,
-  streamLocalChat,
-} from "../lib/webllm";
-import {
-  generateHapticResponse,
   sanitizePattern,
-  setLastGeneratedPattern,
-} from "../lib/hapticAI";
+  PRIMARY_MODEL_ID,
+  FALLBACK_MODEL_ID,
+  WASM_MODEL_ID,
+  checkWebGPUSupport,
+} from "../lib/webllm";
 
-describe("TrueHaptics Intelligent AI Engine", () => {
+describe("TrueHaptics Neural AI Parser & Runtime", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
-    setLastGeneratedPattern(null);
   });
 
-  describe("Natural Language Haptic Generation", () => {
-    it("generates a car engine startup pattern", () => {
-      const res = generateHapticResponse("Create a car engine starting vibration");
-      expect(res.patternResult).toBeDefined();
-      expect(res.patternResult?.name).toBe("Engine Startup");
-      expect(res.patternResult?.pattern.length).toBeGreaterThan(4);
-      expect(res.actionCommand?.type).toBe("play");
-      expect(res.questionSlots?.length).toBeGreaterThan(0);
+  describe("Model Registry Configuration", () => {
+    it("configures official WebLLM Qwen3-0.6B and WASM SmolLM2 model identifiers", () => {
+      expect(PRIMARY_MODEL_ID).toBe("Qwen3-0.6B-q4f16_1-MLC");
+      expect(FALLBACK_MODEL_ID).toBe("Qwen3-0.6B-q4f32_1-MLC");
+      expect(WASM_MODEL_ID).toBe("onnx-community/SmolLM2-135M-Instruct-ONNX");
     });
 
-    it("generates an accelerating heartbeat pattern", () => {
-      const res = generateHapticResponse("Generate a heartbeat that gets faster");
-      expect(res.patternResult?.name).toBe("Accelerating Heartbeat");
-      expect(res.patternResult?.pattern).toEqual([
-        40, 120, 50, 400, 45, 90, 55, 300, 50, 70, 60, 200, 55, 50, 65,
-      ]);
-    });
-
-    it("generates production code snippets for React, Flutter, Swift, and Android", () => {
-      const res = generateHapticResponse("show me react code for this button click");
-      expect(res.rawText).toContain("useHapticFeedback");
-      expect(res.rawText).toContain("navigator.vibrate");
-      expect(res.questionSlots?.some((s) => s.label.includes("Flutter"))).toBe(true);
-    });
-
-    it("generates complete multi-pattern suites for UI or gaming packs", () => {
-      const res = generateHapticResponse("Create a complete mobile UI feedback pack");
-      expect(res.patterns).toBeDefined();
-      expect(res.patterns!.length).toBeGreaterThanOrEqual(3);
-      expect(res.rawText).toContain("Button Snap");
-    });
-
-    it("generates a car horn pattern", () => {
-      const res = generateHapticResponse("Make a realistic car horn vibration");
-      expect(res.patternResult?.name).toBe("Car Horn");
-      expect(res.patternResult?.pattern).toEqual([160, 60, 240]);
-    });
-
-    it("generates a phonk rhythm haptic", () => {
-      const res = generateHapticResponse("Create a rhythmic phonk-inspired haptic");
-      expect(res.patternResult?.name).toBe("Phonk 808 Drive");
-      expect(res.patternResult?.pattern).toEqual([90, 30, 40, 20, 80, 40, 30, 20, 110, 60, 70]);
-    });
-
-    it("generates an explosion haptic", () => {
-      const res = generateHapticResponse("Generate a powerful explosion vibration");
-      expect(res.patternResult?.name).toBe("Seismic Explosion");
-      expect(res.patternResult?.pattern[0]).toBeGreaterThanOrEqual(100);
-    });
-
-    it("generates a double tap notification", () => {
-      const res = generateHapticResponse("Make a double-tap notification");
-      expect(res.patternResult?.name).toBe("Double Tap");
-      expect(res.patternResult?.pattern).toEqual([18, 60, 22]);
-    });
-
-    it("calculates exact tempo intervals for BPM requests", () => {
-      const res = generateHapticResponse("Make a 120 bpm rhythm");
-      expect(res.patternResult?.name).toContain("120 BPM");
-      // 120 BPM = 500ms beat interval
-      const pattern = res.patternResult!.pattern;
-      expect(pattern[0] + pattern[1]).toBe(500);
-    });
-
-    it("handles stop commands cleanly", () => {
-      const res = generateHapticResponse("stop");
-      expect(res.actionCommand?.type).toBe("stop");
-      expect(res.patternResult).toBeUndefined();
-    });
-
-    it("answers capability questions conversationally without forcing a pattern or preset", () => {
-      const res = generateHapticResponse("can you actually make my haptics?");
-      expect(res.patternResult).toBeUndefined();
-      expect(res.actionCommand).toBeUndefined();
-      expect(res.rawText).toContain("Yes, I can design and synthesize custom haptic patterns");
-      expect(res.rawText).not.toContain("Can You Actually");
-    });
-
-    it("answers greetings naturally without dumping preset buttons or patterns", () => {
-      const res = generateHapticResponse("hi");
-      expect(res.patternResult).toBeUndefined();
-      expect(res.rawText).toContain("Hello! I am your TrueHaptics AI assistant");
-      expect(res.questionSlots).toBeUndefined();
-    });
-
-    it("answers technical questions directly without forcing a pattern", () => {
-      const res = generateHapticResponse("what is the difference between ERM and LRA?");
-      expect(res.patternResult).toBeUndefined();
-      expect(res.rawText).toContain("ERM vs. LRA");
-      expect(res.rawText).toContain("Eccentric Rotating Mass");
-      expect(res.rawText).toContain("Linear Resonant Actuator");
-    });
-  });
-
-  describe("Conversational Refinement & Modification", () => {
-    it("modifies previous pattern to be faster when requested", () => {
-      // Step 1: Initial pattern
-      generateHapticResponse("Make a double-tap notification");
-      // Step 2: Follow-up prompt
-      const modified = generateHapticResponse("make it faster");
-      expect(modified.patternResult?.name).toContain("Accelerated");
-      expect(modified.patternResult?.pattern[0]).toBeLessThanOrEqual(18);
-    });
-
-    it("modifies previous pattern to be heavier when requested", () => {
-      generateHapticResponse("Make a double-tap notification");
-      const modified = generateHapticResponse("make it heavier and stronger");
-      expect(modified.patternResult?.name).toContain("Heavy");
-      expect(modified.patternResult?.pattern[0]).toBeGreaterThan(18);
-    });
-
-    it("reverses pattern when asked", () => {
-      generateHapticResponse("Make a double-tap notification");
-      const modified = generateHapticResponse("reverse it");
-      expect(modified.patternResult?.name).toContain("Inverted");
-      expect(modified.patternResult?.pattern).toEqual([22, 60, 18]);
-    });
-
-    it("loops previous pattern when asked to repeat", () => {
-      generateHapticResponse("Make a double-tap notification");
-      const res = generateHapticResponse("repeat it");
-      expect(res.actionCommand?.type).toBe("repeat");
-      expect(res.actionCommand?.pattern).toEqual([18, 60, 22]);
+    it("detects non-WebGPU environments cleanly and selects WASM neural runtime", async () => {
+      const compat = await checkWebGPUSupport();
+      expect(compat.isSupported).toBe(false);
+      expect(compat.selectedModel).toBe(WASM_MODEL_ID);
     });
   });
 
@@ -163,6 +49,21 @@ Enjoy!`;
       expect(patterns).toHaveLength(1);
       expect(patterns[0].name).toBe("Engine Startup");
       expect(patterns[0].pattern).toEqual([60, 40, 70, 35, 120]);
+    });
+
+    it("extracts multiple patterns from a single response", () => {
+      const output = `\`\`\`json
+{"name": "Pulse A", "description": "First", "pattern": [20, 40, 20]}
+\`\`\`
+
+\`\`\`json
+{"name": "Pulse B", "description": "Second", "pattern": [50, 30, 80]}
+\`\`\``;
+
+      const patterns = extractPatterns(output);
+      expect(patterns).toHaveLength(2);
+      expect(patterns[0].name).toBe("Pulse A");
+      expect(patterns[1].name).toBe("Pulse B");
     });
 
     it("extracts raw JSON objects without code backticks", () => {
@@ -206,6 +107,15 @@ Enjoy!`;
       const actions = extractActions(output);
       expect(actions).toHaveLength(0);
     });
+
+    it("synthesizes play action fallback when a pattern exists without explicit action block", () => {
+      const actions = extractActions("plain text", [
+        { name: "Test", description: "Desc", pattern: [20, 40, 20] },
+      ]);
+      expect(actions).toHaveLength(1);
+      expect(actions[0].type).toBe("play");
+      expect(actions[0].pattern).toEqual([20, 40, 20]);
+    });
   });
 
   describe("extractChoiceSlots", () => {
@@ -226,7 +136,7 @@ Enjoy!`;
   });
 
   describe("removeTechnicalBlocks", () => {
-    it("strips json, action, and think blocks leaving pure conversational explanation", () => {
+    it("strips json, action, slots, and think blocks leaving pure conversational explanation", () => {
       const rawText = `<think>Internal reasoning about blast envelope.</think>I have generated an explosion!
 
 \`\`\`json
@@ -241,26 +151,19 @@ Enjoy!`;
 {"type":"play","pattern":[150, 50]}
 \`\`\`
 
+\`\`\`slots
+[{"label":"Faster","actionPrompt":"faster"}]
+\`\`\`
+
 Feel the shockwave!`;
 
       const cleaned = removeTechnicalBlocks(rawText);
       expect(cleaned).not.toContain("<think>");
       expect(cleaned).not.toContain("```json");
       expect(cleaned).not.toContain("```action");
+      expect(cleaned).not.toContain("```slots");
       expect(cleaned).toContain("I have generated an explosion!");
       expect(cleaned).toContain("Feel the shockwave!");
-    });
-  });
-
-  describe("Streaming Chat", () => {
-    it("streams generated text smoothly with onChunk callbacks", async () => {
-      const chunks: string[] = [];
-      const result = await streamLocalChat([{ role: "user", content: "Make a double-tap notification" }], {
-        onChunk: (delta) => chunks.push(delta),
-      });
-
-      expect(chunks.length).toBeGreaterThan(1);
-      expect(result).toContain("Double Tap");
     });
   });
 });

@@ -1,42 +1,27 @@
 /**
- * TrueHaptics WebLLM Neural Engine
+ * TrueHaptics Real Neural AI Engine
  *
- * Implements local browser-based WebGPU inference using @mlc-ai/web-llm
- * with Qwen3-0.6B quantized model.
+ * Executes 100% real, on-device neural transformer inference directly inside the user's browser:
+ *  - WebGPU path: @mlc-ai/web-llm with Qwen3-0.6B quantized model
+ *  - Universal WASM path (non-WebGPU browsers): @huggingface/transformers with SmolLM2-135M-Instruct-ONNX (q4)
  *
- * 100% on-device, zero cloud, zero API keys, with graceful fallback
- * for environments without WebGPU (e.g. testing or unsupported mobile browsers).
+ * Zero cloud APIs, zero API keys, zero hardcoded/copy-paste responses.
  */
-
-import {
-  type PatternResult,
-  type ActionCommand,
-  type ChoiceSlot,
-  type HapticGenerationResult,
-  extractPatterns,
-  extractActions,
-  extractChoiceSlots,
-  removeTechnicalBlocks,
-  generateHapticResponse,
-  sanitizePattern,
-  streamLocalChat as fallbackStreamLocalChat,
-} from "./hapticAI";
 
 export {
   type PatternResult,
   type ActionCommand,
   type ChoiceSlot,
-  type HapticGenerationResult,
   extractPatterns,
   extractActions,
   extractChoiceSlots,
   removeTechnicalBlocks,
-  generateHapticResponse,
   sanitizePattern,
-};
+} from "./hapticAI";
 
 export const PRIMARY_MODEL_ID = "Qwen3-0.6B-q4f16_1-MLC";
 export const FALLBACK_MODEL_ID = "Qwen3-0.6B-q4f32_1-MLC";
+export const WASM_MODEL_ID = "onnx-community/SmolLM2-135M-Instruct-ONNX";
 
 export interface WebGPUCompatibility {
   isSupported: boolean;
@@ -63,6 +48,33 @@ export interface EngineProgress {
   error?: string;
 }
 
+const SYSTEM_PROMPT = `You are the TrueHaptics AI Assistant running locally on the user's device.
+
+Guidelines:
+1. For greetings, casual chat, or questions (e.g. "hi", "can you make haptics?", "what is ERM vs LRA?"), reply naturally, accurately, and concisely in plain conversation. Do NOT invent or emit a vibration pattern unless the user asks to create, generate, modify, or play one.
+2. When the user asks you to create, design, generate, or modify a haptic vibration pattern (or asks for integration code):
+   - Briefly explain the tactile feel and timing design.
+   - Include a valid JSON block containing positive integer durations in milliseconds [vibrate, pause, vibrate, ...]:
+\`\`\`json
+{
+  "name": "Short Pattern Name",
+  "description": "One-sentence tactile description",
+  "pattern": [30, 50, 40]
+}
+\`\`\`
+   - Include an action block to play it:
+\`\`\`action
+{"type":"play","pattern":[30, 50, 40]}
+\`\`\`
+   - Optionally include 2-4 follow-up refinement suggestions in a slots block (using only plain labels, no emojis, never mention playground):
+\`\`\`slots
+[
+  {"label": "Faster", "actionPrompt": "Make the previous pattern faster", "icon": "zap"},
+  {"label": "Heavier", "actionPrompt": "Make the previous pattern stronger and longer", "icon": "flame"}
+]
+\`\`\`
+3. Keep all pattern durations as positive integers between 5 and 2000 ms. Never use emojis.`;
+
 /**
  * Detects browser WebGPU support and shader-f16 capability.
  */
@@ -71,8 +83,8 @@ export async function checkWebGPUSupport(): Promise<WebGPUCompatibility> {
     return {
       isSupported: false,
       hasF16: false,
-      selectedModel: FALLBACK_MODEL_ID,
-      reason: "WebGPU is not supported on this browser or platform.",
+      selectedModel: WASM_MODEL_ID,
+      reason: "WebGPU is not supported on this browser; using local WASM neural runtime.",
     };
   }
 
@@ -82,8 +94,8 @@ export async function checkWebGPUSupport(): Promise<WebGPUCompatibility> {
       return {
         isSupported: false,
         hasF16: false,
-        selectedModel: FALLBACK_MODEL_ID,
-        reason: "No compatible WebGPU hardware adapter detected.",
+        selectedModel: WASM_MODEL_ID,
+        reason: "No WebGPU adapter detected; using local WASM neural runtime.",
       };
     }
 
@@ -102,14 +114,14 @@ export async function checkWebGPUSupport(): Promise<WebGPUCompatibility> {
     return {
       isSupported: false,
       hasF16: false,
-      selectedModel: FALLBACK_MODEL_ID,
+      selectedModel: WASM_MODEL_ID,
       reason: err?.message || "Failed to query WebGPU adapter.",
     };
   }
 }
 
 /**
- * Checks if the model weights are already cached in browser CacheStorage.
+ * Checks if the WebLLM model weights are already cached in browser storage.
  */
 export async function isLocalModelCached(modelId: string = PRIMARY_MODEL_ID): Promise<boolean> {
   try {
@@ -120,91 +132,127 @@ export async function isLocalModelCached(modelId: string = PRIMARY_MODEL_ID): Pr
   }
 }
 
-let activeEngineInstance: any = null;
-let initPromise: Promise<any> | null = null;
+let activeWebGPUEngine: any = null;
+let webgpuInitPromise: Promise<any> | null = null;
+
+let activeWasmGenerator: any = null;
+let wasmInitPromise: Promise<any> | null = null;
 
 export function getActiveEngine(): any {
-  return activeEngineInstance;
+  return activeWebGPUEngine || activeWasmGenerator;
+}
+
+async function initializeWasmEngine(onProgress?: (progress: EngineProgress) => void): Promise<any> {
+  if (activeWasmGenerator) return activeWasmGenerator;
+  if (wasmInitPromise) return wasmInitPromise;
+
+  wasmInitPromise = (async () => {
+    try {
+      const { pipeline, env } = await import("@huggingface/transformers");
+      if (typeof window !== "undefined") {
+        env.allowLocalModels = false;
+        env.useBrowserCache = true;
+      }
+
+      const generator = await pipeline("text-generation", WASM_MODEL_ID, {
+        dtype: "q4",
+        progress_callback: (report: any) => {
+          if (report?.status === "progress" && typeof report.progress === "number") {
+            const pct = Math.round(report.progress);
+            onProgress?.({
+              status: "downloading",
+              progress: report.progress / 100,
+              percentage: pct,
+              text: `Loading local neural model (${pct}%)...`,
+            });
+          }
+        },
+      });
+
+      activeWasmGenerator = generator;
+      onProgress?.({
+        status: "ready",
+        progress: 1,
+        percentage: 100,
+        text: "AI ready",
+      });
+      return generator;
+    } catch (err) {
+      wasmInitPromise = null;
+      throw err;
+    }
+  })();
+
+  return wasmInitPromise;
 }
 
 /**
- * Initializes the WebLLM MLC Engine with Qwen3-0.6B on browser WebGPU.
+ * Initializes the local neural AI engine (WebGPU Qwen3-0.6B when available,
+ * otherwise universal WASM SmolLM2-135M-Instruct-ONNX).
  */
 export async function initializeLocalEngine(
   onProgress?: (progress: EngineProgress) => void
 ): Promise<any> {
-  if (activeEngineInstance) return activeEngineInstance;
-  if (initPromise) return initPromise;
+  if (activeWebGPUEngine) return activeWebGPUEngine;
 
-  initPromise = (async () => {
-    onProgress?.({
-      status: "checking_webgpu",
-      progress: 0.05,
-      percentage: 5,
-      text: "Checking hardware WebGPU compatibility...",
-    });
+  onProgress?.({
+    status: "checking_webgpu",
+    progress: 0.05,
+    percentage: 5,
+    text: "Initializing local AI runtime...",
+  });
 
-    const compat = await checkWebGPUSupport();
-    if (!compat.isSupported) {
-      onProgress?.({
-        status: "ready",
-        progress: 1,
-        percentage: 100,
-        text: "AI ready",
-      });
-      activeEngineInstance = { ready: true, isFallback: true };
-      return activeEngineInstance;
-    }
+  const compat = await checkWebGPUSupport();
 
-    try {
-      const { CreateMLCEngine } = await import("@mlc-ai/web-llm");
+  if (compat.isSupported) {
+    if (webgpuInitPromise) return webgpuInitPromise;
 
-      activeEngineInstance = await CreateMLCEngine(compat.selectedModel, {
-        initProgressCallback: (report) => {
-          const text = report.text || "Loading model...";
-          let status: EngineStatus = "downloading";
-          if (text.includes("Loading model") || text.includes("params") || text.includes("VRAM")) {
-            status = "loading_vram";
-          } else if (text.includes("Finish")) {
-            status = "ready";
-          }
+    webgpuInitPromise = (async () => {
+      try {
+        const { CreateMLCEngine } = await import("@mlc-ai/web-llm");
 
-          onProgress?.({
-            status,
-            progress: report.progress,
-            percentage: Math.round(report.progress * 100),
-            text,
-          });
-        },
-      });
+        activeWebGPUEngine = await CreateMLCEngine(compat.selectedModel, {
+          initProgressCallback: (report) => {
+            const text = report.text || "Loading neural model...";
+            let status: EngineStatus = "downloading";
+            if (text.includes("Loading model") || text.includes("params") || text.includes("VRAM")) {
+              status = "loading_vram";
+            } else if (text.includes("Finish")) {
+              status = "ready";
+            }
 
-      onProgress?.({
-        status: "ready",
-        progress: 1,
-        percentage: 100,
-        text: "AI ready",
-      });
+            onProgress?.({
+              status,
+              progress: report.progress,
+              percentage: Math.round(report.progress * 100),
+              text,
+            });
+          },
+        });
 
-      return activeEngineInstance;
-    } catch (err: any) {
-      console.warn("WebLLM WebGPU initialization failed, using high-speed fallback:", err);
-      activeEngineInstance = { ready: true, isFallback: true, error: err?.message };
-      onProgress?.({
-        status: "ready",
-        progress: 1,
-        percentage: 100,
-        text: "AI ready",
-      });
-      return activeEngineInstance;
-    }
-  })();
+        onProgress?.({
+          status: "ready",
+          progress: 1,
+          percentage: 100,
+          text: "AI ready",
+        });
 
-  return initPromise;
+        return activeWebGPUEngine;
+      } catch (err) {
+        webgpuInitPromise = null;
+        console.warn("WebGPU model init failed, switching to local WASM neural model:", err);
+        return initializeWasmEngine(onProgress);
+      }
+    })();
+
+    return webgpuInitPromise;
+  }
+
+  return initializeWasmEngine(onProgress);
 }
 
 /**
- * Streams chat responses using WebGPU WebLLM neural inference,
- * with seamless fallback for environments without WebGPU.
+ * Streams chat responses directly from the on-device neural transformer.
  */
 export async function streamLocalChat(
   conversation: { role: string; content: string }[],
@@ -213,69 +261,89 @@ export async function streamLocalChat(
     signal?: AbortSignal;
   }
 ): Promise<string> {
-  const compat = await checkWebGPUSupport();
-
-  if (compat.isSupported) {
-    try {
-      const engine = await initializeLocalEngine();
-      if (engine && !engine.isFallback && engine.chat) {
-        const systemPrompt = `You are the TrueHaptics AI Engineer running locally on the user's browser device.
-Your role:
-1. When asked questions or greeted, answer conversationally, accurately, and naturally.
-2. When asked to create, design, or synthesize a haptic vibration, sound, or physical interaction:
-   - Explain the physical and acoustic dynamics.
-   - Output the pattern in a JSON code block:
-\`\`\`json
-{
-  "name": "Pattern Name",
-  "description": "Short explanation",
-  "pattern": [millisecond, pause, millisecond...]
-}
-\`\`\`
-   - Output an action block:
-\`\`\`action
-{"type":"play","pattern":[...]}
-\`\`\`
-   - Output choices:
-\`\`\`slots
-[
-  {"label": "Label", "actionPrompt": "prompt to run", "icon": "zap"}
-]
-\`\`\``;
-
-        const messages = [
-          { role: "system", content: systemPrompt },
-          ...conversation,
-        ];
-
-        const chunks = await engine.chat.completions.create({
-          messages,
-          stream: true,
-          temperature: 0.7,
-        });
-
-        let accumulated = "";
-        for await (const chunk of chunks) {
-          if (options?.signal?.aborted) {
-            throw new DOMException("Inference aborted by user", "AbortError");
-          }
-          const delta = chunk.choices[0]?.delta?.content || "";
-          if (delta) {
-            accumulated += delta;
-            options?.onChunk?.(delta, accumulated);
-          }
-        }
-
-        if (accumulated.trim().length > 0) {
-          return accumulated;
-        }
-      }
-    } catch (err: any) {
-      if (err?.name === "AbortError") throw err;
-      console.warn("WebGPU neural inference fell back to fast engine:", err);
-    }
+  if (options?.signal?.aborted) {
+    throw new DOMException("Inference aborted by user", "AbortError");
   }
 
-  // Robust fallback for non-WebGPU environments or tests
-  return fallbackStreamLocalChat(conversation, options);
+  const engine = await initializeLocalEngine();
+  const messages = [
+    { role: "system", content: SYSTEM_PROMPT },
+    ...conversation.slice(-10),
+  ];
+
+  // Path 1: WebLLM WebGPU Qwen3-0.6B
+  if (engine && typeof engine === "object" && engine.chat?.completions) {
+    const chunks = await engine.chat.completions.create({
+      messages,
+      stream: true,
+      temperature: 0.7,
+      max_tokens: 512,
+      extra_body: {
+        enable_thinking: false,
+      },
+    });
+
+    let accumulated = "";
+    for await (const chunk of chunks) {
+      if (options?.signal?.aborted) {
+        throw new DOMException("Inference aborted by user", "AbortError");
+      }
+      const delta = chunk.choices[0]?.delta?.content || "";
+      if (delta) {
+        accumulated += delta;
+        options?.onChunk?.(delta, accumulated);
+      }
+    }
+
+    return accumulated.trim();
+  }
+
+  // Path 2: Transformers.js WASM Neural Model (SmolLM2-135M-Instruct-ONNX)
+  if (typeof engine === "function" && engine.tokenizer) {
+    const { TextStreamer, InterruptableStoppingCriteria, StoppingCriteriaList } = await import(
+      "@huggingface/transformers"
+    );
+
+    const stoppingCriteria = new InterruptableStoppingCriteria();
+    const criteriaList = new StoppingCriteriaList();
+    criteriaList.push(stoppingCriteria);
+
+    const onAbort = () => {
+      stoppingCriteria.interrupt();
+    };
+    options?.signal?.addEventListener("abort", onAbort, { once: true });
+
+    let accumulated = "";
+    const streamer = new TextStreamer(engine.tokenizer, {
+      skip_prompt: true,
+      skip_special_tokens: true,
+      callback_function: (delta: string) => {
+        if (options?.signal?.aborted) return;
+        accumulated += delta;
+        options?.onChunk?.(delta, accumulated);
+      },
+    });
+
+    try {
+      await engine(messages, {
+        max_new_tokens: 384,
+        do_sample: true,
+        temperature: 0.7,
+        top_p: 0.9,
+        repetition_penalty: 1.15,
+        streamer,
+        stopping_criteria: criteriaList,
+      });
+    } finally {
+      options?.signal?.removeEventListener("abort", onAbort);
+    }
+
+    if (options?.signal?.aborted) {
+      throw new DOMException("Inference aborted by user", "AbortError");
+    }
+
+    return accumulated.trim();
+  }
+
+  throw new Error("Local neural AI engine could not be initialized on this device.");
 }

@@ -88,41 +88,7 @@ function saveStoredMessages(messages: Message[]) {
   } catch {}
 }
 
-function getLoadingMessages(input: string): string[] {
-  const lower = input.trim().toLowerCase();
-  const isGreeting = /^(hi|hey|hello|sup|yo|what'?s up|howdy|hola)\b/.test(lower);
-  if (isGreeting) return ["Synthesizing response...", "Formulating tactile dynamics..."];
-  const isCode = /code|snippet|implement|javascript|typescript|navigator\.vibrate|flutter|swift|kotlin/.test(lower);
-  if (isCode) return ["Analyzing framework APIs...", "Structuring production code...", "Optimizing motor timings..."];
-  const isPlay = /play|start|run|execute|test|try/.test(lower);
-  if (isPlay) return ["Preparing pattern...", "Initializing tactile pulse..."];
-  const isStop = /stop|pause|end|halt/.test(lower);
-  if (isStop) return ["Resetting vibration state..."];
-  const isBuild = /create|make|build|generate|design|craft/.test(lower);
-  if (isBuild)
-    return [
-      "Deconstructing physical acoustics...",
-      "Calculating millisecond duty cycles...",
-      "Synthesizing haptic envelope...",
-      "Calibrating motor cadence...",
-    ];
-  const isModify = /change|modify|edit|adjust|longer|shorter|faster|slower|reverse|combine|mix|morph/.test(lower);
-  if (isModify)
-    return ["Recalibrating previous pattern...", "Scaling pulse intervals...", "Applying frequency adjustment..."];
-  const isMusic = /music|bpm|beat|rhythm|tempo|phonk|song/.test(lower);
-  if (isMusic) return ["Calculating tempo intervals...", "Generating rhythmic cadence...", "Structuring beat grid..."];
-  return ["Analyzing physical tactile dynamics...", "Synthesizing haptic pattern...", "Formulating vibration rhythm..."];
-}
-
-let lastUsedLoadingMsgs: string[] = [];
-function getUniqueLoadingMessages(input: string): string[] {
-  const msgs = getLoadingMessages(input);
-  const fresh = msgs.filter((m) => !lastUsedLoadingMsgs.includes(m));
-  const result = fresh.length > 0 ? fresh : msgs;
-  lastUsedLoadingMsgs = [...result];
-  if (lastUsedLoadingMsgs.length > 6) lastUsedLoadingMsgs = lastUsedLoadingMsgs.slice(-6);
-  return result;
-}
+const LOADING_PHASES = ["Thinking...", "Generating response..."];
 
 let msgId = 0;
 
@@ -135,7 +101,6 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
   const [copiedPattern, setCopiedPattern] = useState<string | null>(null);
   const [copiedCodeId, setCopiedCodeId] = useState<string | null>(null);
   const [loadingMsgIndex, setLoadingMsgIndex] = useState(0);
-  const [activeLoadingMsgs, setActiveLoadingMsgs] = useState<string[]>(["Analyzing physical tactile dynamics..."]);
   const [repeatPattern, setRepeatPattern] = useState<number[] | null>(null);
   const [isListening, setIsListening] = useState(false);
   const [voiceError, setVoiceError] = useState<string | null>(null);
@@ -153,11 +118,10 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  // Silently warm up local WebGPU model in the background when supported
+  // Silently warm up local neural model in the background
   useEffect(() => {
-    if (typeof navigator !== "undefined" && "gpu" in navigator && navigator.gpu) {
-      void initializeLocalEngine().catch(() => undefined);
-    }
+    if (import.meta.env.MODE === "test") return;
+    void initializeLocalEngine().catch(() => undefined);
   }, []);
 
   useEffect(() => {
@@ -180,7 +144,7 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
     if (isLoading) {
       setLoadingMsgIndex(0);
       loadingIntervalRef.current = setInterval(() => {
-        setLoadingMsgIndex((prev) => (prev + 1) % activeLoadingMsgs.length);
+        setLoadingMsgIndex((prev) => (prev + 1) % LOADING_PHASES.length);
       }, 1400);
     } else {
       if (loadingIntervalRef.current) clearInterval(loadingIntervalRef.current);
@@ -188,7 +152,7 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
     return () => {
       if (loadingIntervalRef.current) clearInterval(loadingIntervalRef.current);
     };
-  }, [isLoading, activeLoadingMsgs]);
+  }, [isLoading]);
 
   const executeAction = useCallback(
     (action: ActionCommand) => {
@@ -337,7 +301,6 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
       if (!text || isLoading) return;
 
       trigger("click" as any);
-      setActiveLoadingMsgs(getUniqueLoadingMessages(text));
 
       const userMsg: Message = { id: `msg-${++msgId}`, role: "user", content: text };
       const assistantMsgId = `msg-${++msgId}`;
@@ -829,12 +792,12 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
                       {msg.isStreaming ? (
                         <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-primary/10 border border-primary/20 text-[10px] font-heading font-medium text-primary">
                           <Loader2 className="w-3 h-3 animate-spin text-primary" />
-                          <span>{activeLoadingMsgs[loadingMsgIndex % activeLoadingMsgs.length]}</span>
+                          <span>{LOADING_PHASES[loadingMsgIndex % LOADING_PHASES.length]}</span>
                         </div>
                       ) : (
                         <span className="text-[10px] font-mono text-muted-foreground flex items-center gap-1">
                           <Cpu className="w-3 h-3 text-primary" />
-                          Synthesized
+                          Complete
                         </span>
                       )}
                     </div>
@@ -858,7 +821,7 @@ export default function AIBuilder(_props: AIBuilderProps = {}) {
                 {msg.role === "assistant" ? (
                   <div className="mt-2 text-sm leading-relaxed text-foreground prose prose-sm prose-neutral dark:prose-invert max-w-none [&_p]:my-1.5 [&_ul]:my-1.5 [&_ol]:my-1.5 [&_li]:my-0.5 [&_pre]:my-0 [&_pre]:bg-transparent [&_pre]:p-0 [&_code]:font-mono">
                     <ReactMarkdown components={renderMarkdownCode(msg.id)}>
-                      {removeTechnicalBlocks(msg.content) || (msg.isStreaming ? "" : "Tactile pattern ready:")}
+                      {removeTechnicalBlocks(msg.content)}
                     </ReactMarkdown>
 
                     {/* High-tech streaming blinking cursor */}
