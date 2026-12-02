@@ -2,8 +2,8 @@
  * TrueHaptics Real Neural AI Engine
  *
  * Executes 100% real, on-device neural transformer inference inside background Web Workers:
- *  - WebGPU Worker: @mlc-ai/web-llm (Qwen2.5-0.5B-Instruct-q4f16_1-MLC)
- *  - Universal WASM Worker: @huggingface/transformers (SmolLM2-135M-Instruct-ONNX q4)
+ *  - WebGPU Worker: @mlc-ai/web-llm (Llama-3.2-1B-Instruct-q4f16_1-MLC)
+ *  - Universal WASM Worker: @huggingface/transformers (SmolLM2-360M-Instruct-ONNX q4)
  *
  * Zero cloud APIs, zero API keys, zero hardcoded/copy-paste responses.
  */
@@ -27,9 +27,9 @@ export {
   isGenericOrMonotonicPattern,
 } from "./hapticAI";
 
-export const PRIMARY_MODEL_ID = "Qwen2.5-0.5B-Instruct-q4f16_1-MLC";
-export const FALLBACK_MODEL_ID = "Qwen2.5-0.5B-Instruct-q4f32_1-MLC";
-export const WASM_MODEL_ID = "onnx-community/SmolLM2-135M-Instruct-ONNX";
+export const PRIMARY_MODEL_ID = "Llama-3.2-1B-Instruct-q4f16_1-MLC";
+export const FALLBACK_MODEL_ID = "Llama-3.2-1B-Instruct-q4f32_1-MLC";
+export const WASM_MODEL_ID = "onnx-community/SmolLM2-360M-Instruct-ONNX";
 
 export interface WebGPUCompatibility {
   isSupported: boolean;

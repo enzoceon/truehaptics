@@ -6,7 +6,7 @@ import {
   StoppingCriteriaList,
 } from "@huggingface/transformers";
 
-const WASM_MODEL_ID = "onnx-community/SmolLM2-135M-Instruct-ONNX";
+const WASM_MODEL_ID = "onnx-community/SmolLM2-360M-Instruct-ONNX";
 
 let generatorPromise: Promise<any> | null = null;
 const activeStoppers = new Map<string, InterruptableStoppingCriteria>();

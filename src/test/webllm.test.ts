@@ -20,10 +20,10 @@ describe("TrueHaptics Neural AI Parser & Runtime", () => {
   });
 
   describe("Model Registry Configuration", () => {
-    it("configures WebLLM Qwen2.5-0.5B and WASM SmolLM2 model identifiers", () => {
-      expect(PRIMARY_MODEL_ID).toBe("Qwen2.5-0.5B-Instruct-q4f16_1-MLC");
-      expect(FALLBACK_MODEL_ID).toBe("Qwen2.5-0.5B-Instruct-q4f32_1-MLC");
-      expect(WASM_MODEL_ID).toBe("onnx-community/SmolLM2-135M-Instruct-ONNX");
+    it("configures WebLLM Llama-3.2-1B-Instruct and WASM SmolLM2-360M model identifiers", () => {
+      expect(PRIMARY_MODEL_ID).toBe("Llama-3.2-1B-Instruct-q4f16_1-MLC");
+      expect(FALLBACK_MODEL_ID).toBe("Llama-3.2-1B-Instruct-q4f32_1-MLC");
+      expect(WASM_MODEL_ID).toBe("onnx-community/SmolLM2-360M-Instruct-ONNX");
     });
 
     it("detects non-WebGPU environments cleanly and selects WASM neural runtime", async () => {
