@@ -171,12 +171,20 @@ export function extractThinking(text: string = ""): {
     const trimmed = text.trimStart();
     if (trimmed.startsWith("{")) {
       const parsed = tryParseJsonObject(trimmed);
+      const profile =
+        typeof parsed?.rhythmProfile === "string" && parsed.rhythmProfile.trim()
+          ? stripEmojis(parsed.rhythmProfile)
+          : "";
       const rationale =
         (typeof parsed?.designRationale === "string" && parsed.designRationale.trim()) ||
         (typeof parsed?.acousticAnalysis === "string" && parsed.acousticAnalysis.trim()) ||
         "";
       if (rationale) {
-        return { thinking: stripEmojis(rationale), isThinking: false };
+        const cleanRationale = stripEmojis(rationale);
+        return {
+          thinking: profile ? `${profile}: ${cleanRationale}` : cleanRationale,
+          isThinking: false,
+        };
       }
       const partialRationale = /"(?:designRationale|acousticAnalysis)"\s*:\s*"((?:\\.|[^"\\])*)/.exec(trimmed);
       if (partialRationale) {
@@ -252,6 +260,47 @@ export function enforceMaxDuration(pattern: number[], maxMs = 500): number[] {
     if (scaled.length % 2 === 0 && scaled.length > 1) scaled.pop();
   }
   return scaled;
+}
+
+/**
+ * Detects generic/robotic model drafts: monotonic +-1..3ms countdowns (like 50,49,48,47,46),
+ * completely flat pulse+pause repetition, or near-duplicate reuse of prior session patterns.
+ */
+export function isGenericOrMonotonicPattern(
+  pattern: number[],
+  priorPatterns: number[][] = []
+): string | null {
+  if (!Array.isArray(pattern) || pattern.length === 0) return "empty pattern";
+
+  if (pattern.length >= 4) {
+    const diffs = pattern.slice(1).map((v, i) => v - pattern[i]);
+    const isArithmeticRamp =
+      diffs[0] !== 0 && diffs.every((d) => d === diffs[0]) && Math.abs(diffs[0]) <= 5;
+    if (isArithmeticRamp) {
+      return `monotonic sequence step (${diffs[0]}ms)`;
+    }
+  }
+
+  if (pattern.length >= 5) {
+    const pulses = pattern.filter((_, i) => i % 2 === 0);
+    const pauses = pattern.filter((_, i) => i % 2 === 1);
+    const pulseSpread = Math.max(...pulses) - Math.min(...pulses);
+    const pauseSpread = pauses.length > 0 ? Math.max(...pauses) - Math.min(...pauses) : 0;
+    if (pulseSpread <= 3 && pauseSpread <= 3) {
+      return "uniform flat pulse and pause repetition";
+    }
+  }
+
+  for (const prev of priorPatterns) {
+    if (prev.length === pattern.length && prev.length >= 3) {
+      const maxDiff = pattern.reduce((m, v, i) => Math.max(m, Math.abs(v - prev[i])), 0);
+      if (maxDiff <= 6) {
+        return "too similar to an earlier session pattern";
+      }
+    }
+  }
+
+  return null;
 }
 
 /**

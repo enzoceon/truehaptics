@@ -7,6 +7,7 @@ import {
   removeTechnicalBlocks,
   sanitizePattern,
   parseRequestedDurationMs,
+  isGenericOrMonotonicPattern,
   PRIMARY_MODEL_ID,
   FALLBACK_MODEL_ID,
   WASM_MODEL_ID,
@@ -292,6 +293,15 @@ Feel the shockwave!`;
       expect(clampedSum).toBeLessThanOrEqual(500);
       expect(clamped[0].totalDuration).toBe(clampedSum);
       expect(clamped[0].pattern.length % 2).toBe(1);
+    });
+
+    it("detects monotonic ramps, flat uniform repetition, and near-duplicate session patterns", () => {
+      expect(isGenericOrMonotonicPattern([50, 49, 48, 47, 46])).toContain("monotonic");
+      expect(isGenericOrMonotonicPattern([40, 40, 40, 40, 40])).toContain("uniform");
+      expect(isGenericOrMonotonicPattern([30, 50, 90, 50, 30], [[32, 48, 92, 50, 31]])).toContain(
+        "too similar"
+      );
+      expect(isGenericOrMonotonicPattern([18, 42, 26, 95, 110], [[32, 48, 92, 50, 31]])).toBeNull();
     });
   });
 });

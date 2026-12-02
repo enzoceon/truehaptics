@@ -8,6 +8,11 @@
  * Zero cloud APIs, zero API keys, zero hardcoded/copy-paste responses.
  */
 
+import {
+  extractPatterns,
+  isGenericOrMonotonicPattern,
+} from "./hapticAI";
+
 export {
   type PatternResult,
   type ActionCommand,
@@ -19,6 +24,7 @@ export {
   removeTechnicalBlocks,
   sanitizePattern,
   parseRequestedDurationMs,
+  isGenericOrMonotonicPattern,
 } from "./hapticAI";
 
 export const PRIMARY_MODEL_ID = "Qwen2.5-0.5B-Instruct-q4f16_1-MLC";
@@ -52,8 +58,17 @@ export interface EngineProgress {
 
 const CHAT_SYSTEM_PROMPT = `You are a concise, natural AI assistant running locally in the browser. Reply conversationally and directly to greetings or questions. Never use emojis.`;
 
-function isSingleImpactPrompt(prompt: string): boolean {
-  return /\b(single\s+(?:tap|click|tick|pulse|snap)|one\s+(?:tap|click|tick)|micro[\s-]?tick)\b/i.test(prompt);
+function getPatternBounds(prompt: string): { minItems: number; maxItems: number } {
+  if (/\b(single\s+(?:tap|click|tick|pulse|snap)|one\s+(?:tap|click|tick)|micro[\s-]?tick)\b/i.test(prompt)) {
+    return { minItems: 1, maxItems: 3 };
+  }
+  if (/\b(click|shutter|switch|snap|pop|toggle|latch|button)\b/i.test(prompt)) {
+    return { minItems: 3, maxItems: 7 };
+  }
+  if (/\b(alarm|siren|engine|motor|storm|thunder|bomb|train|whistle|accelerating|decelerating|progressive|surge|build)\b/i.test(prompt)) {
+    return { minItems: 7, maxItems: 13 };
+  }
+  return { minItems: 5, maxItems: 11 };
 }
 
 const HAPTIC_CATEGORIES = [
@@ -69,8 +84,19 @@ const HAPTIC_CATEGORIES = [
   "UI",
 ];
 
+const RHYTHM_PROFILES = [
+  "Single Precision Impact",
+  "Double or Triple Burst",
+  "Accelerating Surge",
+  "Decelerating Decay",
+  "Short-Long Contrast",
+  "Syncopated Groove",
+  "Micro-Pulse Cluster",
+  "Deliberate Silence Cadence",
+];
+
 function buildHapticJsonSchema(userPrompt: string, strictConstraints = true): string {
-  const minItems = isSingleImpactPrompt(userPrompt) ? 1 : 5;
+  const { minItems, maxItems } = getPatternBounds(userPrompt);
   const patternItems: Record<string, any> = strictConstraints
     ? { type: "integer", minimum: 14, maximum: 220 }
     : { type: "integer" };
@@ -80,37 +106,32 @@ function buildHapticJsonSchema(userPrompt: string, strictConstraints = true): st
     properties: {
       name: strictConstraints ? { type: "string", minLength: 3, maxLength: 36 } : { type: "string" },
       category: strictConstraints ? { type: "string", enum: HAPTIC_CATEGORIES } : { type: "string" },
+      rhythmProfile: strictConstraints ? { type: "string", enum: RHYTHM_PROFILES } : { type: "string" },
       description: strictConstraints ? { type: "string", minLength: 18, maxLength: 140 } : { type: "string" },
       designRationale: strictConstraints ? { type: "string", minLength: 24, maxLength: 200 } : { type: "string" },
       pattern: strictConstraints
-        ? { type: "array", items: patternItems, minItems, maxItems: 13 }
+        ? { type: "array", items: patternItems, minItems, maxItems }
         : { type: "array", items: patternItems },
       totalDuration: strictConstraints ? { type: "integer", minimum: 14, maximum: 500 } : { type: "integer" },
     },
-    required: ["name", "category", "description", "designRationale", "pattern", "totalDuration"],
+    required: ["name", "category", "rhythmProfile", "description", "designRationale", "pattern", "totalDuration"],
     additionalProperties: false,
   });
 }
 
 const HAPTIC_JSON_SYSTEM_PROMPT = `ROLE: ADVANCED HAPTIC GENERATION ENGINE
-You are a senior mobile sensory & haptic designer creating original Android Web Vibration API tactile effects. Respond strictly in English ASCII (never use emojis, foreign characters, markdown fences, or code). Never reuse numbers or phrases across different prompts.
+You are a senior mobile sensory & haptic designer creating original Android Web Vibration API tactile effects. Respond strictly in English ASCII (never use emojis, foreign characters, markdown fences, or code). Never copy numbers, countdown sequences, or wording across prompts.
 
 DESIGN METHODOLOGY:
-1. Match the true sensation & energy of the prompt:
-   - Urgent/warning/alarm -> sharp, insistent bursts with tight urgent gaps (NEVER describe an alarm as gentle or soft).
-   - Clicks/shutters/switches -> brief, crisp, high-precision pulses (avoid sluggish 100ms openings for tiny mechanical clicks).
-   - Heartbeats/motors/rhythms -> distinct paired or accelerating/decelerating beats with evolving gaps.
-2. Vary pulse lengths, silence pauses, short-long contrast, micro-pulses, and rhythmic acceleration/deceleration. Every pulse must have purpose.
+1. Choose a matching "category" and a structural "rhythmProfile" before crafting numbers:
+   - Clicks/shutters/latches -> tight micro-pulses & crisp pauses (Double or Triple Burst / Micro-Pulse Cluster).
+   - Alarms/warnings -> bold asymmetric bursts & urgent pauses (Short-Long Contrast / Deliberate Silence Cadence).
+   - Heartbeats/engines/storms -> shifting pulse weights & evolving gap times (Accelerating Surge / Decelerating Decay / Syncopated Groove).
+2. Avoid flat equal durations or lazy countdown ramps like N, N-1, N-2. Vary active pulses and silent gaps meaningfully so the rhythm feels physical in hand.
 3. Technical rules:
-- "pattern" alternates strictly [vibrate, pause, vibrate, pause, ...] positive integers starting and ending on vibration (odd count, no trailing pause).
-- Keep totalDuration equal to the exact sum of "pattern", staying at or under half a second total unless the user asks for seconds or minutes.
-4. Output JSON keys only:
-- "name": unique 2-4 word tactile title.
-- "category": matching category from Alert, Confirmation, Dramatic, Impact, Mechanical, Natural, Notification, Rhythm, Sensory, or UI.
-- "description": concise 1-sentence description of how the vibration feels in hand.
-- "designRationale": direct explanation of the pulse count, pause gaps, and rhythm progression (describe the actual timing structure, not "To simulate...").
-- "pattern": alternating integer ms array tailored specifically to this sound/feel.
-- "totalDuration": exact integer sum of pattern.`;
+- "pattern" alternates strictly [vibrate, pause, vibrate, pause, ...] positive integers starting and ending on vibration (odd element count, no trailing pause).
+- Keep totalDuration equal to the exact sum of "pattern", staying <= 500ms total unless the user asks for seconds or minutes.
+4. Output strictly valid JSON with keys: name, category, rhythmProfile, description, designRationale, pattern, totalDuration.`;
 
 function isModificationFollowUp(text: string): boolean {
   return /\b(faster|slower|heavier|stronger|gentler|softer|longer|shorter|more|less|adjust|tweak|change|modify|improve|fix|refine|that|this|it|previous|same|again|double|reverse)\b/i.test(
@@ -453,8 +474,24 @@ export async function streamLocalChat(
 
   const engine = await initializeLocalEngine(options?.onProgress);
   const useJsonMode = shouldUseHapticJsonMode(conversation);
-  const systemPrompt = useJsonMode ? HAPTIC_JSON_SYSTEM_PROMPT : CHAT_SYSTEM_PROMPT;
   const lastUserContent = conversation[conversation.length - 1]?.content || "";
+  const priorPatterns: number[][] = [];
+  if (useJsonMode) {
+    for (const turn of conversation.slice(0, -1)) {
+      if (turn.role !== "assistant" || !turn.content) continue;
+      for (const p of extractPatterns(turn.content)) {
+        if (p.pattern.length > 0) priorPatterns.push(p.pattern);
+      }
+    }
+  }
+  const recentPrior = priorPatterns.slice(-3);
+  const diversityNote =
+    useJsonMode && recentPrior.length > 0
+      ? `\nDistinctness constraint: Do not reuse or closely imitate these prior session patterns: ${recentPrior
+          .map((p) => `[${p.join(",")}]`)
+          .join(", ")}.`
+      : "";
+  const systemPrompt = useJsonMode ? `${HAPTIC_JSON_SYSTEM_PROMPT}${diversityNote}` : CHAT_SYSTEM_PROMPT;
   // Treat independent haptic design prompts as fresh sensory-design challenges (avoid parroting prior JSON names/lengths)
   const effectiveHistory =
     useJsonMode && !isModificationFollowUp(lastUserContent)
@@ -468,57 +505,91 @@ export async function streamLocalChat(
   // Path 1: WebLLM WebGPU Worker (Qwen2.5-0.5B-Instruct)
   if (engine && typeof engine === "object" && engine.chat?.completions) {
     try {
-      const requestParams: any = {
-        messages,
-        stream: true,
-        temperature: useJsonMode ? 0.72 : 0.8,
-        top_p: 0.9,
-        max_tokens: useJsonMode ? 650 : 380,
-        frequency_penalty: useJsonMode ? 0.25 : 0.2,
+      const runCompletion = async (
+        turnMessages: { role: string; content: string }[],
+        temperature: number,
+        streamToCaller: boolean
+      ): Promise<string> => {
+        const requestParams: any = {
+          messages: turnMessages,
+          stream: true,
+          temperature,
+          top_p: 0.9,
+          max_tokens: useJsonMode ? 650 : 380,
+          frequency_penalty: useJsonMode ? 0.28 : 0.2,
+        };
+
+        if (useJsonMode) {
+          requestParams.response_format = {
+            type: "json_object",
+            schema: buildHapticJsonSchema(lastUserContent, true),
+          };
+        }
+
+        let chunks: AsyncIterable<any>;
+        try {
+          chunks = await engine.chat.completions.create(requestParams);
+        } catch (err) {
+          if (useJsonMode) {
+            console.warn("Strict JSON schema rejected by grammar compiler, falling back to base JSON schema:", err);
+            try {
+              requestParams.response_format = {
+                type: "json_object",
+                schema: buildHapticJsonSchema(lastUserContent, false),
+              };
+              chunks = await engine.chat.completions.create(requestParams);
+            } catch (err2) {
+              console.warn("Base JSON schema failed, retrying unconstrained:", err2);
+              delete requestParams.response_format;
+              chunks = await engine.chat.completions.create(requestParams);
+            }
+          } else {
+            throw err;
+          }
+        }
+
+        let acc = "";
+        for await (const chunk of chunks) {
+          if (options?.signal?.aborted) {
+            throw new DOMException("Inference aborted by user", "AbortError");
+          }
+          const delta = chunk.choices[0]?.delta?.content || "";
+          if (delta) {
+            acc += delta;
+            if (streamToCaller) {
+              options?.onChunk?.(delta, acc);
+            }
+          }
+        }
+        return acc.trim();
       };
 
+      const firstDraft = await runCompletion(messages, useJsonMode ? 0.72 : 0.8, true);
+
       if (useJsonMode) {
-        requestParams.response_format = {
-          type: "json_object",
-          schema: buildHapticJsonSchema(lastUserContent, true),
-        };
-      }
+        const draftPatterns = extractPatterns(firstDraft);
+        const qcIssue =
+          draftPatterns.length > 0
+            ? isGenericOrMonotonicPattern(draftPatterns[0].pattern, recentPrior)
+            : "missing pattern";
 
-      let chunks: AsyncIterable<any>;
-      try {
-        chunks = await engine.chat.completions.create(requestParams);
-      } catch (err) {
-        if (useJsonMode) {
-          console.warn("Strict JSON schema rejected by grammar compiler, falling back to base JSON schema:", err);
-          try {
-            requestParams.response_format = {
-              type: "json_object",
-              schema: buildHapticJsonSchema(lastUserContent, false),
-            };
-            chunks = await engine.chat.completions.create(requestParams);
-          } catch (err2) {
-            console.warn("Base JSON schema failed, retrying unconstrained:", err2);
-            delete requestParams.response_format;
-            chunks = await engine.chat.completions.create(requestParams);
+        if (qcIssue && !options?.signal?.aborted) {
+          const redesignMessages = [
+            ...messages,
+            { role: "assistant", content: firstDraft },
+            {
+              role: "user",
+              content: `Quality Control failed (${qcIssue}). Redesign with a distinct rhythmProfile, asymmetric pulse durations, deliberate pause contrast, and fresh timings under 500ms.`,
+            },
+          ];
+          const refined = await runCompletion(redesignMessages, 0.86, true);
+          if (refined) {
+            return refined;
           }
-        } else {
-          throw err;
         }
       }
 
-      let accumulated = "";
-      for await (const chunk of chunks) {
-        if (options?.signal?.aborted) {
-          throw new DOMException("Inference aborted by user", "AbortError");
-        }
-        const delta = chunk.choices[0]?.delta?.content || "";
-        if (delta) {
-          accumulated += delta;
-          options?.onChunk?.(delta, accumulated);
-        }
-      }
-
-      return accumulated.trim();
+      return firstDraft;
     } catch (err: any) {
       if (err?.name === "AbortError") throw err;
       console.warn("WebGPU inference error, recovering via local WASM neural worker:", err);
